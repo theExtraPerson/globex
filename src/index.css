@@ -1,0 +1,88 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+@utility clay-button {
+  background: linear-gradient(145deg, theme('colors.gray.100'), theme('colors.white'));
+  box-shadow: 3px 3px 7px theme('colors.gray.300'), -5px -5px 10px theme('colors.secondary.200'); /* Light orange shadow */
+  transition: all 0.2s ease;
+  
+  &:hover {
+    box-shadow: 7px 7px 14px theme('colors.gray.300'), -7px -7px 14px theme('colors.secondary.300'); /* Slightly darker light orange on hover */
+    transform: translateY(-2px);
+  }
+  
+  &:active {
+    box-shadow: inset 5px 5px 10px theme('colors.gray.300'), inset -5px -5px 10px theme('colors.secondary.400'); /* Even darker light orange on active */
+    transform: translateY(0);
+  }
+}
+
+@utility clay-card {
+  background: linear-gradient(145deg, theme('colors.gray.100'), theme('colors.white'));
+  box-shadow: 10px 10px 20px theme('colors.gray.200'), -10px -10px 20px theme('colors.secondary.200'); /* Light orange shadow */
+}
+
+@utility clay-input {
+  background: theme('colors.gray.50');
+  box-shadow: inset 5px 5px 10px theme('colors.gray.200'), inset -5px -5px 10px theme('colors.white');
+}
+
+@utility clay-dark-button {
+  background: linear-gradient(145deg, theme('colors.gray.800'), theme('colors.gray.900'));
+  box-shadow: 5px 5px 10px theme('colors.gray.950'), -5px -5px 10px theme('colors.primary.500'); /* Orange shadow for dark mode */
+  transition: all 0.2s ease;
+  
+  &:hover {
+    box-shadow: 7px 7px 14px theme('colors.gray.950'), -7px -7px 14px theme('colors.primary.600'); /* Slightly darker orange on hover */
+    transform: translateY(-2px);
+  }
+  
+  &:active {
+    box-shadow: inset 5px 5px 10px theme('colors.gray.950'), inset -5px -5px 10px theme('colors.primary.700'); /* Even darker orange on active */
+    transform: translateY(0);
+  }
+}
+
+@utility clay-dark-card {
+  background: linear-gradient(145deg, theme('colors.gray.800'), theme('colors.gray.900'));
+  box-shadow: 10px 10px 20px theme('colors.gray.950'), -10px -10px 20px theme('colors.primary.500'); /* Orange shadow for dark mode */
+}
+
+@utility clay-dark-input {
+  background: theme('colors.gray.800');
+  box-shadow: inset 5px 5px 10px theme('colors.gray.950'), inset -5px -5px 10px theme('colors.gray.700');
+}
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.brutalist-text {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.clay-border {
+  border: 8px solid theme('colors.gray.200');
+}
+
+.dark .clay-border {
+  border: 8px solid theme('colors.gray.700');
+}
+
+.clay-shadow {
+  box-shadow: 15px 15px 0px theme('colors.gray.400'); /* Adjusted for light mode shadow */
+}
+
+.dark .clay-shadow {
+  box-shadow: 15px 15px 0px theme('colors.gray.900'); /* Dark mode shadow */
+}
+
+.clay-inset {
+  box-shadow: inset 5px 5px 10px theme('colors.gray.300'), inset -5px -5px 10px theme('colors.white');
+}
+
+.dark .clay-inset {
+  box-shadow: inset 5px 5px 10px theme('colors.gray.900'), inset -5px -5px 10px theme('colors.gray.700');
+}
