@@ -63,15 +63,15 @@ export const Footer: React.FC = () => {
             <div className="space-y-3">
               <div className="flex items-start gap-3">
                 <Icon icon="lucide:map-pin" className="mt-1" />
-                <p>123 Shipping Lane, Toronto, ON, Canada</p>
+                <p>2 Kelvin Avenue, Toronto, ON, Canada</p>
               </div>
               <div className="flex items-start gap-3">
                 <Icon icon="lucide:map-pin" className="mt-1" />
-                <p>456 Cargo Road, Kampala, Uganda</p>
+                <p>KRSNA Mart, 2 kilili Hill Drive, Kisementi, Kampala, Uganda</p>
               </div>
               <div className="flex items-center gap-3">
                 <Icon icon="lucide:phone" />
-                <p>+1 (555) 123-4567</p>
+                <p>+1 (437) 288-9862</p>
               </div>
               <div className="flex items-center gap-3">
                 <Icon icon="lucide:mail" />

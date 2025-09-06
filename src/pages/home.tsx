@@ -60,20 +60,16 @@ export const HomePage: React.FC = () => {
   return (
     <div>
       {/* Hero Section */}
-      <section className="relative bg-content1 overflow-hidden">
-        <div className="absolute inset-0 z-0 opacity-10">
-          <div className="absolute inset-0 bg-gradient-to-r from-primary to-secondary opacity-30" />
-          <div className="grid grid-cols-10 grid-rows-10 h-full w-full">
-            {Array.from({ length: 100 }).map((_, i) => (
-              <div key={i} className="border border-divider"></div>
-            ))}
-          </div>
-        </div>
-        
-        <div className="container mx-auto px-4 py-20 md:py-32 relative z-10">
+      <section
+        className="relative h-[70vh] flex items-center justify-center overflow-hidden bg-cover bg-center"
+        style={{ backgroundImage: `url(/background_hero.jpg)` }}
+      >
+        <div className="absolute inset-0 bg-black opacity-50 backdrop-blur-sm z-10"></div>
+
+        <div className="container mx-auto px-4 py-20 md:py-32 relative z-20 text-white">
           <div className="flex flex-col md:flex-row items-center">
-            <motion.div 
-              className="md:w-1/2 mb-10 md:mb-0"
+            <motion.div
+              className="md:w-1/2 mb-10 md:mb-0 text-center md:text-left"
               initial="hidden"
               animate="visible"
               variants={fadeIn}
@@ -82,20 +78,22 @@ export const HomePage: React.FC = () => {
                 GLOBAL SHIPPING <br />
                 <span className="text-primary">SIMPLIFIED</span>
               </h1>
-              <p className="text-xl mb-8 max-w-lg">
-                Reliable freight solutions connecting Canada, Uganda, and the world. Fast, secure, and cost-effective shipping for businesses of all sizes.
+              <p className="text-xl mb-8 max-w-lg mx-auto md:mx-0">
+                Reliable freight solutions connecting Canada, Uganda, and the
+                world. Fast, secure, and cost-effective shipping for businesses
+                of all sizes.
               </p>
-              <div className="flex flex-wrap gap-4">
-                <Button 
+              <div className="flex flex-wrap gap-4 justify-center md:justify-start">
+                <Button
                   as={RouterLink}
                   to="/register"
                   color="primary"
                   size="lg"
-                  className="clay-button brutalist-text font-bold"
+                  className="clay-button brutalist-text text-primary font-bold"
                 >
                   GET STARTED
                 </Button>
-                <Button 
+                <Button
                   as={RouterLink}
                   to="/tracking"
                   variant="flat"
@@ -106,8 +104,8 @@ export const HomePage: React.FC = () => {
                 </Button>
               </div>
             </motion.div>
-            
-            <motion.div 
+
+            <motion.div
               className="md:w-1/2 flex justify-center"
               initial="hidden"
               animate="visible"
@@ -115,9 +113,9 @@ export const HomePage: React.FC = () => {
             >
               <div className="relative w-full max-w-md">
                 <div className="clay-border rounded-md overflow-hidden">
-                  <img 
-                    src="https://img.heroui.chat/image/landscape?w=600&h=400&u=1" 
-                    alt="Global Shipping" 
+                  <img
+                    src="/packages.jpg"
+                    alt="Global Shipping"
                     className="w-full h-auto object-cover"
                   />
                 </div>
@@ -131,7 +129,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Stats Section */}
-      <section className="bg-content2 py-16">
+      <section className="bg-gradient-blue-orange py-16">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             <div className="p-6">
@@ -154,18 +152,40 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
+      {/* Well Trained Team Section (Parallax) */}
+      <section
+        className="relative h-[60vh] flex items-center justify-center overflow-hidden bg-fixed bg-cover bg-center"
+        style={{
+          backgroundImage: `url(/trained_team.jpg)`,
+        }}
+      >
+        <div className="absolute inset-0 bg-black opacity-60"></div>
+        <div className="relative z-10 text-white text-center">
+          <h2 className="text-4xl md:text-5xl font-bold mb-4 brutalist-text">
+            WELL TRAINED TEAM
+          </h2>
+          <p className="text-lg max-w-2xl mx-auto">
+            Our expert team ensures every shipment is handled with precision and
+            care, from origin to destination.
+          </p>
+        </div>
+      </section>
+
       {/* Services Section */}
       <section className="py-20" id="services">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 brutalist-text">OUR SERVICES</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4 brutalist-text">
+              OUR SERVICES
+            </h2>
             <Divider className="max-w-xs mx-auto my-4" />
             <p className="max-w-2xl mx-auto text-lg">
-              Comprehensive freight and logistics solutions tailored to meet your specific shipping needs across continents.
+              Comprehensive freight and logistics solutions tailored to meet
+              your specific shipping needs across continents.
             </p>
           </div>
-          
-          <motion.div 
+
+          <motion.div
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
             variants={staggerContainer}
             initial="hidden"
@@ -177,15 +197,39 @@ export const HomePage: React.FC = () => {
                 <Card className="clay-card h-full">
                   <CardBody className="p-6">
                     <div className="w-16 h-16 bg-primary flex items-center justify-center rounded-sm mb-4">
-                      <Icon icon={service.icon} className="text-white" width={32} height={32} />
+                      <Icon
+                        icon={service.icon}
+                        className="text-white"
+                        width={32}
+                        height={32}
+                      />
                     </div>
-                    <h3 className="text-xl font-bold mb-3 brutalist-text">{service.title}</h3>
+                    <h3 className="text-xl font-bold mb-3 brutalist-text">
+                      {service.title}
+                    </h3>
                     <p>{service.description}</p>
                   </CardBody>
                 </Card>
               </motion.div>
             ))}
           </motion.div>
+        </div>
+      </section>
+
+      {/* Perfect Packaging Section (Parallax) */}
+      <section
+        className="relative h-[60vh] flex items-center justify-center overflow-hidden bg-fixed bg-cover bg-center"
+        style={{ backgroundImage: `url(/perfect_packaging.jpg)` }}
+      >
+        <div className="absolute inset-0 bg-black opacity-60"></div>
+        <div className="relative z-10 text-white text-center">
+          <h2 className="text-4xl md:text-5xl font-bold mb-4 brutalist-text">
+            PERFECT PACKAGING
+          </h2>
+          <p className="text-lg max-w-2xl mx-auto">
+            We ensure your goods are perfectly packed and secured for their
+            journey, arriving in pristine condition.
+          </p>
         </div>
       </section>
 
@@ -196,10 +240,11 @@ export const HomePage: React.FC = () => {
             READY TO SHIP WITH CONFIDENCE?
           </h2>
           <p className="text-white text-lg mb-8 max-w-2xl mx-auto">
-            Join thousands of businesses that trust Globex for their international shipping needs. Get started today!
+            Join thousands of businesses that trust Globex for their
+            international shipping needs. Get started today!
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Button 
+            <Button
               as={RouterLink}
               to="/register"
               color="secondary"
@@ -208,7 +253,7 @@ export const HomePage: React.FC = () => {
             >
               CREATE ACCOUNT
             </Button>
-            <Button 
+            <Button
               as={RouterLink}
               to="/contact"
               variant="flat"
@@ -226,13 +271,16 @@ export const HomePage: React.FC = () => {
       <section className="py-20 bg-content1">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 brutalist-text">WHAT CLIENTS SAY</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4 brutalist-text">
+              WHAT CLIENTS SAY
+            </h2>
             <Divider className="max-w-xs mx-auto my-4" />
             <p className="max-w-2xl mx-auto text-lg">
-              Don't just take our word for it. Here's what our clients have to say about our services.
+              Don't just take our word for it. Here's what our clients have to
+              say about our services.
             </p>
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <Card className="clay-card">
               <CardBody className="p-6">
@@ -244,13 +292,15 @@ export const HomePage: React.FC = () => {
                   <Icon icon="lucide:star" className="text-warning" />
                 </div>
                 <p className="mb-6 italic">
-                  "Globex has transformed our supply chain with their reliable shipping services. Their attention to detail and customer service is unmatched."
+                  "Globex has transformed our supply chain with their reliable
+                  shipping services. Their attention to detail and customer
+                  service is unmatched."
                 </p>
                 <div className="flex items-center">
                   <div className="w-12 h-12 rounded-full overflow-hidden mr-4">
-                    <img 
-                      src="https://img.heroui.chat/image/avatar?w=100&h=100&u=1" 
-                      alt="Client" 
+                    <img
+                      src="https://img.heroui.chat/image/avatar?w=100&h=100&u=1"
+                      alt="Client"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -261,7 +311,7 @@ export const HomePage: React.FC = () => {
                 </div>
               </CardBody>
             </Card>
-            
+
             <Card className="clay-card">
               <CardBody className="p-6">
                 <div className="flex items-center mb-4">
@@ -272,24 +322,28 @@ export const HomePage: React.FC = () => {
                   <Icon icon="lucide:star" className="text-warning" />
                 </div>
                 <p className="mb-6 italic text-info">
-                  "We've been using Globex for our Uganda-Canada shipments for over 5 years. Their customs expertise and timeliness have saved us countless headaches."
+                  "We've been using Globex for our Uganda-Canada shipments for
+                  over 5 years. Their customs expertise and timeliness have
+                  saved us countless headaches."
                 </p>
                 <div className="flex items-center">
                   <div className="w-12 h-12 rounded-full overflow-hidden mr-4">
-                    <img 
-                      src="https://img.heroui.chat/image/avatar?w=100&h=100&u=2" 
-                      alt="Client" 
+                    <img
+                      src="https://img.heroui.chat/image/avatar?w=100&h=100&u=2"
+                      alt="Client"
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div>
                     <h4 className="font-bold text-dark">David Mukasa</h4>
-                    <p className="text-sm text dark">CEO, East African Imports</p>
+                    <p className="text-sm text dark">
+                      CEO, East African Imports
+                    </p>
                   </div>
                 </div>
               </CardBody>
             </Card>
-            
+
             <Card className="clay-card">
               <CardBody className="p-6">
                 <div className="flex items-center mb-4">
@@ -300,19 +354,23 @@ export const HomePage: React.FC = () => {
                   <Icon icon="lucide:star" className="text-warning" />
                 </div>
                 <p className="mb-6 italic">
-                  "The tracking system and customer portal make managing our shipments incredibly easy. Globex provides transparency at every step of the shipping process."
+                  "The tracking system and customer portal make managing our
+                  shipments incredibly easy. Globex provides transparency at
+                  every step of the shipping process."
                 </p>
                 <div className="flex items-center">
                   <div className="w-12 h-12 rounded-full overflow-hidden mr-4">
-                    <img 
-                      src="https://img.heroui.chat/image/avatar?w=100&h=100&u=3" 
-                      alt="Client" 
+                    <img
+                      src="https://img.heroui.chat/image/avatar?w=100&h=100&u=3"
+                      alt="Client"
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div>
                     <h4 className="font-bold">Michael Chen</h4>
-                    <p className="text-sm">Operations Director, Global Retail</p>
+                    <p className="text-sm">
+                      Operations Director, Global Retail
+                    </p>
                   </div>
                 </div>
               </CardBody>

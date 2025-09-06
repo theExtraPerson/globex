@@ -12,6 +12,9 @@ export default {
       fontFamily: {
         sans: ['Space Grotesk', 'sans-serif'],
       },
+      backgroundImage: {
+        'gradient-blue-orange': 'linear-gradient(to bottom, #ADD8E6, #FFA500)',
+      }
     },
   },
   darkMode: "class",
@@ -119,13 +122,16 @@ export default {
             success: {
               DEFAULT: "#22c55e", // Tailwind green-500
               foreground: "#ffffff"
+            },
+            boxShadow: {
+              DEFAULT: "0 1px 3px 0 rgba(224, 97, 6, 0.5), 0 1px 2px 0 rgba(206, 93, 12, 0.3)" // Orange box-shadow
             }
           }
         },
         dark: {
           colors: {
-            background: "#121212", // Dark black
-            foreground: "#1a202c", // Navy blue for general text in dark mode
+            background: "#202c3c", // Light shade of blue for dark theme background
+            foreground: "#e2e8f0", // Light grey for general text in dark mode
             focus: "#f97316", // Orange for focus
             divider: "#374151", // Dark grey for dividers
             content1: {
@@ -145,18 +151,18 @@ export default {
               foreground: "#1a202c"
             },
             default: {
-              50: "#f8fafc",
-              100: "#f1f5f9",
-              200: "#e2e8f0",
-              300: "#cbd5e1",
-              400: "#94a3b8",
-              500: "#64748b",
-              600: "#475569",
-              700: "#334155",
-              800: "#1e293b",
-              900: "#0f172a",
-              DEFAULT: "#64748b",
-              foreground: "#ffffff"
+              50: "#e2e8f0",
+              100: "#cbd5e1",
+              200: "#94a3b8",
+              300: "#64748b",
+              400: "#475569",
+              500: "#334155",
+              600: "#1e293b",
+              700: "#0f172a",
+              800: "#030712",
+              900: "#000000",
+              DEFAULT: "#94a3b8",
+              foreground: "#1a202c"
             },
             primary: {
               50: "#fff7ed",
@@ -170,34 +176,37 @@ export default {
               800: "#9a3412",
               900: "#7c2d12",
               DEFAULT: "#f97316",
-              foreground: "#ffffff"
+              foreground: "#1a202c" // Darker shade of blue for foreground in dark theme
             },
             secondary: {
-              50: "#f3f4f6",
-              100: "#e5e7eb",
-              200: "#d1d5db",
-              300: "#9ca3af",
-              400: "#6b7280",
-              500: "#4b5563", // A good shade of grey
-              600: "#374151",
-              700: "#1f2937",
-              800: "#111827",
-              900: "#030712",
-              DEFAULT: "#4b5563",
-              foreground: "#ffffff"
+              50: "#e2e8f0",
+              100: "#cbd5e1",
+              200: "#94a3b8",
+              300: "#64748b",
+              400: "#475569",
+              500: "#334155", // A good shade of grey
+              600: "#1e293b",
+              700: "#0f172a",
+              800: "#030712",
+              900: "#000000",
+              DEFAULT: "#94a3b8",
+              foreground: "#1a202c"
             },
             warning: {
               DEFAULT: "#fbbf24", // Tailwind yellow-400
-              foreground: "#1f2937"
+              foreground: "#1a202c"
             },
             danger: {
               DEFAULT: "#ef4444", // Tailwind red-500
-              foreground: "#1f2937"
+              foreground: "#1a202c"
             },
             success: {
               DEFAULT: "#22c55e", // Tailwind green-500
-              foreground: "#1f2937"
+              foreground: "#1a202c"
             }
+          },
+          boxShadow: {
+            DEFAULT: "0 1px 3px 0 rgba(107, 114, 128, 0.5), 0 1px 2px 0 rgba(249, 115, 22, 0.3)" // Grey and orange box-shadow
           }
         }
       }

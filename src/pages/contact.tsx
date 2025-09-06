@@ -43,7 +43,7 @@ export const ContactPage: React.FC = () => {
     },
     {
       question: "How long does shipping take?",
-      answer: "Transit times vary depending on the shipping method and destination. Sea freight typically takes 20-45 days, air freight 3-10 days, and road transport 1-14 days depending on distance."
+      answer: "Transit times vary depending on the shipping method and destination. All shipments are delivered in 14 days."
     },
     {
       question: "Do you handle customs clearance?",
@@ -207,11 +207,13 @@ export const ContactPage: React.FC = () => {
                     <div className="space-y-3">
                       <div className="flex items-start gap-3">
                         <Icon icon="lucide:map-pin" className="mt-1" />
-                        <p>123 Shipping Lane, Toronto, ON, Canada</p>
+                        <p>2 Kelvin Avenue, Toronto, ON, Canada</p> <br />
+                        <p>M4C 5C8</p>
                       </div>
                       <div className="flex items-center gap-3">
                         <Icon icon="lucide:phone" />
-                        <p>+1 (555) 123-4567</p>
+                        <p>+1 (437) 288-9826</p> 
+                        <p>+1 (647) 702-2922</p> 
                       </div>
                       <div className="flex items-center gap-3">
                         <Icon icon="lucide:mail" />
@@ -225,11 +227,12 @@ export const ContactPage: React.FC = () => {
                     <div className="space-y-3">
                       <div className="flex items-start gap-3">
                         <Icon icon="lucide:map-pin" className="mt-1" />
-                        <p>456 Cargo Road, Kampala, Uganda</p>
+                        <p>KRSNA Mart, 2 Kololo Hill Drive, Kisementi</p>
                       </div>
                       <div className="flex items-center gap-3">
                         <Icon icon="lucide:phone" />
-                        <p>+256 (0) 789-012-345</p>
+                        <p>+256 (0) 776-942-209</p>
+                        <p>+256 (0) 757-121-409</p>
                       </div>
                       <div className="flex items-center gap-3">
                         <Icon icon="lucide:mail" />
