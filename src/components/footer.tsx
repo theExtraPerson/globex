@@ -9,11 +9,12 @@ export const Footer: React.FC = () => {
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-10 h-10 bg-primary flex items-center justify-center rounded-sm">
-                <Icon icon="lucide:truck" width={24} height={24} className="text-white" />
-              </div>
-              <h3 className="font-bold text-xl tracking-wider brutalist-text">GLOBEX</h3>
+            <div className="mb-4">
+              <img 
+                src="/globex_logo.jpg" 
+                alt="Globex Freight Logo" 
+                className="h-16 w-auto rounded-lg shadow-lg border-2 border-primary/20 hover:border-primary/50 logo-glow mb-4"
+              />
             </div>
             <p className="mb-4">
               International freight shipping company based in Canada and Uganda, delivering reliable logistics solutions worldwide.
@@ -47,6 +48,9 @@ export const Footer: React.FC = () => {
                 <Link as={RouterLink} to="/dashboard" className="text-foreground hover:text-primary">Dashboard</Link>
               </li>
               <li>
+                <Link as={RouterLink} to="/locations" className="text-foreground hover:text-primary">Our Locations</Link>
+              </li>
+              <li>
                 <Link as={RouterLink} to="/contact" className="text-foreground hover:text-primary">Contact Us</Link>
               </li>
               <li>
@@ -67,11 +71,11 @@ export const Footer: React.FC = () => {
               </div>
               <div className="flex items-start gap-3">
                 <Icon icon="lucide:map-pin" className="mt-1" />
-                <p>KRSNA Mart, 2 kilili Hill Drive, Kisementi, Kampala, Uganda</p>
+                <p>KRSNA Mart, 2 Kololo Hill Drive, Kisementi, Kampala, Uganda</p>
               </div>
               <div className="flex items-center gap-3">
                 <Icon icon="lucide:phone" />
-                <p>+1 (437) 288-9862</p>
+                <p>+1 (437) 288-9826</p>
               </div>
               <div className="flex items-center gap-3">
                 <Icon icon="lucide:mail" />

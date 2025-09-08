@@ -1,10 +1,88 @@
 import React from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import { Button, Card, CardBody, Divider } from '@heroui/react';
+import { Button, Card, CardBody, Divider, Progress, Skeleton, Tooltip, Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, useDisclosure, Input, Textarea } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { motion } from 'framer-motion';
+import { quoteManager } from '../utils/dataManager';
 
 export const HomePage: React.FC = () => {
+  const {isOpen, onOpen, onOpenChange} = useDisclosure();
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [quoteData, setQuoteData] = React.useState({
+    origin: '',
+    destination: '',
+    weight: '',
+    dimensions: '',
+    description: ''
+  });
+  const [quoteResult, setQuoteResult] = React.useState<{
+    cadPrice: number;
+    ugxPrice: number;
+    weight: number;
+  } | null>(null);
+  
+  // Exchange rate: 1 CAD = ~2,800 UGX (approximate)
+  const CAD_TO_UGX_RATE = 2800;
+  const PRICE_PER_KG_CAD = 14;
+  
+  const handleQuoteSubmit = async () => {
+    setIsLoading(true);
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    // Calculate pricing
+    const weight = parseFloat(quoteData.weight) || 0;
+    const cadPrice = weight * PRICE_PER_KG_CAD;
+    const ugxPrice = cadPrice * CAD_TO_UGX_RATE;
+    
+    // Save quote to localStorage
+    const quote = {
+      id: '',
+      origin: quoteData.origin,
+      destination: quoteData.destination,
+      weight: weight,
+      dimensions: quoteData.dimensions,
+      description: quoteData.description,
+      cadPrice,
+      ugxPrice,
+      status: 'pending' as const,
+      validUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // Valid for 7 days
+      createdAt: ''
+    };
+    
+    const savedQuote = quoteManager.create(quote);
+    
+    setQuoteResult({
+      cadPrice,
+      ugxPrice,
+      weight
+    });
+    
+    // Show success message (we'll implement toast notifications later)
+    console.log('Quote saved:', savedQuote);
+    
+    setIsLoading(false);
+  };
+  
+  const handleInputChange = (field: string, value: string) => {
+    setQuoteData(prev => ({ ...prev, [field]: value }));
+    // Reset quote result when input changes
+    if (quoteResult) {
+      setQuoteResult(null);
+    }
+  };
+  
+  const resetQuote = () => {
+    setQuoteData({
+      origin: '',
+      destination: '',
+      weight: '',
+      dimensions: '',
+      description: ''
+    });
+    setQuoteResult(null);
+  };
+
   const services = [
     {
       icon: "lucide:ship",
@@ -132,22 +210,70 @@ export const HomePage: React.FC = () => {
       <section className="bg-gradient-blue-orange py-16">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <div className="p-6">
+            <motion.div 
+              className="p-6"
+              initial={{ opacity: 0, scale: 0.8 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+            >
               <h3 className="text-4xl font-bold text-primary mb-2">6+</h3>
-              <p className="brutalist-text">YEARS EXPERIENCE</p>
-            </div>
-            <div className="p-6">
+              <p className="brutalist-text mb-3">YEARS EXPERIENCE</p>
+              <Progress
+                value={85}
+                color="primary"
+                className="max-w-md"
+                showValueLabel={false}
+              />
+            </motion.div>
+            <motion.div 
+              className="p-6"
+              initial={{ opacity: 0, scale: 0.8 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+            >
               <h3 className="text-4xl font-bold text-primary mb-2">12+</h3>
-              <p className="brutalist-text">COUNTRIES SERVED</p>
-            </div>
-            <div className="p-6">
+              <p className="brutalist-text mb-3">COUNTRIES SERVED</p>
+              <Progress
+                value={75}
+                color="secondary"
+                className="max-w-md"
+                showValueLabel={false}
+              />
+            </motion.div>
+            <motion.div 
+              className="p-6"
+              initial={{ opacity: 0, scale: 0.8 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3 }}
+            >
               <h3 className="text-4xl font-bold text-primary mb-2">10K+</h3>
-              <p className="brutalist-text">HAPPY CLIENTS</p>
-            </div>
-            <div className="p-6">
+              <p className="brutalist-text mb-3">HAPPY CLIENTS</p>
+              <Progress
+                value={92}
+                color="success"
+                className="max-w-md"
+                showValueLabel={false}
+              />
+            </motion.div>
+            <motion.div 
+              className="p-6"
+              initial={{ opacity: 0, scale: 0.8 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.4 }}
+            >
               <h3 className="text-4xl font-bold text-primary mb-2">99.8%</h3>
-              <p className="brutalist-text">ON-TIME DELIVERY</p>
-            </div>
+              <p className="brutalist-text mb-3">ON-TIME DELIVERY</p>
+              <Progress
+                value={99.8}
+                color="warning"
+                className="max-w-md"
+                showValueLabel={false}
+              />
+            </motion.div>
           </div>
         </div>
       </section>
@@ -172,7 +298,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Services Section */}
-      <section className="py-20" id="services">
+      <section className="py-20">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold mb-4 brutalist-text">
@@ -253,6 +379,18 @@ export const HomePage: React.FC = () => {
             >
               CREATE ACCOUNT
             </Button>
+            <Tooltip content="Get an instant quote for your shipment">
+              <Button
+                onPress={onOpen}
+                variant="flat"
+                color="default"
+                size="lg"
+                startContent={<Icon icon="lucide:calculator" />}
+                className="bg-white text-primary brutalist-text font-bold"
+              >
+                GET QUICK QUOTE
+              </Button>
+            </Tooltip>
             <Button
               as={RouterLink}
               to="/contact"
@@ -378,6 +516,215 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Quick Quote Modal */}
+      <Modal 
+        isOpen={isOpen} 
+        onOpenChange={onOpenChange}
+        placement="top-center"
+        size="2xl"
+        backdrop="opaque"
+        classNames={{
+          backdrop: "bg-gradient-to-t from-zinc-900 to-zinc-900/10 backdrop-opacity-20"
+        }}
+      >
+        <ModalContent>
+          {(onClose) => (
+            <>
+              <ModalHeader className="flex flex-col gap-1">
+                <h2 className="text-2xl brutalist-text">GET QUICK QUOTE</h2>
+                <p className="text-default-500">Fill in your shipment details for an instant estimate</p>
+              </ModalHeader>
+              <ModalBody>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Input
+                    label="Origin Country"
+                    placeholder="e.g., Canada"
+                    variant="bordered"
+                    value={quoteData.origin}
+                    onValueChange={(value) => handleInputChange('origin', value)}
+                    startContent={<Icon icon="lucide:map-pin" className="text-default-400" />}
+                  />
+                  <Input
+                    label="Destination Country"
+                    placeholder="e.g., Uganda"
+                    variant="bordered"
+                    value={quoteData.destination}
+                    onValueChange={(value) => handleInputChange('destination', value)}
+                    startContent={<Icon icon="lucide:map-pin" className="text-default-400" />}
+                  />
+                  <div className="space-y-2">
+                    <Input
+                      label="Weight (kg)"
+                      placeholder="1000"
+                      type="number"
+                      variant="bordered"
+                      value={quoteData.weight}
+                      onValueChange={(value) => handleInputChange('weight', value)}
+                      startContent={<Icon icon="lucide:weight" className="text-default-400" />}
+                      description="Shipping rate: CAD $14 per kg"
+                    />
+                    {/* Live Price Preview */}
+                    {quoteData.weight && parseFloat(quoteData.weight) > 0 && (
+                      <motion.div 
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="p-3 bg-primary/5 rounded-lg border border-primary/20"
+                      >
+                        <div className="flex items-center justify-between text-sm">
+                          <div className="flex items-center gap-2">
+                            <Icon icon="lucide:zap" className="text-primary" size={14} />
+                            <span className="text-primary font-medium">Live Preview:</span>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-bold text-primary">
+                              CAD ${(parseFloat(quoteData.weight) * PRICE_PER_KG_CAD).toFixed(2)}
+                            </p>
+                            <p className="text-secondary text-xs">
+                              UGX {(parseFloat(quoteData.weight) * PRICE_PER_KG_CAD * CAD_TO_UGX_RATE).toLocaleString()}
+                            </p>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </div>
+                  <Input
+                    label="Dimensions (L×W×H cm)"
+                    placeholder="100×50×50"
+                    variant="bordered"
+                    value={quoteData.dimensions}
+                    onValueChange={(value) => handleInputChange('dimensions', value)}
+                    startContent={<Icon icon="lucide:package" className="text-default-400" />}
+                  />
+                </div>
+                <div className="mt-4">
+                  <Textarea
+                    label="Additional Details"
+                    placeholder="Describe your cargo, special requirements, etc."
+                    variant="bordered"
+                    value={quoteData.description}
+                    onValueChange={(value) => handleInputChange('description', value)}
+                    minRows={3}
+                  />
+                </div>
+                {/* Pricing Results */}
+                {quoteResult && !isLoading && (
+                  <motion.div 
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mt-6 p-6 bg-gradient-to-r from-primary/5 to-secondary/5 rounded-lg border-2 border-primary/20"
+                  >
+                    <h3 className="text-lg font-bold brutalist-text mb-4 flex items-center gap-2">
+                      <Icon icon="lucide:calculator" className="text-primary" />
+                      SHIPPING COST ESTIMATE
+                    </h3>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <Card className="clay-card border border-primary/20">
+                        <CardBody className="p-4 text-center">
+                          <div className="flex items-center justify-center mb-2">
+                            <img 
+                              src="https://flagcdn.com/ca.svg" 
+                              alt="Canada" 
+                              className="w-6 h-4 mr-2"
+                            />
+                            <span className="font-medium">Canadian Dollars</span>
+                          </div>
+                          <p className="text-2xl font-bold text-primary">
+                            CAD ${quoteResult.cadPrice.toFixed(2)}
+                          </p>
+                          <p className="text-sm text-default-500">
+                            {quoteResult.weight} kg × CAD $14/kg
+                          </p>
+                        </CardBody>
+                      </Card>
+                      
+                      <Card className="clay-card border border-secondary/20">
+                        <CardBody className="p-4 text-center">
+                          <div className="flex items-center justify-center mb-2">
+                            <img 
+                              src="https://flagcdn.com/ug.svg" 
+                              alt="Uganda" 
+                              className="w-6 h-4 mr-2"
+                            />
+                            <span className="font-medium">Ugandan Shillings</span>
+                          </div>
+                          <p className="text-2xl font-bold text-secondary">
+                            UGX {quoteResult.ugxPrice.toLocaleString()}
+                          </p>
+                          <p className="text-sm text-default-500">
+                            Exchange rate: 1 CAD = 2,800 UGX
+                          </p>
+                        </CardBody>
+                      </Card>
+                    </div>
+                    
+                    <div className="mt-4 p-3 bg-warning/10 rounded-lg border border-warning/20">
+                      <div className="flex items-start gap-2">
+                        <Icon icon="lucide:info" className="text-warning mt-0.5" size={16} />
+                        <div className="text-sm">
+                          <p className="font-medium text-warning">Estimate Notice</p>
+                          <p className="text-default-600">
+                            This is a preliminary estimate. Final pricing may vary based on exact dimensions, 
+                            shipping method, and additional services. Contact our sales team for detailed quotes.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+                
+                {isLoading && (
+                  <div className="space-y-3 mt-4">
+                    <div className="text-center">
+                      <Icon icon="lucide:calculator" className="animate-bounce text-primary mb-2" size={24} />
+                      <p className="text-sm text-default-500">Calculating shipping costs...</p>
+                    </div>
+                    <Skeleton className="w-full h-20 rounded-lg" />
+                    <div className="grid grid-cols-2 gap-4">
+                      <Skeleton className="w-full h-16 rounded-lg" />
+                      <Skeleton className="w-full h-16 rounded-lg" />
+                    </div>
+                  </div>
+                )}
+              </ModalBody>
+              <ModalFooter>
+                <Button 
+                  color="danger" 
+                  variant="flat" 
+                  onPress={() => {
+                    resetQuote();
+                    onClose();
+                  }}
+                  disabled={isLoading}
+                >
+                  Close
+                </Button>
+                {quoteResult && !isLoading && (
+                  <Button 
+                    color="secondary" 
+                    variant="flat"
+                    onPress={resetQuote}
+                    startContent={<Icon icon="lucide:refresh-cw" />}
+                  >
+                    New Quote
+                  </Button>
+                )}
+                <Button 
+                  color="primary" 
+                  onPress={handleQuoteSubmit}
+                  isLoading={isLoading}
+                  isDisabled={!quoteData.weight || !quoteData.origin || !quoteData.destination}
+                  startContent={!isLoading ? <Icon icon="lucide:calculator" /> : null}
+                  className="brutalist-text"
+                >
+                  {isLoading ? "CALCULATING..." : quoteResult ? "RECALCULATE" : "GET QUOTE"}
+                </Button>
+              </ModalFooter>
+            </>
+          )}
+        </ModalContent>
+      </Modal>
     </div>
   );
 };

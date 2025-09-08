@@ -5,79 +5,128 @@ import { motion } from 'framer-motion';
 import { ShipmentCard } from '../components/dashboard/shipment-card';
 import { NotificationItem } from '../components/dashboard/notification-item';
 import { QuickActions } from '../components/dashboard/quick-actions';
+import { CurrencyConverter } from '../components/dashboard/currency-converter';
+import { ShipmentBookingModal } from '../components/booking/ShipmentBookingModal';
+import { useAuth } from '../contexts/AuthContext';
+import { shipmentManager, notificationManager, Shipment, Notification } from '../utils/dataManager';
 
 export const DashboardPage: React.FC = () => {
+  const { user } = useAuth();
   const [selected, setSelected] = React.useState("shipments");
+  const [activeShipments, setActiveShipments] = React.useState<Shipment[]>([]);
+  const [notifications, setNotifications] = React.useState<Notification[]>([]);
+  const [isBookingModalOpen, setIsBookingModalOpen] = React.useState(false);
+  const [stats, setStats] = React.useState({
+    totalShipments: 0,
+    totalSpent: 0,
+    unreadNotifications: 0
+  });
 
-  // Mock data
-  const activeShipments = [
-    {
-      id: "SHP-12345",
-      origin: "Toronto, Canada",
-      destination: "Kampala, Uganda",
-      status: "In Transit",
-      estimatedDelivery: "Aug 25, 2023",
-      type: "Sea Freight",
-      weight: "1,250 kg"
-    },
-    {
-      id: "SHP-12346",
-      origin: "Vancouver, Canada",
-      destination: "Entebbe, Uganda",
-      status: "Pending",
-      estimatedDelivery: "Sep 10, 2023",
-      type: "Air Freight",
-      weight: "450 kg"
-    },
-    {
-      id: "SHP-12347",
-      origin: "Montreal, Canada",
-      destination: "Jinja, Uganda",
-      status: "Customs Clearance",
-      estimatedDelivery: "Aug 30, 2023",
-      type: "Sea Freight",
-      weight: "2,100 kg"
-    }
-  ];
+  // Load data from localStorage
+  const loadData = React.useCallback(() => {
+    if (!user) return;
 
-  const notifications = [
-    {
-      id: 1,
-      title: "Shipment Delay",
-      message: "Your shipment SHP-12345 will be delayed by 2 days due to weather conditions.",
-      time: "2 hours ago",
-      type: "warning"
-    },
-    {
-      id: 2,
-      title: "Payment Received",
-      message: "We've received your payment of $1,250 for invoice INV-7890.",
-      time: "Yesterday",
-      type: "success"
-    },
-    {
-      id: 3,
-      title: "Customs Clearance",
-      message: "Your shipment SHP-12347 has cleared customs and is now in transit.",
-      time: "2 days ago",
-      type: "info"
-    }
-  ];
+    // Load user's shipments
+    const userShipments = shipmentManager.getByUserId(user.id);
+    setActiveShipments(userShipments);
+
+    // Load user's notifications  
+    const userNotifications = notificationManager.getByUserId(user.id)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 10); // Show latest 10
+    setNotifications(userNotifications);
+
+    // Calculate stats
+    const totalSpent = userShipments.reduce((sum, shipment) => sum + shipment.cadPrice, 0);
+    const unreadNotifications = userNotifications.filter(n => !n.read).length;
+
+    setStats({
+      totalShipments: userShipments.length,
+      totalSpent,
+      unreadNotifications
+    });
+  }, [user]);
+
+  React.useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  // Handle successful shipment booking
+  const handleBookingSuccess = (newShipment: any) => {
+    loadData(); // Refresh data
+    console.log('New shipment created:', newShipment);
+  };
+
+  // Transform shipment data for display component
+  const transformShipmentForDisplay = (shipment: Shipment) => {
+    const statusMap = {
+      'pending': 'Pending',
+      'in_transit': 'In Transit', 
+      'customs_clearance': 'Customs Clearance',
+      'out_for_delivery': 'Out for Delivery',
+      'delivered': 'Delivered',
+      'cancelled': 'Cancelled'
+    };
+
+    const typeMap = {
+      'sea_freight': 'Sea Freight',
+      'air_freight': 'Air Freight',
+      'road_transport': 'Road Transport'
+    };
+
+    return {
+      id: shipment.trackingNumber,
+      origin: shipment.origin,
+      destination: shipment.destination,
+      status: statusMap[shipment.status],
+      estimatedDelivery: new Date(shipment.estimatedDelivery).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      }),
+      type: typeMap[shipment.type],
+      weight: `${shipment.weight} kg`
+    };
+  };
+
+  // Transform notification data for display
+  const transformNotificationForDisplay = (notification: Notification) => {
+    const getRelativeTime = (dateString: string) => {
+      const now = new Date().getTime();
+      const notifTime = new Date(dateString).getTime();
+      const diffInHours = Math.floor((now - notifTime) / (1000 * 60 * 60));
+      
+      if (diffInHours < 1) return 'Just now';
+      if (diffInHours < 24) return `${diffInHours} hours ago`;
+      const diffInDays = Math.floor(diffInHours / 24);
+      if (diffInDays === 1) return 'Yesterday';
+      return `${diffInDays} days ago`;
+    };
+
+    return {
+      id: notification.id,
+      title: notification.title,
+      message: notification.message,
+      time: getRelativeTime(notification.createdAt),
+      type: notification.type
+    };
+  };
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-content2 py-8 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-background via-content1 to-content2 py-8 px-4">
       <div className="container mx-auto">
         <div className="flex flex-col md:flex-row items-start justify-between mb-8 gap-4">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold brutalist-text">DASHBOARD</h1>
-            <p className="text-default-500">Welcome back, John Doe</p>
+            <p className="text-default-500">Welcome back, {user?.name || 'User'}</p>
           </div>
           
           <div className="flex items-center gap-4">
             <Button 
               color="primary"
               startContent={<Icon icon="lucide:plus" />}
-              className="clay-button brutalist-text"
+              className="shadow-orange brutalist-text"
+              onPress={() => setIsBookingModalOpen(true)}
             >
               NEW SHIPMENT
             </Button>
@@ -85,10 +134,11 @@ export const DashboardPage: React.FC = () => {
             <Dropdown>
               <DropdownTrigger>
                 <Avatar
-                  src="https://img.heroui.chat/image/avatar?w=100&h=100&u=10"
+                  src={user?.avatar || `https://img.heroui.chat/image/avatar?w=100&h=100&u=${user?.id || 'default'}`}
                   className="cursor-pointer"
                   isBordered
                   color="primary"
+                  name={user?.name}
                 />
               </DropdownTrigger>
               <DropdownMenu aria-label="User Actions">
@@ -113,7 +163,7 @@ export const DashboardPage: React.FC = () => {
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <Card className="clay-card">
+          <Card className="shadow-neumorphic hover:shadow-orange transition-all duration-300">
             <CardBody className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-lg font-medium">Active Shipments</h3>
@@ -121,12 +171,14 @@ export const DashboardPage: React.FC = () => {
                   <Icon icon="lucide:package" className="text-primary" width={20} height={20} />
                 </div>
               </div>
-              <p className="text-3xl font-bold">3</p>
-              <p className="text-default-500 text-sm">2 in transit, 1 pending</p>
+              <p className="text-3xl font-bold">{stats.totalShipments}</p>
+              <p className="text-default-500 text-sm">
+                {activeShipments.filter(s => s.status === 'in_transit').length} in transit, {activeShipments.filter(s => s.status === 'pending').length} pending
+              </p>
             </CardBody>
           </Card>
           
-          <Card className="clay-card">
+          <Card className="shadow-neumorphic hover:shadow-orange transition-all duration-300">
             <CardBody className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-lg font-medium">Total Spent</h3>
@@ -134,30 +186,30 @@ export const DashboardPage: React.FC = () => {
                   <Icon icon="lucide:dollar-sign" className="text-success" width={20} height={20} />
                 </div>
               </div>
-              <p className="text-3xl font-bold">$12,450</p>
-              <p className="text-success text-sm">+8% from last month</p>
+              <p className="text-3xl font-bold">CAD ${stats.totalSpent.toLocaleString()}</p>
+              <p className="text-success text-sm">UGX {(stats.totalSpent * 2800).toLocaleString()}</p>
             </CardBody>
           </Card>
           
-          <Card className="clay-card">
+          <Card className="shadow-neumorphic hover:shadow-orange transition-all duration-300">
             <CardBody className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-lg font-medium">Notifications</h3>
                 <div className="w-10 h-10 bg-secondary/10 rounded-full flex items-center justify-center">
-                  <Badge content="3" color="danger">
+                  <Badge content={stats.unreadNotifications} color="danger" isInvisible={stats.unreadNotifications === 0}>
                     <Icon icon="lucide:bell" className="text-secondary" width={20} height={20} />
                   </Badge>
                 </div>
               </div>
-              <p className="text-3xl font-bold">3</p>
-              <p className="text-default-500 text-sm">1 requires action</p>
+              <p className="text-3xl font-bold">{notifications.length}</p>
+              <p className="text-default-500 text-sm">{stats.unreadNotifications} unread</p>
             </CardBody>
           </Card>
         </div>
         
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
-            <Card className="clay-card">
+            <Card className="shadow-neumorphic">
               <CardBody className="p-0">
                 <Tabs 
                   aria-label="Dashboard tabs" 
@@ -191,16 +243,32 @@ export const DashboardPage: React.FC = () => {
                         animate={{ opacity: 1 }}
                         transition={{ staggerChildren: 0.1 }}
                       >
-                        {activeShipments.map((shipment, index) => (
-                          <motion.div 
-                            key={shipment.id}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.1 }}
-                          >
-                            <ShipmentCard shipment={shipment} />
-                          </motion.div>
-                        ))}
+                        {activeShipments.length === 0 ? (
+                          <div className="text-center py-8">
+                            <Icon icon="lucide:package" className="mx-auto mb-4 text-default-300" width={48} height={48} />
+                            <h4 className="text-lg font-medium mb-2">No Active Shipments</h4>
+                            <p className="text-default-500 mb-4">You don't have any shipments yet</p>
+                            <Button 
+                              color="primary" 
+                              variant="flat"
+                              className="shadow-orange brutalist-text"
+                              onPress={() => setIsBookingModalOpen(true)}
+                            >
+                              Create New Shipment
+                            </Button>
+                          </div>
+                        ) : (
+                          activeShipments.map((shipment, index) => (
+                            <motion.div 
+                              key={shipment.id}
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: index * 0.1 }}
+                            >
+                              <ShipmentCard shipment={transformShipmentForDisplay(shipment)} />
+                            </motion.div>
+                          ))
+                        )}
                       </motion.div>
                     </div>
                   </Tab>
@@ -260,14 +328,14 @@ export const DashboardPage: React.FC = () => {
           </div>
           
           <div className="space-y-6">
-            <Card className="clay-card">
+            <Card className="shadow-neumorphic">
               <CardBody className="p-6">
                 <h3 className="text-xl font-bold brutalist-text mb-4">QUICK ACTIONS</h3>
                 <QuickActions />
               </CardBody>
             </Card>
             
-            <Card className="clay-card">
+            <Card className="shadow-clay">
               <CardBody className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-xl font-bold brutalist-text">NOTIFICATIONS</h3>
@@ -281,9 +349,16 @@ export const DashboardPage: React.FC = () => {
                 </div>
                 
                 <div className="space-y-4">
-                  {notifications.map((notification) => (
-                    <NotificationItem key={notification.id} notification={notification} />
-                  ))}
+                  {notifications.length === 0 ? (
+                    <div className="text-center py-4">
+                      <Icon icon="lucide:bell" className="mx-auto mb-2 text-default-300" width={32} height={32} />
+                      <p className="text-default-500 text-sm">No notifications</p>
+                    </div>
+                  ) : (
+                    notifications.map((notification) => (
+                      <NotificationItem key={notification.id} notification={transformNotificationForDisplay(notification)} />
+                    ))
+                  )}
                 </div>
                 
                 <Button 
@@ -295,9 +370,18 @@ export const DashboardPage: React.FC = () => {
                 </Button>
               </CardBody>
             </Card>
+            
+            <CurrencyConverter />
           </div>
         </div>
       </div>
+      
+      {/* Shipment Booking Modal */}
+      <ShipmentBookingModal 
+        isOpen={isBookingModalOpen}
+        onOpenChange={setIsBookingModalOpen}
+        onSuccess={handleBookingSuccess}
+      />
     </div>
   );
 };

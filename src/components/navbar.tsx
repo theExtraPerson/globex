@@ -9,8 +9,8 @@ export const Navbar: React.FC = () => {
 
   const menuItems = [
     { name: "Home", path: "/" },
-    { name: "Services", path: "/#services" },
     { name: "Tracking", path: "/tracking" },
+    { name: "Locations", path: "/locations" },
     { name: "Contact", path: "/contact" },
     { name: "Dashboard", path: "/dashboard" },
   ];
@@ -27,11 +27,12 @@ export const Navbar: React.FC = () => {
           className="sm:hidden"
         />
         <NavbarBrand>
-          <Link as={RouterLink} to="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-primary flex items-center justify-center rounded-sm">
-              <Icon icon="lucide:truck" width={24} height={24} className="text-white" />
-            </div>
-            <p className="font-bold text-xl tracking-wider brutalist-text">GLOBEX</p>
+          <Link as={RouterLink} to="/" className="flex items-center">
+            <img 
+              src="/globex_logo.jpg" 
+              alt="Globex Freight Logo" 
+              className="h-12 w-auto rounded-lg shadow-lg border-2 border-primary/20 hover:border-primary/50 logo-glow"
+            />
           </Link>
         </NavbarBrand>
       </NavbarContent>

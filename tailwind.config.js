@@ -49,25 +49,25 @@ export default {
       themes: {
         light: {
           colors: {
-            background: "#ffffff",
-            foreground: "#1f2937", // Dark grey for text
-            focus: "#2563eb", // A darker blue for focus
-            divider: "#e5e7eb", // Light grey for dividers
+            background: "#f8fafc", // Very light blue-grey instead of pure white
+            foreground: "#1e293b", // Darker grey for better contrast
+            focus: "#ea580c", // Orange focus to match theme
+            divider: "#e2e8f0", // Subtle divider
             content1: {
-              DEFAULT: "#ffffff",
-              foreground: "#1f2937"
+              DEFAULT: "#f1f5f9", // Light blue-grey
+              foreground: "#1e293b"
             },
             content2: {
-              DEFAULT: "#f9fafb", // Off-white
-              foreground: "#1f2937"
+              DEFAULT: "#e2e8f0", // Slightly darker blue-grey
+              foreground: "#1e293b"
             },
             content3: {
-              DEFAULT: "#f3f4f6", // Light grey
-              foreground: "#1f2937"
+              DEFAULT: "#cbd5e1", // Medium blue-grey
+              foreground: "#1e293b"
             },
             content4: {
-              DEFAULT: "#e5e7eb", // Slightly darker grey
-              foreground: "#1f2937"
+              DEFAULT: "#94a3b8", // Darker blue-grey
+              foreground: "#ffffff"
             },
             default: {
               50: "#f8fafc",
@@ -122,33 +122,37 @@ export default {
             success: {
               DEFAULT: "#22c55e", // Tailwind green-500
               foreground: "#ffffff"
-            },
-            boxShadow: {
-              DEFAULT: "0 1px 3px 0 rgba(224, 97, 6, 0.5), 0 1px 2px 0 rgba(206, 93, 12, 0.3)" // Orange box-shadow
             }
+          },
+          boxShadow: {
+            DEFAULT: "inset 0 1px 0 0 rgba(255, 255, 255, 0.05), 0 1px 3px 0 rgba(0, 0, 0, 0.12), 0 1px 2px 0 rgba(0, 0, 0, 0.24)",
+            neumorphic: "8px 8px 16px rgba(163, 177, 198, 0.6), -8px -8px 16px rgba(255, 255, 255, 0.5)",
+            neumorphicInset: "inset 8px 8px 16px rgba(163, 177, 198, 0.6), inset -8px -8px 16px rgba(255, 255, 255, 0.5)",
+            clay: "0 8px 32px rgba(31, 38, 135, 0.37)",
+            orange: "0 4px 15px 0 rgba(234, 88, 12, 0.4), 0 2px 4px 0 rgba(194, 65, 12, 0.2)" // Enhanced orange shadow
           }
         },
         dark: {
           colors: {
-            background: "#202c3c", // Light shade of blue for dark theme background
-            foreground: "#e2e8f0", // Light grey for general text in dark mode
+            background: "#0f172a", // Deep blue-dark background
+            foreground: "#e2e8f0", // Light blue-grey for text
             focus: "#f97316", // Orange for focus
-            divider: "#374151", // Dark grey for dividers
+            divider: "#1e293b", // Dark blue-grey for dividers
             content1: {
-              DEFAULT: "#1f2937", // Dark grey
-              foreground: "#1a202c"
+              DEFAULT: "#1e293b", // Dark blue-grey
+              foreground: "#e2e8f0"
             },
             content2: {
-              DEFAULT: "#374151", // Slightly lighter dark grey
-              foreground: "#1a202c"
+              DEFAULT: "#334155", // Medium dark blue-grey
+              foreground: "#e2e8f0"
             },
             content3: {
-              DEFAULT: "#4b5563", // Medium dark grey
-              foreground: "#1a202c"
+              DEFAULT: "#475569", // Lighter dark blue-grey
+              foreground: "#e2e8f0"
             },
             content4: {
-              DEFAULT: "#6b7280", // Lighter dark grey
-              foreground: "#1a202c"
+              DEFAULT: "#64748b", // Light blue-grey
+              foreground: "#f8fafc"
             },
             default: {
               50: "#e2e8f0",
@@ -206,7 +210,11 @@ export default {
             }
           },
           boxShadow: {
-            DEFAULT: "0 1px 3px 0 rgba(107, 114, 128, 0.5), 0 1px 2px 0 rgba(249, 115, 22, 0.3)" // Grey and orange box-shadow
+            DEFAULT: "inset 0 1px 0 0 rgba(255, 255, 255, 0.05), 0 4px 15px 0 rgba(0, 0, 0, 0.25), 0 2px 4px 0 rgba(0, 0, 0, 0.22)",
+            neumorphic: "8px 8px 16px rgba(15, 23, 42, 0.8), -8px -8px 16px rgba(51, 65, 85, 0.3)",
+            neumorphicInset: "inset 8px 8px 16px rgba(15, 23, 42, 0.8), inset -8px -8px 16px rgba(51, 65, 85, 0.3)",
+            clay: "0 8px 32px rgba(15, 23, 42, 0.6)",
+            orange: "0 4px 15px 0 rgba(249, 115, 22, 0.4), 0 2px 4px 0 rgba(234, 88, 12, 0.3)" // Enhanced orange shadow for dark
           }
         }
       }

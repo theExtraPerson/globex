@@ -1,28 +1,32 @@
 import React from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useHistory } from 'react-router-dom';
 import { Card, CardBody, Input, Button, Checkbox, Tabs, Tab, Divider, Link } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { motion } from 'framer-motion';
 import { OtpVerification } from '../components/auth/otp-verification';
+import { useAuth } from '../contexts/AuthContext';
 
 export const LoginPage: React.FC = () => {
+  const { login, isLoading: authLoading } = useAuth();
+  const history = useHistory();
   const [selected, setSelected] = React.useState("email");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [phone, setPhone] = React.useState("");
-  const [isLoading, setIsLoading] = React.useState(false);
   const [showOtp, setShowOtp] = React.useState(false);
+  const [error, setError] = React.useState("");
+  const [isLoading, setIsLoading] = React.useState(false); // for phone OTP flow
 
-  const handleEmailLogin = (e: React.FormEvent) => {
+  const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
+    setError("");
     
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
-      console.log("Login with:", { email, password });
-      // Redirect to dashboard would happen here
-    }, 1500);
+    try {
+      await login(email, password);
+      history.push('/dashboard');
+    } catch (err) {
+      setError('Invalid email or password');
+    }
   };
 
   const handlePhoneLogin = (e: React.FormEvent) => {
@@ -47,19 +51,32 @@ export const LoginPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-[calc(100vh-64px)] flex items-center justify-center py-12 px-4 bg-content2">
+    <div className="min-h-screen bg-gradient-to-br from-background via-content1 to-content2 flex items-center justify-center py-12 px-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         className="w-full max-w-md"
       >
-        <Card className="clay-card">
+        <Card className="shadow-neumorphic border-2 border-primary/10">
           <CardBody className="p-8">
             <div className="text-center mb-6">
               <h1 className="text-2xl font-bold brutalist-text">LOGIN TO GLOBEX</h1>
               <p className="text-default-500 mt-2">Access your shipping dashboard</p>
             </div>
+            
+            {error && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mb-4 p-3 bg-danger/10 border border-danger/20 rounded-lg"
+              >
+                <div className="flex items-center gap-2">
+                  <Icon icon="lucide:alert-circle" className="text-danger" size={16} />
+                  <p className="text-danger text-sm">{error}</p>
+                </div>
+              </motion.div>
+            )}
 
             <Tabs 
               aria-label="Login options" 
@@ -107,7 +124,7 @@ export const LoginPage: React.FC = () => {
                     type="submit" 
                     color="primary" 
                     fullWidth
-                    isLoading={isLoading}
+                    isLoading={authLoading}
                     className="clay-button brutalist-text font-bold"
                   >
                     LOGIN

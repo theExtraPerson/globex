@@ -1,5 +1,6 @@
 import React from 'react';
-import { Card, CardBody, Input, Textarea, Button, Tabs, Tab } from '@heroui/react';
+import { Link as RouterLink } from 'react-router-dom';
+import { Card, CardBody, Input, Textarea, Button, Tabs, Tab, Divider } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { motion } from 'framer-motion';
 
@@ -51,24 +52,106 @@ export const ContactPage: React.FC = () => {
     }
   ];
 
+  const fadeIn = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { 
+      opacity: 1, 
+      y: 0,
+      transition: { duration: 0.6 }
+    }
+  };
+
+  const staggerContainer = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.2
+      }
+    }
+  };
+
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-content2 py-12 px-4">
-      <div className="container mx-auto">
-        <div className="text-center mb-12">
-          <h1 className="text-3xl md:text-4xl font-bold brutalist-text">GET IN TOUCH</h1>
-          <p className="text-default-500 mt-2 max-w-2xl mx-auto">
-            Have questions about our shipping services? Our team is here to help you with any inquiries.
-          </p>
-        </div>
-        
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
+    <div className="min-h-screen">
+      {/* Hero Section */}
+      <section className="relative bg-gradient-to-br from-primary/10 via-background to-secondary/5 py-20">
+        <div className="container mx-auto px-4">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="lg:col-span-2"
+            className="text-center mb-12"
+            initial="hidden"
+            animate="visible"
+            variants={fadeIn}
           >
-            <Card className="clay-card h-full">
+            <h1 className="text-4xl md:text-6xl font-bold mb-6 brutalist-text">
+              GET IN <span className="text-primary">TOUCH</span>
+            </h1>
+            <p className="text-xl max-w-3xl mx-auto text-foreground/80">
+              Have questions about our shipping services? Our expert team is here to help you 
+              with any inquiries across our global network.
+            </p>
+          </motion.div>
+
+          {/* Quick Action CTAs */}
+          <motion.div
+            className="flex flex-wrap justify-center gap-6 mb-16"
+            initial="hidden"
+            animate="visible"
+            variants={staggerContainer}
+          >
+            <motion.div variants={fadeIn}>
+              <Button
+                as={RouterLink}
+                to="/locations"
+                color="primary"
+                size="lg"
+                startContent={<Icon icon="lucide:map-pin" />}
+                className="shadow-orange brutalist-text font-bold"
+              >
+                VIEW LOCATIONS
+              </Button>
+            </motion.div>
+            <motion.div variants={fadeIn}>
+              <Button
+                as={RouterLink}
+                to="/dashboard"
+                variant="flat"
+                color="secondary"
+                size="lg"
+                startContent={<Icon icon="lucide:send" />}
+                className="shadow-neumorphic brutalist-text font-bold"
+              >
+                START SHIPPING
+              </Button>
+            </motion.div>
+            <motion.div variants={fadeIn}>
+              <Button
+                href="tel:+1-437-288-9826"
+                variant="flat"
+                color="default"
+                size="lg"
+                startContent={<Icon icon="lucide:phone" />}
+                className="shadow-clay brutalist-text font-bold"
+              >
+                CALL NOW
+              </Button>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Main Content */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+        
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={fadeIn}
+              className="lg:col-span-2"
+            >
+              <Card className="shadow-neumorphic h-full">
               <CardBody className="p-0">
                 <Tabs 
                   aria-label="Contact options" 
@@ -130,9 +213,10 @@ export const ContactPage: React.FC = () => {
                           type="submit" 
                           color="primary" 
                           isLoading={isLoading}
-                          className="clay-button brutalist-text font-bold"
+                          className="shadow-orange brutalist-text font-bold"
+                          startContent={!isLoading ? <Icon icon="lucide:send" /> : null}
                         >
-                          SEND MESSAGE
+                          {isLoading ? "SENDING..." : "SEND MESSAGE"}
                         </Button>
                       </form>
                     </div>
@@ -179,7 +263,7 @@ export const ContactPage: React.FC = () => {
                         </p>
                         <Button 
                           color="primary" 
-                          className="clay-button brutalist-text font-bold"
+                          className="shadow-orange brutalist-text font-bold"
                           startContent={<Icon icon="lucide:message-circle" />}
                         >
                           START CHAT
@@ -192,12 +276,13 @@ export const ContactPage: React.FC = () => {
             </Card>
           </motion.div>
           
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            <Card className="clay-card h-full">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={fadeIn}
+            >
+              <Card className="shadow-clay h-full border-2 border-primary/10">
               <CardBody className="p-6">
                 <h2 className="text-xl font-bold brutalist-text mb-6">CONTACT INFORMATION</h2>
                 
@@ -262,26 +347,178 @@ export const ContactPage: React.FC = () => {
                   <div>
                     <h3 className="font-bold mb-2">Connect With Us</h3>
                     <div className="flex gap-4">
-                      <Button isIconOnly variant="flat" className="clay-button">
+                      <Button isIconOnly variant="flat" className="shadow-clay hover:shadow-orange transition-all">
                         <Icon icon="lucide:facebook" />
                       </Button>
-                      <Button isIconOnly variant="flat" className="clay-button">
+                      <Button isIconOnly variant="flat" className="shadow-clay hover:shadow-orange transition-all">
                         <Icon icon="lucide:twitter" />
                       </Button>
-                      <Button isIconOnly variant="flat" className="clay-button">
+                      <Button isIconOnly variant="flat" className="shadow-clay hover:shadow-orange transition-all">
                         <Icon icon="lucide:linkedin" />
                       </Button>
-                      <Button isIconOnly variant="flat" className="clay-button">
+                      <Button isIconOnly variant="flat" className="shadow-clay hover:shadow-orange transition-all">
                         <Icon icon="lucide:instagram" />
                       </Button>
                     </div>
                   </div>
                 </div>
               </CardBody>
-            </Card>
+              </Card>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Locations Quick Access */}
+      <section className="py-16 bg-content1">
+        <div className="container mx-auto px-4">
+          <motion.div
+            className="text-center mb-12"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeIn}
+          >
+            <h2 className="text-3xl md:text-4xl font-bold mb-4 brutalist-text">
+              VISIT OUR LOCATIONS
+            </h2>
+            <Divider className="max-w-xs mx-auto my-4" />
+            <p className="max-w-2xl mx-auto text-lg">
+              Connect with our local teams for personalized service and support.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className="grid grid-cols-1 md:grid-cols-2 gap-8"
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+          >
+            <motion.div variants={fadeIn}>
+              <Card className="shadow-neumorphic h-full hover:shadow-orange transition-all duration-300">
+                <CardBody className="p-8 text-center">
+                  <div className="flex items-center justify-center gap-3 mb-6">
+                    <img src="https://flagcdn.com/ca.svg" alt="Canada" className="w-8 h-5" />
+                    <h3 className="text-2xl font-bold brutalist-text">CANADA OPERATIONS</h3>
+                  </div>
+                  <div className="space-y-4 text-left">
+                    <div className="flex items-start gap-3">
+                      <Icon icon="lucide:map-pin" className="text-primary mt-1" size={20} />
+                      <div>
+                        <p className="font-medium">Toronto Hub</p>
+                        <p className="text-sm text-foreground/60">2 Kelvin Avenue, Toronto, ON M4C 5C8</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Icon icon="lucide:phone" className="text-primary" size={20} />
+                      <div>
+                        <p>+1 (437) 288-9826</p>
+                        <p>+1 (647) 702-2922</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-6 space-y-3">
+                    <div className="flex gap-3">
+                      <Button
+                        as={RouterLink}
+                        to="/locations"
+                        color="primary"
+                        className="flex-1"
+                        startContent={<Icon icon="lucide:map-pin" />}
+                      >
+                        View Details
+                      </Button>
+                      <Button
+                        href="tel:+1-437-288-9826"
+                        variant="flat"
+                        color="secondary"
+                        className="flex-1"
+                        startContent={<Icon icon="lucide:phone" />}
+                      >
+                        Call Now
+                      </Button>
+                    </div>
+                    <Button
+                      variant="flat"
+                      color="default"
+                      startContent={<Icon icon="lucide:navigation" />}
+                      className="w-full"
+                      onPress={() => {
+                        const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=43.6747,-79.3520&destination_place_id=${encodeURIComponent('Globex Canada Office, 2 Kelvin Avenue, Toronto')}`;
+                        window.open(googleMapsUrl, '_blank');
+                      }}
+                    >
+                      Get Directions
+                    </Button>
+                  </div>
+                </CardBody>
+              </Card>
+            </motion.div>
+
+            <motion.div variants={fadeIn}>
+              <Card className="shadow-neumorphic h-full hover:shadow-orange transition-all duration-300">
+                <CardBody className="p-8 text-center">
+                  <div className="flex items-center justify-center gap-3 mb-6">
+                    <img src="https://flagcdn.com/ug.svg" alt="Uganda" className="w-8 h-5" />
+                    <h3 className="text-2xl font-bold brutalist-text">UGANDA OPERATIONS</h3>
+                  </div>
+                  <div className="space-y-4 text-left">
+                    <div className="flex items-start gap-3">
+                      <Icon icon="lucide:map-pin" className="text-primary mt-1" size={20} />
+                      <div>
+                        <p className="font-medium">Kampala Office</p>
+                        <p className="text-sm text-foreground/60">KRSNA Mart, 2 Kololo Hill Drive, Kisementi</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Icon icon="lucide:phone" className="text-primary" size={20} />
+                      <div>
+                        <p>+256 (0) 776-942-209</p>
+                        <p>+256 (0) 757-121-409</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-6 space-y-3">
+                    <div className="flex gap-3">
+                      <Button
+                        as={RouterLink}
+                        to="/locations"
+                        color="primary"
+                        className="flex-1"
+                        startContent={<Icon icon="lucide:map-pin" />}
+                      >
+                        View Details
+                      </Button>
+                      <Button
+                        href="tel:+256-776-942-209"
+                        variant="flat"
+                        color="secondary"
+                        className="flex-1"
+                        startContent={<Icon icon="lucide:phone" />}
+                      >
+                        Call Now
+                      </Button>
+                    </div>
+                    <Button
+                      variant="flat"
+                      color="default"
+                      startContent={<Icon icon="lucide:navigation" />}
+                      className="w-full"
+                      onPress={() => {
+                        const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=0.3354,32.5829&destination_place_id=${encodeURIComponent('Globex Uganda Office, KRSNA Mart, Kololo Hill Drive, Kisementi')}`;
+                        window.open(googleMapsUrl, '_blank');
+                      }}
+                    >
+                      Get Directions
+                    </Button>
+                  </div>
+                </CardBody>
+              </Card>
+            </motion.div>
           </motion.div>
         </div>
-      </div>
+      </section>
     </div>
   );
 };
