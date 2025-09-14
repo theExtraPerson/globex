@@ -21,11 +21,31 @@ export const LoginPage: React.FC = () => {
     e.preventDefault();
     setError("");
     
+    // Store login attempt info in sessionStorage
+    sessionStorage.setItem('lastLoginAttempt', JSON.stringify({
+      email,
+      timestamp: new Date().toISOString(),
+      method: 'email'
+    }));
+    
     try {
       await login(email, password);
+      
+      // Store successful login info
+      sessionStorage.setItem('loginSuccess', 'true');
+      localStorage.setItem('lastLoginDate', new Date().toISOString());
+      localStorage.setItem('preferredLoginMethod', 'email');
+      
       history.push('/dashboard');
     } catch (err) {
-      setError('Invalid email or password');
+      const attempts = parseInt(sessionStorage.getItem('failedLoginAttempts') || '0') + 1;
+      sessionStorage.setItem('failedLoginAttempts', attempts.toString());
+      
+      if (attempts >= 3) {
+        setError('Too many failed attempts. Please try again later or use phone login.');
+      } else {
+        setError(`Invalid credentials. ${3 - attempts} attempts remaining.`);
+      }
     }
   };
 
@@ -61,7 +81,7 @@ export const LoginPage: React.FC = () => {
         <Card className="shadow-neumorphic border-2 border-primary/10">
           <CardBody className="p-8">
             <div className="text-center mb-6">
-              <h1 className="text-2xl font-bold brutalist-text">LOGIN TO GLOBEX</h1>
+              <h1 className="brutalist-heading-sm mb-2">Welcome Back</h1>
               <p className="text-default-500 mt-2">Access your shipping dashboard</p>
             </div>
             

@@ -45,7 +45,7 @@ export const Navbar: React.FC = () => {
               to={item.path}
               className="text-foreground font-medium brutalist-text hover:text-primary"
             >
-              {item.name}
+              {item.name.toUpperCase()}
             </Link>
           </NavbarItem>
         ))}
@@ -63,7 +63,7 @@ export const Navbar: React.FC = () => {
             color="primary"
             className="clay-button font-medium brutalist-text"
           >
-            Login
+            LOGIN
           </Button>
         </NavbarItem>
       </NavbarContent>
@@ -77,7 +77,7 @@ export const Navbar: React.FC = () => {
               className="w-full text-lg brutalist-text py-2"
               size="lg"
             >
-              {item.name}
+              {item.name.toUpperCase()}
             </Link>
           </NavbarMenuItem>
         ))}

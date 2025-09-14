@@ -7,6 +7,9 @@ import { NotificationItem } from '../components/dashboard/notification-item';
 import { QuickActions } from '../components/dashboard/quick-actions';
 import { CurrencyConverter } from '../components/dashboard/currency-converter';
 import { ShipmentBookingModal } from '../components/booking/ShipmentBookingModal';
+import { PersonalizedAvatar } from '../components/PersonalizedAvatar';
+import { PersonalizedProfile } from '../components/PersonalizedProfile';
+import { PersonalizedWelcomeModal } from '../components/PersonalizedWelcomeModal';
 import { useAuth } from '../contexts/AuthContext';
 import { shipmentManager, notificationManager, Shipment, Notification } from '../utils/dataManager';
 
@@ -16,6 +19,8 @@ export const DashboardPage: React.FC = () => {
   const [activeShipments, setActiveShipments] = React.useState<Shipment[]>([]);
   const [notifications, setNotifications] = React.useState<Notification[]>([]);
   const [isBookingModalOpen, setIsBookingModalOpen] = React.useState(false);
+  const [isWelcomeModalOpen, setIsWelcomeModalOpen] = React.useState(false);
+  const [isNewUser, setIsNewUser] = React.useState(false);
   const [stats, setStats] = React.useState({
     totalShipments: 0,
     totalSpent: 0,
@@ -49,7 +54,53 @@ export const DashboardPage: React.FC = () => {
 
   React.useEffect(() => {
     loadData();
+    
+    // Check if this is a new user
+    const isNewUserFlag = sessionStorage.getItem('newUser');
+    const isLoginSuccess = sessionStorage.getItem('loginSuccess');
+    
+    if (isNewUserFlag) {
+      sessionStorage.removeItem('newUser');
+      setIsNewUser(true);
+      // Show welcome modal for new users after a brief delay
+      setTimeout(() => {
+        setIsWelcomeModalOpen(true);
+      }, 1000);
+    } else if (isLoginSuccess) {
+      // Show welcome back modal for returning users
+      setIsNewUser(false);
+      setTimeout(() => {
+        setIsWelcomeModalOpen(true);
+      }, 500);
+    }
+    
+    // Clear login success flag
+    if (sessionStorage.getItem('loginSuccess')) {
+      sessionStorage.removeItem('loginSuccess');
+    }
   }, [loadData]);
+  
+  // Get personalized greeting
+  const getPersonalizedGreeting = () => {
+    const hour = new Date().getHours();
+    const profileData = JSON.parse(localStorage.getItem('userProfile') || '{}');
+    const registrationData = JSON.parse(localStorage.getItem('registrationData') || '{}');
+    
+    let timeGreeting = '';
+    if (hour < 12) timeGreeting = 'Good morning';
+    else if (hour < 17) timeGreeting = 'Good afternoon';
+    else timeGreeting = 'Good evening';
+    
+    const name = registrationData.firstName || user?.name?.split(' ')[0] || 'there';
+    const company = profileData.company || registrationData.company;
+    
+    return {
+      greeting: `${timeGreeting}, ${name}!`,
+      subtitle: company ? `Welcome to ${company}'s shipping dashboard` : 'Manage your global shipments with ease'
+    };
+  };
+  
+  const greeting = getPersonalizedGreeting();
 
   // Handle successful shipment booking
   const handleBookingSuccess = (newShipment: any) => {
@@ -116,10 +167,24 @@ export const DashboardPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-br from-background via-content1 to-content2 py-8 px-4">
       <div className="container mx-auto">
         <div className="flex flex-col md:flex-row items-start justify-between mb-8 gap-4">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold brutalist-text">DASHBOARD</h1>
-            <p className="text-default-500">Welcome back, {user?.name || 'User'}</p>
-          </div>
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <h1 className="brutalist-heading-lg mb-2">{greeting.greeting}</h1>
+            <p className="text-default-500 text-lg">{greeting.subtitle}</p>
+            <div className="flex items-center gap-4 mt-3 text-sm text-default-400">
+              <div className="flex items-center gap-2">
+                <Icon icon="lucide:calendar" size={16} />
+                <span>{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Icon icon="lucide:clock" size={16} />
+                <span>{new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</span>
+              </div>
+            </div>
+          </motion.div>
           
           <div className="flex items-center gap-4">
             <Button 
@@ -133,13 +198,21 @@ export const DashboardPage: React.FC = () => {
             
             <Dropdown>
               <DropdownTrigger>
-                <Avatar
-                  src={user?.avatar || `https://img.heroui.chat/image/avatar?w=100&h=100&u=${user?.id || 'default'}`}
-                  className="cursor-pointer"
-                  isBordered
-                  color="primary"
-                  name={user?.name}
-                />
+                <div>
+                  <PersonalizedAvatar
+                    name={(() => {
+                      const registrationData = JSON.parse(localStorage.getItem('registrationData') || '{}');
+                      return registrationData.firstName && registrationData.lastName 
+                        ? `${registrationData.firstName} ${registrationData.lastName}`
+                        : user?.name;
+                    })()}
+                    email={user?.email}
+                    size="lg"
+                    showBorder={true}
+                    showStatus={true}
+                    className="cursor-pointer hover:shadow-lg transition-all duration-300"
+                  />
+                </div>
               </DropdownTrigger>
               <DropdownMenu aria-label="User Actions">
                 <DropdownItem key="profile" startContent={<Icon icon="lucide:user" />}>
@@ -228,7 +301,7 @@ export const DashboardPage: React.FC = () => {
                   >
                     <div className="p-4">
                       <div className="flex items-center justify-between mb-4">
-                        <h3 className="text-xl font-bold brutalist-text">ACTIVE SHIPMENTS</h3>
+                        <h3 className="brutalist-heading-sm">Active Shipments</h3>
                         <Button 
                           variant="light" 
                           endContent={<Icon icon="lucide:arrow-right" />}
@@ -282,7 +355,7 @@ export const DashboardPage: React.FC = () => {
                     }
                   >
                     <div className="p-4">
-                      <h3 className="text-xl font-bold brutalist-text mb-4">RECENT INVOICES</h3>
+                      <h3 className="brutalist-heading-sm mb-4">Recent Invoices</h3>
                       <div className="text-center py-12">
                         <Icon icon="lucide:file-text" className="mx-auto mb-4 text-default-300" width={48} height={48} />
                         <h4 className="text-lg font-medium mb-2">No Recent Invoices</h4>
@@ -307,7 +380,7 @@ export const DashboardPage: React.FC = () => {
                     }
                   >
                     <div className="p-4">
-                      <h3 className="text-xl font-bold brutalist-text mb-4">SHIPPING DOCUMENTS</h3>
+                      <h3 className="brutalist-heading-sm mb-4">Shipping Documents</h3>
                       <div className="text-center py-12">
                         <Icon icon="lucide:file" className="mx-auto mb-4 text-default-300" width={48} height={48} />
                         <h4 className="text-lg font-medium mb-2">No Documents Available</h4>
@@ -328,9 +401,12 @@ export const DashboardPage: React.FC = () => {
           </div>
           
           <div className="space-y-6">
+            {/* Personalized Profile Section */}
+            <PersonalizedProfile />
+            
             <Card className="shadow-neumorphic">
               <CardBody className="p-6">
-                <h3 className="text-xl font-bold brutalist-text mb-4">QUICK ACTIONS</h3>
+                <h3 className="brutalist-heading-sm mb-4">Quick Actions</h3>
                 <QuickActions />
               </CardBody>
             </Card>
@@ -338,7 +414,7 @@ export const DashboardPage: React.FC = () => {
             <Card className="shadow-clay">
               <CardBody className="p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-xl font-bold brutalist-text">NOTIFICATIONS</h3>
+                  <h3 className="brutalist-heading-sm">Notifications</h3>
                   <Button 
                     variant="light" 
                     isIconOnly
@@ -381,6 +457,13 @@ export const DashboardPage: React.FC = () => {
         isOpen={isBookingModalOpen}
         onOpenChange={setIsBookingModalOpen}
         onSuccess={handleBookingSuccess}
+      />
+      
+      {/* Personalized Welcome Modal */}
+      <PersonalizedWelcomeModal 
+        isOpen={isWelcomeModalOpen}
+        onOpenChange={setIsWelcomeModalOpen}
+        isNewUser={isNewUser}
       />
     </div>
   );

@@ -1,14 +1,28 @@
 import React from 'react';
-import { Link as RouterLink } from 'react-router-dom';
-import { Card, CardBody, Input, Button, Checkbox, Divider, Link } from '@heroui/react';
+import { Link as RouterLink, useHistory } from 'react-router-dom';
+import { Card, CardBody, Input, Button, Checkbox, Divider, Link, Select, SelectItem } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { motion } from 'framer-motion';
+import { useAuth } from '../contexts/AuthContext';
 
 export const RegisterPage: React.FC = () => {
+  const { register } = useAuth();
+  const history = useHistory();
+  
+  const businessTypes = [
+    { key: "import_export", label: "Import/Export" },
+    { key: "manufacturing", label: "Manufacturing" },
+    { key: "retail", label: "Retail" },
+    { key: "ecommerce", label: "E-commerce" },
+    { key: "logistics", label: "Logistics Provider" },
+    { key: "other", label: "Other" }
+  ];
   const [firstName, setFirstName] = React.useState("");
   const [lastName, setLastName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [phone, setPhone] = React.useState("");
+  const [company, setCompany] = React.useState("");
+  const [businessType, setBusinessType] = React.useState("import_export");
   const [password, setPassword] = React.useState("");
   const [confirmPassword, setConfirmPassword] = React.useState("");
   const [isLoading, setIsLoading] = React.useState(false);
@@ -35,7 +49,7 @@ export const RegisterPage: React.FC = () => {
     setPasswordError(validatePassword(value));
   };
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (password !== confirmPassword) {
@@ -49,12 +63,40 @@ export const RegisterPage: React.FC = () => {
     
     setIsLoading(true);
     
-    // Simulate API call
-    setTimeout(() => {
+    try {
+      // Store registration data in localStorage for personalization
+      const registrationData = {
+        firstName,
+        lastName,
+        email,
+        phone,
+        company,
+        businessType,
+        registrationDate: new Date().toISOString()
+      };
+      
+      localStorage.setItem('registrationData', JSON.stringify(registrationData));
+      sessionStorage.setItem('newUser', 'true');
+      
+      // Register user through AuthContext
+      await register(email, password, `${firstName} ${lastName}`);
+      
+      // Update user profile with additional info
+      const userProfile = {
+        company,
+        businessType,
+        phone,
+        registrationComplete: true
+      };
+      localStorage.setItem('userProfile', JSON.stringify(userProfile));
+      
+      history.push('/dashboard');
+    } catch (error) {
+      console.error('Registration failed:', error);
+      setPasswordError('Registration failed. Please try again.');
+    } finally {
       setIsLoading(false);
-      console.log("Register with:", { firstName, lastName, email, phone, password });
-      // Redirect to verification or dashboard would happen here
-    }, 1500);
+    }
   };
 
   const handleSocialRegister = (provider: string) => {
@@ -73,7 +115,7 @@ export const RegisterPage: React.FC = () => {
         <Card className="clay-card">
           <CardBody className="p-8">
             <div className="text-center mb-6">
-              <h1 className="text-2xl font-bold brutalist-text">CREATE ACCOUNT</h1>
+              <h1 className="brutalist-heading-sm mb-2">Join Globex</h1>
               <p className="text-default-500 mt-2">Join Globex for seamless shipping</p>
             </div>
 
@@ -119,6 +161,30 @@ export const RegisterPage: React.FC = () => {
                 className="clay-input"
                 startContent={<Icon icon="lucide:smartphone" />}
               />
+              
+              <Input
+                label="Company Name"
+                placeholder="Enter your company name"
+                value={company}
+                onValueChange={setCompany}
+                className="clay-input"
+                startContent={<Icon icon="lucide:building" />}
+              />
+              
+              <Select
+                label="Business Type"
+                placeholder="Select your business type"
+                selectedKeys={[businessType]}
+                onSelectionChange={(keys) => setBusinessType(Array.from(keys)[0] as string)}
+                className="clay-input"
+                startContent={<Icon icon="lucide:briefcase" />}
+              >
+                {businessTypes.map((type) => (
+                  <SelectItem key={type.key} value={type.key}>
+                    {type.label}
+                  </SelectItem>
+                ))}
+              </Select>
               
               <Input
                 type="password"

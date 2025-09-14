@@ -3,6 +3,7 @@ import { Card, CardBody, Input, Button, Progress, Chip, Divider, Accordion, Acco
 import { Icon } from '@iconify/react';
 import { motion } from 'framer-motion';
 import { shipmentManager, Shipment } from '../utils/dataManager';
+import { TSParticlesBackground } from '../components/TSParticlesBackground';
 
 export const TrackingPage: React.FC = () => {
   const [trackingId, setTrackingId] = React.useState("");
@@ -97,7 +98,9 @@ export const TrackingPage: React.FC = () => {
 
   return (
     <div className="relative min-h-[calc(100vh-64px)] bg-cover bg-center" style={{ backgroundImage: `url(/tracking.jpg)` }}>
-      <div className="absolute inset-0 bg-gradient-to-br from-orange-500/30 via-transparent to-orange-500/30 backdrop-blur-md"></div>
+      {/* Colorful TSParticles Background for Tracking */}
+      <TSParticlesBackground variant="tracking" style={{ zIndex: 1, opacity: 0.95, mixBlendMode: 'screen' }} />
+      <div className="absolute inset-0 bg-gradient-to-br from-orange-500/30 via-transparent to-orange-500/30 backdrop-blur-md z-0"></div>
       <div className="relative z-10 py-12 px-4">
         <div className="container mx-auto max-w-4xl">
           <motion.div

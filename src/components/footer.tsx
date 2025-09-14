@@ -2,11 +2,24 @@ import React from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { Link } from '@heroui/react';
 import { Icon } from '@iconify/react';
+import { TSParticlesBackground } from './TSParticlesBackground';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="bg-content2 border-t-8 border-primary py-12">
-      <div className="container mx-auto px-4">
+    <footer className="relative bg-content2 border-t-8 border-primary py-12 overflow-hidden freight-footer">
+      {/* Ensure stacking context for particles */}
+      <div className="absolute inset-0 -z-10" aria-hidden="true" />
+      {/* TSParticles Background for Footer */}
+      <TSParticlesBackground variant="footer" style={{ zIndex: 0, opacity: 0.9 }} />
+      
+      {/* Gradient Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-t from-primary/5 via-transparent to-secondary/5 pointer-events-none" style={{ zIndex: 1 }}></div>
+      
+      {/* Animated Shipping Routes */}
+      <div className="absolute top-1/4 left-0 right-0 h-1 shipping-route opacity-30 pointer-events-none" style={{ zIndex: 1 }}></div>
+      <div className="absolute top-3/4 left-0 right-0 h-px bg-gradient-to-r from-transparent via-secondary/20 to-transparent pointer-events-none" style={{ zIndex: 1 }}></div>
+      
+      <div className="container mx-auto px-4 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
             <div className="mb-4">
@@ -36,7 +49,7 @@ export const Footer: React.FC = () => {
           </div>
           
           <div>
-            <h3 className="font-bold text-lg mb-4 brutalist-text">QUICK LINKS</h3>
+            <h3 className="text-lg mb-4 brutalist-text">QUICK LINKS</h3>
             <ul className="space-y-2">
               <li>
                 <Link as={RouterLink} to="/" className="text-foreground hover:text-primary">Home</Link>
@@ -63,7 +76,7 @@ export const Footer: React.FC = () => {
           </div>
           
           <div>
-            <h3 className="font-bold text-lg mb-4 brutalist-text">CONTACT US</h3>
+            <h3 className="text-lg mb-4 brutalist-text">CONTACT US</h3>
             <div className="space-y-3">
               <div className="flex items-start gap-3">
                 <Icon icon="lucide:map-pin" className="mt-1" />
