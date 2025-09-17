@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Cal+Sans&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Rubik+Vinyl&display=swap');
 @import "tailwindcss";
 @import 'leaflet/dist/leaflet.css';
 @config "../tailwind.config.js";
@@ -56,8 +56,24 @@
   box-shadow: inset 5px 5px 10px theme('colors.gray.950'), inset -5px -5px 10px theme('colors.gray.700');
 }
 
+@utility glass-card-grey-blue {
+  background: rgba(107, 114, 128, 0.1); /* bg-gray-500/10 */
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(156, 163, 175, 0.2); /* border-gray-400/20 */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08); /* light shadow */
+  color: theme('colors.blue.600'); /* default text color blue */
+
+  .dark & {
+    background: rgba(31, 41, 55, 0.2); /* dark:bg-gray-800/20 */
+    border: 1px solid rgba(75, 85, 99, 0.3); /* dark:border-gray-600/30 */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.15); /* dark shadow */
+    color: theme('colors.blue.400'); /* dark text color blue */
+  }
+}
+
 body {
   font-family: 'Space Grotesk', sans-serif;
+
 }
 
 .brutalist-text {
@@ -198,19 +214,19 @@ body {
 
 /* Cal Sans Brutalist Typography */
 .cal-sans {
-  font-family: 'Cal Sans', sans-serif;
+  font-family: "Rubik Vinyl", cursive;
 }
 
 /* Brutalist Heading Styles */
 .brutalist-heading {
-  font-family: 'Cal Sans', sans-serif;
+  font-family: "Rubik Vinyl", cursive;
   font-weight: normal;
   line-height: 0.9;
   letter-spacing: -0.02em;
 }
 
 .brutalist-heading-xl {
-  font-family: 'Cal Sans', sans-serif;
+  font-family: 'Rubik Vinyl', cursive;
   font-weight: normal;
   font-size: clamp(3rem, 8vw, 8rem);
   line-height: 0.85;
@@ -219,7 +235,7 @@ body {
 }
 
 .brutalist-heading-lg {
-  font-family: 'Cal Sans', sans-serif;
+  font-family: "Rubik Vinyl", cursive;
   font-weight: normal;
   font-size: clamp(2.5rem, 6vw, 5rem);
   line-height: 0.9;
@@ -228,7 +244,7 @@ body {
 }
 
 .brutalist-heading-md {
-  font-family: 'Cal Sans', sans-serif;
+  font-family: "Space Grotesk", sans-serif;
   font-weight: normal;
   font-size: clamp(2rem, 5vw, 3.5rem);
   line-height: 0.95;
@@ -237,7 +253,7 @@ body {
 }
 
 .brutalist-heading-sm {
-  font-family: 'Cal Sans', sans-serif;
+  font-family: "Space Grotesk", sans-serif;
   font-weight: normal;
   font-size: clamp(1.5rem, 4vw, 2.5rem);
   line-height: 1;
@@ -249,6 +265,18 @@ body {
 .brutalist-text {
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.small-caps {
+  font-variant: small-caps;
+}
+
+.font-dashboard {
+  font-family: 'Space Grotesk', sans-serif !important;
+}
+
+.font-space-grotesk {
   font-family: 'Space Grotesk', sans-serif;
 }
 

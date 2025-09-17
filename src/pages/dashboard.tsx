@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, CardBody, Button, Tabs, Tab, Badge, Avatar, Dropdown, DropdownTrigger, DropdownMenu, DropdownItem } from '@heroui/react';
+import { Card, CardBody, Button, Tabs, Tab, Badge, Dropdown, DropdownTrigger, DropdownMenu, DropdownItem } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { motion } from 'framer-motion';
 import { ShipmentCard } from '../components/dashboard/shipment-card';
@@ -164,7 +164,7 @@ export const DashboardPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-content1 to-content2 py-8 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-background via-content1 to-content2 py-8 px-4 font-dashboard">
       <div className="container mx-auto">
         <div className="flex flex-col md:flex-row items-start justify-between mb-8 gap-4">
           <motion.div 
@@ -176,11 +176,11 @@ export const DashboardPage: React.FC = () => {
             <p className="text-default-500 text-lg">{greeting.subtitle}</p>
             <div className="flex items-center gap-4 mt-3 text-sm text-default-400">
               <div className="flex items-center gap-2">
-                <Icon icon="lucide:calendar" size={16} />
+                <Icon icon="lucide:calendar" width={16} height={16} />
                 <span>{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Icon icon="lucide:clock" size={16} />
+                <Icon icon="lucide:clock" width={16} height={16} />
                 <span>{new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</span>
               </div>
             </div>
@@ -431,12 +431,20 @@ export const DashboardPage: React.FC = () => {
                       <p className="text-default-500 text-sm">No notifications</p>
                     </div>
                   ) : (
-                    notifications.map((notification) => (
-                      <NotificationItem key={notification.id} notification={transformNotificationForDisplay(notification)} />
-                    ))
+                    notifications.map((notification) => {
+                      const displayNotification = transformNotificationForDisplay(notification);
+                      return (
+                        <NotificationItem
+                          key={displayNotification.id}
+                          notification={{
+                            ...displayNotification,
+                            id: Number(displayNotification.id),
+                          }}
+                        />
+                      );
+                    })
                   )}
                 </div>
-                
                 <Button 
                   variant="light" 
                   fullWidth 

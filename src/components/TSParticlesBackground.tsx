@@ -64,7 +64,7 @@ export const TSParticlesBackground: React.FC<TSParticlesBackgroundProps> = ({
           enable: true,
           distance: variant === 'tracking' ? 140 : 120,
           color: '#94a3b8',
-          opacity: 0.25,
+          opacity: 0.25, // Explicitly define opacity here
           width: 1
         },
         move: {
@@ -87,33 +87,33 @@ export const TSParticlesBackground: React.FC<TSParticlesBackgroundProps> = ({
         events: {
           onHover: { enable: false, mode: [] },
           onClick: { enable: false, mode: [] },
-          resize: true
+          resize: { enable: true }
         },
         modes: {}
       }
-    } as ISourceOptions;
+    };
 
     // Variant-specific subtle tweaks
     if (variant === 'services') {
       // Brighten and embolden for services section
-      base.particles.opacity = {
+      base.particles!.opacity = {
         value: { min: 0.35, max: 0.9 },
         animation: { enable: true, speed: 0.6, minimumValue: 0.35, sync: false }
       } as any;
-      base.particles.links.opacity = 0.35;
-      base.particles.size!.value = { min: 1.2, max: 3.8 } as any;
-      base.particles.move!.speed = 1.0;
+      base.particles!.links!.opacity = 0.35;
+      base.particles!.size!.value = { min: 1.2, max: 3.8 } as any;
+      base.particles!.move!.speed = 1.0;
     } else if (variant === 'footer') {
-      base.particles.links.opacity = 0.28;
-      base.particles.move!.speed = 1.1;
-      base.particles.size!.value = { min: 1.2, max: 3.8 } as any;
+      base.particles!.links!.opacity = 0.28;
+      base.particles!.move!.speed = 1.1;
+      base.particles!.size!.value = { min: 1.2, max: 3.8 } as any;
     } else if (variant === 'tracking') {
-      base.particles.links.opacity = 0.3;
-      base.particles.move!.speed = 1.0;
-      base.particles.size!.value = { min: 1, max: 3.2 } as any;
+      base.particles!.links!.opacity = 0.3;
+      base.particles!.move!.speed = 1.0;
+      base.particles!.size!.value = { min: 1, max: 3.2 } as any;
     }
 
-    return base;
+    return base as ISourceOptions;
   }, [variant, palette]);
 
   if (!ready) return null;

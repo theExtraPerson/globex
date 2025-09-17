@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { Navbar as HeroNavbar, NavbarBrand, NavbarContent, NavbarItem, Link, Button, NavbarMenuToggle, NavbarMenu, NavbarMenuItem } from '@heroui/react';
-import { Icon } from '@iconify/react';
 import { ThemeSwitcher } from './theme-switcher';
 
 export const Navbar: React.FC = () => {
@@ -9,6 +8,7 @@ export const Navbar: React.FC = () => {
 
   const menuItems = [
     { name: "Home", path: "/" },
+    { name: "About", path: "/about" },
     { name: "Tracking", path: "/tracking" },
     { name: "Locations", path: "/locations" },
     { name: "Contact", path: "/contact" },

@@ -112,7 +112,7 @@ export const HomePage: React.FC = () => {
               animate="visible"
               variants={fadeIn}
             >
-              <h1 className="brutalist-heading-xl mb-8 leading-tight">
+              <h1 className="brutalist-heading-xl mb-8 leading-tight cal-sans">
                 Global Shipping <br />
                 <span className="text-primary">Simplified</span>
               </h1>
@@ -415,7 +415,7 @@ export const HomePage: React.FC = () => {
                       >
                         <div className="flex items-center justify-between text-sm">
                           <div className="flex items-center gap-2">
-                            <Icon icon="lucide:zap" className="text-primary" size={14} />
+                            <Icon icon="lucide:zap" className="text-primary" width={14} height={14} />
                             <span className="text-primary font-medium">Live Preview:</span>
                           </div>
                           <div className="text-right">
@@ -503,7 +503,7 @@ export const HomePage: React.FC = () => {
                     
                     <div className="mt-4 p-3 bg-warning/10 rounded-lg border border-warning/20">
                       <div className="flex items-start gap-2">
-                        <Icon icon="lucide:info" className="text-warning mt-0.5" size={16} />
+                        <Icon icon="lucide:info" className="text-warning mt-0.5" width={16} height={16} />
                         <div className="text-sm">
                           <p className="font-medium text-warning">Estimate Notice</p>
                           <p className="text-default-600">
@@ -519,7 +519,7 @@ export const HomePage: React.FC = () => {
                 {isLoading && (
                   <div className="space-y-3 mt-4">
                     <div className="text-center">
-                      <Icon icon="lucide:calculator" className="animate-bounce text-primary mb-2" size={24} />
+                      <Icon icon="lucide:calculator" className="animate-bounce text-primary mb-2" width={24} height={24} />
                       <p className="text-sm text-default-500">Calculating shipping costs...</p>
                     </div>
                     <Skeleton className="w-full h-20 rounded-lg" />

@@ -63,7 +63,7 @@ export const LocationsPage: React.FC = () => {
             animate="visible"
             variants={fadeIn}
           >
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 brutalist-text">
+            <h1 className="text-4xl md:text-6xl font-bold mb-6 brutalist-text small-caps">
               OUR <span className="text-primary">LOCATIONS</span>
             </h1>
             <p className="text-xl max-w-3xl mx-auto text-foreground/80">
@@ -131,7 +131,7 @@ export const LocationsPage: React.FC = () => {
             viewport={{ once: true }}
             variants={fadeIn}
           >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 brutalist-text">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4 brutalist-text small-caps">
               GLOBAL NETWORK
             </h2>
             <Divider className="max-w-xs mx-auto my-4" />
@@ -186,11 +186,11 @@ export const LocationsPage: React.FC = () => {
 
                       <div className="space-y-4">
                         <div className="flex items-start gap-3">
-                          <Icon icon="lucide:map-pin" className="text-primary mt-1" size={20} />
+                          <Icon icon="lucide:map-pin" className="text-primary mt-1" width={20} height={20} />
                           <p>{selectedLocation.address}</p>
                         </div>
                         <div className="flex items-start gap-3">
-                          <Icon icon="lucide:phone" className="text-primary mt-1" size={20} />
+                          <Icon icon="lucide:phone" className="text-primary mt-1" width={20} height={20} />
                           <div className="space-y-1">
                             {selectedLocation.phones.map((phone, index) => (
                               <div key={index}>
@@ -202,7 +202,7 @@ export const LocationsPage: React.FC = () => {
                           </div>
                         </div>
                         <div className="flex items-center gap-3">
-                          <Icon icon="lucide:mail" className="text-primary" size={20} />
+                          <Icon icon="lucide:mail" className="text-primary" width={20} height={20} />
                           <a href={`mailto:${selectedLocation.email}`} className="hover:text-primary transition-colors">
                             {selectedLocation.email}
                           </a>
@@ -212,7 +212,7 @@ export const LocationsPage: React.FC = () => {
                       <Divider className="my-6" />
 
                       <div>
-                        <h4 className="font-bold brutalist-text mb-3 text-lg">SERVICES AVAILABLE</h4>
+                        <h4 className="font-bold brutalist-text mb-3 text-lg small-caps">SERVICES AVAILABLE</h4>
                         <div className="flex flex-wrap gap-2">
                           {selectedLocation.services.map((service) => (
                             <span
@@ -265,7 +265,7 @@ export const LocationsPage: React.FC = () => {
                 <motion.div variants={fadeIn}>
                   <Card className="shadow-clay">
                     <CardBody className="p-8 text-center">
-                      <Icon icon="lucide:map" className="text-primary mx-auto mb-4" size={48} />
+                      <Icon icon="lucide:map" className="text-primary mx-auto mb-4" width={48} height={48} />
                       <h3 className="text-xl font-bold brutalist-text mb-2">SELECT A LOCATION</h3>
                       <p className="text-foreground/60">
                         Click on any location marker on the map to view detailed information about our services and facilities.
@@ -277,7 +277,7 @@ export const LocationsPage: React.FC = () => {
 
               {/* Quick Location List */}
               <motion.div variants={fadeIn}>
-                <h4 className="font-bold brutalist-text mb-4 text-lg">ALL LOCATIONS</h4>
+                <h4 className="font-bold brutalist-text mb-4 text-lg small-caps">ALL LOCATIONS</h4>
                 <div className="space-y-3">
                   {locations.map((location) => (
                     <button
@@ -327,7 +327,7 @@ export const LocationsPage: React.FC = () => {
             viewport={{ once: true }}
             variants={fadeIn}
           >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 brutalist-text">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4 brutalist-text small-caps">
               WHY CHOOSE OUR LOCATIONS
             </h2>
             <Divider className="max-w-xs mx-auto my-4" />
@@ -344,9 +344,9 @@ export const LocationsPage: React.FC = () => {
               <Card className="shadow-neumorphic h-full">
                 <CardBody className="p-6 text-center">
                   <div className="w-16 h-16 bg-primary flex items-center justify-center rounded-sm mx-auto mb-4">
-                    <Icon icon="lucide:clock" className="text-white" size={32} />
+                    <Icon icon="lucide:clock" className="text-white" width={32} height={32} />
                   </div>
-                  <h3 className="text-xl font-bold mb-3 brutalist-text">24/7 OPERATIONS</h3>
+                  <h3 className="text-xl font-bold mb-3 brutalist-text small-caps">24/7 OPERATIONS</h3>
                   <p>Round-the-clock service availability ensuring your cargo moves without delays, regardless of time zones.</p>
                 </CardBody>
               </Card>
@@ -356,9 +356,9 @@ export const LocationsPage: React.FC = () => {
               <Card className="shadow-neumorphic h-full">
                 <CardBody className="p-6 text-center">
                   <div className="w-16 h-16 bg-secondary flex items-center justify-center rounded-sm mx-auto mb-4">
-                    <Icon icon="lucide:shield-check" className="text-white" size={32} />
+                    <Icon icon="lucide:shield-check" className="text-white" width={32} height={32} />
                   </div>
-                  <h3 className="text-xl font-bold mb-3 brutalist-text">SECURE FACILITIES</h3>
+                  <h3 className="text-xl font-bold mb-3 brutalist-text small-caps">SECURE FACILITIES</h3>
                   <p>State-of-the-art security systems and climate-controlled warehouses protecting your valuable shipments.</p>
                 </CardBody>
               </Card>
@@ -368,9 +368,9 @@ export const LocationsPage: React.FC = () => {
               <Card className="shadow-neumorphic h-full">
                 <CardBody className="p-6 text-center">
                   <div className="w-16 h-16 bg-success flex items-center justify-center rounded-sm mx-auto mb-4">
-                    <Icon icon="lucide:users" className="text-white" size={32} />
+                    <Icon icon="lucide:users" className="text-white" width={32} height={32} />
                   </div>
-                  <h3 className="text-xl font-bold mb-3 brutalist-text">LOCAL EXPERTISE</h3>
+                  <h3 className="text-xl font-bold mb-3 brutalist-text small-caps">LOCAL EXPERTISE</h3>
                   <p>Native teams with deep knowledge of local regulations, customs, and best shipping practices.</p>
                 </CardBody>
               </Card>

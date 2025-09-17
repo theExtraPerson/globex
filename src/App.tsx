@@ -9,6 +9,7 @@ import { DashboardPage } from './pages/dashboard';
 import { TrackingPage } from './pages/tracking';
 import { ContactPage } from './pages/contact';
 import { LocationsPage } from './pages/locations';
+import { AboutPage } from './pages/about';
 
 function App() {
   return (
@@ -23,6 +24,7 @@ function App() {
           <Route path="/tracking" component={TrackingPage} />
           <Route path="/contact" component={ContactPage} />
           <Route path="/locations" component={LocationsPage} />
+          <Route path="/about" component={AboutPage} />
         </Switch>
       </main>
       <Footer />

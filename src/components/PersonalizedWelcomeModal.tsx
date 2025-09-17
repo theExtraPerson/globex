@@ -150,9 +150,9 @@ export const PersonalizedWelcomeModal: React.FC<PersonalizedWelcomeModalProps> =
                     >
                       <Icon icon={greeting.icon} className="text-2xl text-primary" />
                     </motion.div>
-                    <h2 className="brutalist-heading-lg text-foreground">{greeting.title}</h2>
+                    <h2 className="font-space-grotesk text-foreground">{greeting.title}</h2>
                   </div>
-                  <p className="text-default-500">{greeting.subtitle}</p>
+                  <p className="font-space-grotesk">{greeting.subtitle}</p>
                 </div>
                 
                 <Chip variant="flat" color={greeting.color} size="sm">
@@ -172,7 +172,7 @@ export const PersonalizedWelcomeModal: React.FC<PersonalizedWelcomeModalProps> =
                 >
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="font-semibold flex items-center gap-2">
-                      <Icon icon="lucide:user-check" size={18} />
+                      <Icon icon="lucide:user-check" width={18} height={18} />
                       Complete Your Profile
                     </h3>
                     <span className="text-sm font-medium">{profileCompletion}%</span>
@@ -249,7 +249,7 @@ export const PersonalizedWelcomeModal: React.FC<PersonalizedWelcomeModalProps> =
                         transition={{ delay: 0.7 + index * 0.1 }}
                       >
                         <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
-                          <Icon icon={step.icon} className="text-primary" size={20} />
+                          <Icon icon={step.icon} className="text-primary" width={20} height={20} />
                         </div>
                         <div className="flex-1">
                           <h4 className="font-medium">{step.title}</h4>

@@ -404,14 +404,14 @@ export const ContactPage: React.FC = () => {
                   </div>
                   <div className="space-y-4 text-left">
                     <div className="flex items-start gap-3">
-                      <Icon icon="lucide:map-pin" className="text-primary mt-1" size={20} />
+                      <Icon icon="lucide:map-pin" className="text-primary mt-1" width={20} height={20} />
                       <div>
                         <p className="font-medium">Toronto Hub</p>
                         <p className="text-sm text-foreground/60">2 Kelvin Avenue, Toronto, ON M4C 5C8</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Icon icon="lucide:phone" className="text-primary" size={20} />
+                      <Icon icon="lucide:phone" className="text-primary" width={20} height={20} />
                       <div>
                         <p>+1 (437) 288-9826</p>
                         <p>+1 (647) 702-2922</p>
@@ -465,14 +465,14 @@ export const ContactPage: React.FC = () => {
                   </div>
                   <div className="space-y-4 text-left">
                     <div className="flex items-start gap-3">
-                      <Icon icon="lucide:map-pin" className="text-primary mt-1" size={20} />
+                      <Icon icon="lucide:map-pin" className="text-primary mt-1" width={20} height={20} />
                       <div>
                         <p className="font-medium">Kampala Office</p>
                         <p className="text-sm text-foreground/60">KRSNA Mart, 2 Kololo Hill Drive, Kisementi</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Icon icon="lucide:phone" className="text-primary" size={20} />
+                      <Icon icon="lucide:phone" className="text-primary" width={20} height={20} />
                       <div>
                         <p>+256 (0) 776-942-209</p>
                         <p>+256 (0) 757-121-409</p>
