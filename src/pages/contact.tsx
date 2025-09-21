@@ -262,11 +262,14 @@ export const ContactPage: React.FC = () => {
                           Our support team is available Monday to Friday, 9am to 5pm (EST). Start a conversation now!
                         </p>
                         <Button 
+                          as="a"
+                          href="https://wa.me/+14372889862?text=Hello%20Globex%2C%20I%20have%20an%20inquiry."
+                          target="_blank"
                           color="primary" 
                           className="shadow-orange brutalist-text font-bold"
-                          startContent={<Icon icon="lucide:message-circle" />}
+                          startContent={<Icon icon="lucide:whatsapp" />}
                         >
-                          START CHAT
+                          CHAT ON WHATSAPP
                         </Button>
                       </div>
                     </div>
@@ -297,7 +300,7 @@ export const ContactPage: React.FC = () => {
                       </div>
                       <div className="flex items-center gap-3">
                         <Icon icon="lucide:phone" />
-                        <p>+1 (437) 288-9826</p> 
+                        <p>+1 (437) 288-9862</p> 
                         <p>+1 (647) 702-2922</p> 
                       </div>
                       <div className="flex items-center gap-3">

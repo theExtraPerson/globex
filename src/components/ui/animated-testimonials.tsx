@@ -117,7 +117,7 @@ export const AnimatedTestimonials = ({
             <p className="text-sm text-default-500 font-space-grotesk">
               {testimonials[active].designation}
             </p>
-            <motion.p className="mt-8 text-lg text-default-600 font-space-grotesk">
+            <motion.p className="mt-8 text-lg text-white text-default-600 font-space-grotesk">
               {testimonials[active].quote.split(" ").map((word, index) => (
                 <motion.span
                   key={index}

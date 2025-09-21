@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Rubik+Vinyl&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black:wght@400&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 @import "tailwindcss";
 @import 'leaflet/dist/leaflet.css';
 @config "../tailwind.config.js";
@@ -23,6 +23,11 @@
 @utility clay-card {
   background: linear-gradient(145deg, theme('colors.gray.100'), theme('colors.white'));
   box-shadow: 10px 10px 20px theme('colors.gray.200'), -10px -10px 20px theme('colors.secondary.200'); /* Light orange shadow */
+
+  .dark & {
+    background: linear-gradient(145deg, theme('colors.gray.800'), theme('colors.gray.900'));
+    box-shadow: 10px 10px 20px theme('colors.gray.950'), -10px -10px 20px theme('colors.primary.500'); /* Orange shadow for dark mode */
+  }
 }
 
 @utility clay-input {
@@ -214,20 +219,20 @@ body {
 
 /* Cal Sans Brutalist Typography */
 .cal-sans {
-  font-family: "Rubik Vinyl", cursive;
+  font-family: "Inter", sans-serif;
 }
 
 /* Brutalist Heading Styles */
 .brutalist-heading {
-  font-family: "Rubik Vinyl", cursive;
-  font-weight: normal;
+  font-family: "Inter", sans-serif;
+  font-weight: 700;
   line-height: 0.9;
   letter-spacing: -0.02em;
 }
 
 .brutalist-heading-xl {
-  font-family: 'Rubik Vinyl', cursive;
-  font-weight: normal;
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
   font-size: clamp(3rem, 8vw, 8rem);
   line-height: 0.85;
   letter-spacing: -0.03em;
@@ -235,8 +240,8 @@ body {
 }
 
 .brutalist-heading-lg {
-  font-family: "Rubik Vinyl", cursive;
-  font-weight: normal;
+  font-family: "Inter", sans-serif;
+  font-weight: 700;
   font-size: clamp(2.5rem, 6vw, 5rem);
   line-height: 0.9;
   letter-spacing: -0.025em;
@@ -244,8 +249,8 @@ body {
 }
 
 .brutalist-heading-md {
-  font-family: "Space Grotesk", sans-serif;
-  font-weight: normal;
+  font-family: "Inter", sans-serif;
+  font-weight: 700;
   font-size: clamp(2rem, 5vw, 3.5rem);
   line-height: 0.95;
   letter-spacing: -0.02em;
@@ -253,8 +258,8 @@ body {
 }
 
 .brutalist-heading-sm {
-  font-family: "Space Grotesk", sans-serif;
-  font-weight: normal;
+  font-family: "Inter", sans-serif;
+  font-weight: 700;
   font-size: clamp(1.5rem, 4vw, 2.5rem);
   line-height: 1;
   letter-spacing: -0.015em;
@@ -264,8 +269,9 @@ body {
 /* Keep brutalist-text for nav and buttons */
 .brutalist-text {
   text-transform: uppercase;
+  font-variant: normal;
   letter-spacing: 0.05em;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: 'Inter', sans-serif;
 }
 
 .small-caps {

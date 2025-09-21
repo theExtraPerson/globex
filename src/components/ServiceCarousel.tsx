@@ -61,7 +61,7 @@ export const ServiceCarousel: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
   const [visibleCards, setVisibleCards] = useState<number[]>([]);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<number | null>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
 
   // Initialize with first three cards
@@ -103,33 +103,20 @@ export const ServiceCarousel: React.FC = () => {
       (nextIndex + 2) % services.length
     ];
 
-    // Animate horizontal scroll effect
-    if (carouselRef.current) {
-      carouselRef.current.style.transform = 'translateX(-100px)';
-      carouselRef.current.style.transition = 'transform 0.5s ease-in-out';
-    }
+    // Update visible cards immediately for framer-motion to handle
+    setCurrentIndex(nextIndex);
+    setVisibleCards(nextVisibleCards);
 
-    // Update visible cards after a short delay
     setTimeout(() => {
-      setCurrentIndex(nextIndex);
-      setVisibleCards(nextVisibleCards);
-      
-      if (carouselRef.current) {
-        carouselRef.current.style.transform = 'translateX(0)';
-        carouselRef.current.style.transition = 'transform 0.3s ease-out';
-      }
-      
-      setTimeout(() => {
-        setIsAnimating(false);
-      }, 300);
-    }, 250);
+      setIsAnimating(false);
+    }, 500); // Adjust duration to match framer-motion's transition
   };
 
-  const getCardPosition = (cardIndex: number, visibleIndex: number) => {
+  const getCardPosition = (visibleIndex: number) => {
     const positions = [
-      { x: 0, z: 100, scale: 1, opacity: 1 }, // Center card
-      { x: 320, z: 50, scale: 0.9, opacity: 0.8 }, // Right card
-      { x: -320, z: 50, scale: 0.9, opacity: 0.8 }, // Left card
+      { x: 0, z: 100, scale: 1, opacity: 1, rotateY: 0 }, // Center card
+      { x: 320, z: 50, scale: 0.9, opacity: 0.8, rotateY: -10 }, // Right card
+      { x: -320, z: 50, scale: 0.9, opacity: 0.8, rotateY: 10 }, // Left card
     ];
     return positions[visibleIndex];
   };
@@ -174,20 +161,21 @@ export const ServiceCarousel: React.FC = () => {
         <AnimatePresence mode="wait">
           {visibleCards.map((serviceIndex, visibleIndex) => {
             const service = services[serviceIndex];
-            const position = getCardPosition(serviceIndex, visibleIndex);
+            const position = getCardPosition(visibleIndex);
             const isCenterCard = visibleIndex === 0;
             
             return (
               <motion.div
-                key={`${serviceIndex}-${currentIndex}`}
+                key={serviceIndex} // Changed key to serviceIndex
                 className="absolute"
                 initial={{ 
-                  x: visibleIndex === 0 ? -400 : visibleIndex === 1 ? 400 : -800,
+                  // More generic initial values for entering from off-screen
+                  x: position.x > 0 ? 600 : position.x < 0 ? -600 : 0,
                   y: 0,
                   z: 0,
                   scale: 0.5,
                   opacity: 0,
-                  rotateY: visibleIndex === 1 ? -15 : visibleIndex === 2 ? 15 : 0
+                  rotateY: position.rotateY
                 }}
                 animate={{ 
                   x: position.x,
@@ -195,13 +183,14 @@ export const ServiceCarousel: React.FC = () => {
                   z: position.z,
                   scale: position.scale,
                   opacity: position.opacity,
-                  rotateY: visibleIndex === 1 ? -10 : visibleIndex === 2 ? 10 : 0
+                  rotateY: position.rotateY
                 }}
                 exit={{ 
-                  x: visibleIndex === 1 ? 400 : -400,
+                  // More generic exit values for exiting off-screen
+                  x: position.x > 0 ? 600 : position.x < 0 ? -600 : 0,
                   scale: 0.3,
                   opacity: 0,
-                  rotateY: visibleIndex === 1 ? -30 : 30
+                  rotateY: position.rotateY
                 }}
                 transition={{
                   type: "spring",

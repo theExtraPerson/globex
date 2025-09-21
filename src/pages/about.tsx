@@ -118,7 +118,7 @@ export const AboutPage: React.FC = () => {
           >
             <div className="inline-block p-6 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 mb-8">
               <Icon icon="lucide:building-2" className="text-6xl mb-4" />
-              <h1 className="brutalist-heading-xl font-black mb-4 leading-none cal-sans">
+              <h1 className="brutalist-heading-xl font-black mb-4 leading-none cal-sans brutalist-text small-caps">
                 About
                 <br />
                 <span className="text-primary">GloBex</span>
@@ -196,7 +196,7 @@ export const AboutPage: React.FC = () => {
             <motion.div variants={fadeInUp} className="max-w-5xl mx-auto">
               <div className={`p-8 ${glassmorphismCard} rounded-2xl mb-8`}>
                 <p className="text-xl mb-6 leading-relaxed text-blue-700 dark:text-white">
-                  <strong className="small-caps font-space-grotesk text-blue-700 dark:text-white">GlobEx Shipping</strong>, a proud member of the <span className="text-primary font-bold small-caps font-space-grotesk">Global Express Service Inc.</span> family, 
+                  <strong className="small-caps brutalist-text text-blue-700 dark:text-white">GlobEx Shipping</strong>, a proud member of the <span className="text-primary font-bold small-caps brutalist-text">Global Express Service Inc.</span> family, 
                   is your trusted partner in domestic and international freight forwarding and logistics. As part of a diverse and 
                   dynamic group that includes Brookside Staffing Agency, GlobEx Transport, Global Events Canada, and GlobEx 
                   Finance, we bring a unique perspective to the shipping industry.
@@ -233,7 +233,7 @@ export const AboutPage: React.FC = () => {
               What We Do
             </Chip>
             
-            <h2 className="brutalist-heading-lg mb-8">
+            <h2 className="brutalist-heading-lg mb-8 brutalist-text">
               Comprehensive
               <br />
               <span className="text-secondary">Logistics Solutions</span>
@@ -272,7 +272,7 @@ export const AboutPage: React.FC = () => {
                       <Icon icon="lucide:eye" className="text-white text-3xl" />
                     </div>
                     <div>
-                      <h3 className="brutalist-heading-sm text-blue-600 dark:text-blue-400 small-caps">OUR VISION</h3>
+                      <h3 className="brutalist-heading-sm text-blue-600 dark:text-blue-400 small-caps brutalist-text">OUR VISION</h3>
                       <p className="text-sm text-blue-500 dark:text-blue-300 small-caps">Where we're heading</p>
                     </div>
                   </div>
@@ -304,7 +304,7 @@ export const AboutPage: React.FC = () => {
                       <Icon icon="lucide:compass" className="text-white text-3xl" />
                     </div>
                     <div>
-                      <h3 className="brutalist-heading-sm text-blue-600 dark:text-blue-400 small-caps">OUR MISSION</h3>
+                      <h3 className="brutalist-heading-sm text-blue-600 dark:text-blue-400 small-caps brutalist-text">OUR MISSION</h3>
                       <p className="text-sm text-blue-500 dark:text-blue-300 small-caps">What drives us daily</p>
                     </div>
                   </div>
@@ -353,7 +353,7 @@ export const AboutPage: React.FC = () => {
               Core Values
             </Chip>
             
-            <h2 className="brutalist-heading-lg mb-8">
+            <h2 className="brutalist-heading-lg mb-8 brutalist-text">
               Principles That
               <br />
               <span className="text-secondary">Guide Us</span>
@@ -423,7 +423,7 @@ export const AboutPage: React.FC = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <h2 className="brutalist-heading-lg mb-8">
+            <h2 className="brutalist-heading-lg mb-8 brutalist-text">
               Ready to
               <br />
               <span className="text-white/90">Work With Us?</span>

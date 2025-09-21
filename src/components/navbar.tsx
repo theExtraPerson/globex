@@ -76,6 +76,7 @@ export const Navbar: React.FC = () => {
               to={item.path}
               className="w-full text-lg brutalist-text py-2"
               size="lg"
+              onClick={() => setIsMenuOpen(false)}
             >
               {item.name.toUpperCase()}
             </Link>

@@ -99,7 +99,7 @@ export const HomePage: React.FC = () => {
     <div>
       {/* Hero Section */}
       <section
-        className="relative h-[70vh] flex items-center justify-center overflow-hidden bg-cover bg-center"
+        className="relative min-h-[70vh] flex items-center justify-center overflow-hidden bg-cover bg-center sm:min-h-[80vh] md:min-h-[90vh]"
         style={{ backgroundImage: `url(/background_hero.jpg)` }}
       >
         <div className="absolute inset-0 bg-black opacity-50 backdrop-blur-sm z-10"></div>
@@ -152,7 +152,7 @@ export const HomePage: React.FC = () => {
               <div className="relative w-full max-w-md">
                 <div className="clay-border rounded-md overflow-hidden">
                   <img
-                    src="/warehouse.jpg"
+                    src="/warehouse2.jpg"
                     alt="Global Shipping"
                     className="w-full h-auto object-cover"
                   />

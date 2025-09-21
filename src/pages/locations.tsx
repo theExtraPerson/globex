@@ -170,7 +170,7 @@ export const LocationsPage: React.FC = () => {
                     <CardBody className="p-8">
                       <div className="flex items-start justify-between mb-6">
                         <div>
-                          <h3 className="text-2xl font-bold brutalist-text mb-2">
+                          <h3 className="text-2xl font-bold brutalist-text mb-2 small-caps">
                             {selectedLocation.name}
                           </h3>
                           <div className="flex items-center gap-2 mb-4">
@@ -266,7 +266,7 @@ export const LocationsPage: React.FC = () => {
                   <Card className="shadow-clay">
                     <CardBody className="p-8 text-center">
                       <Icon icon="lucide:map" className="text-primary mx-auto mb-4" width={48} height={48} />
-                      <h3 className="text-xl font-bold brutalist-text mb-2">SELECT A LOCATION</h3>
+                      <h3 className="text-xl font-bold brutalist-text mb-2 small-caps">SELECT A LOCATION</h3>
                       <p className="text-foreground/60">
                         Click on any location marker on the map to view detailed information about our services and facilities.
                       </p>
