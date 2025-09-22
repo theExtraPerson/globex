@@ -88,7 +88,7 @@ export const Footer: React.FC = () => {
               </div>
               <div className="flex items-center gap-3">
                 <Icon icon="lucide:phone" />
-                <p>+1 (437) 288-9826</p>
+                <p>+1 (437) 288-9862</p>
               </div>
               <div className="flex items-center gap-3">
                 <Icon icon="lucide:mail" />

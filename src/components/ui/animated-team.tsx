@@ -191,7 +191,7 @@ export const AnimatedTeam = ({
             </motion.p>
             
             <motion.p 
-              className="text-default-600 mb-6 leading-relaxed"
+              className="dark:text-orange-300 text-default-600 mb-6 leading-relaxed"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}

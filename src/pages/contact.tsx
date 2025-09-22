@@ -238,7 +238,7 @@ export const ContactPage: React.FC = () => {
                         {faqs.map((faq, index) => (
                           <div key={index} className="border-b border-divider pb-6 last:border-0 last:pb-0">
                             <h3 className="text-lg font-bold mb-2">{faq.question}</h3>
-                            <p className="text-default-600">{faq.answer}</p>
+                            <p className="text-orange-400">{faq.answer}</p>
                           </div>
                         ))}
                       </div>

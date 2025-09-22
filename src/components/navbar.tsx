@@ -5,6 +5,7 @@ import { ThemeSwitcher } from './theme-switcher';
 
 export const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
+  const [isClosing, setIsClosing] = React.useState(false);
 
   const menuItems = [
     { name: "Home", path: "/" },
@@ -25,6 +26,7 @@ export const Navbar: React.FC = () => {
         <NavbarMenuToggle
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
           className="sm:hidden"
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
         />
         <NavbarBrand>
           <Link as={RouterLink} to="/" className="flex items-center">
@@ -68,7 +70,7 @@ export const Navbar: React.FC = () => {
         </NavbarItem>
       </NavbarContent>
 
-      <NavbarMenu className="pt-6">
+      <NavbarMenu className={`pt-6 transition-all duration-500 ease-in-out ${isClosing ? 'opacity-0 -translate-y-full' : 'opacity-100 translate-y-0'}`} style={{ display: isMenuOpen || isClosing ? 'block' : 'none' }}>
         {menuItems.map((item, index) => (
           <NavbarMenuItem key={`${item.name}-${index}`}>
             <Link
@@ -76,7 +78,13 @@ export const Navbar: React.FC = () => {
               to={item.path}
               className="w-full text-lg brutalist-text py-2"
               size="lg"
-              onClick={() => setIsMenuOpen(false)}
+              onClick={() => {
+                setIsClosing(true);
+                setTimeout(() => {
+                  setIsMenuOpen(false);
+                  setIsClosing(false);
+                }, 500); // Duration of the animation
+              }}
             >
               {item.name.toUpperCase()}
             </Link>

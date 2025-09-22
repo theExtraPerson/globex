@@ -61,6 +61,7 @@ export const ServiceCarousel: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
   const [visibleCards, setVisibleCards] = useState<number[]>([]);
+  const [direction, setDirection] = useState(0); // 0 for next, 1 for prev
   const intervalRef = useRef<number | null>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
 
@@ -80,7 +81,7 @@ export const ServiceCarousel: React.FC = () => {
       if (!isAnimating) {
         nextSlide();
       }
-    }, 3000);
+    }, 2500); // Increased speed to 2.5 seconds
   };
 
   const stopAutoPlay = () => {
@@ -109,7 +110,29 @@ export const ServiceCarousel: React.FC = () => {
 
     setTimeout(() => {
       setIsAnimating(false);
-    }, 500); // Adjust duration to match framer-motion's transition
+    }, 400); // Adjusted duration to match framer-motion's transition
+  };
+
+  const prevSlide = async () => {
+    if (isAnimating) return;
+
+    setIsAnimating(true);
+    setDirection(1); // Set direction to previous
+
+    const prevIndex = (currentIndex - 1 + services.length) % services.length;
+    const prevVisibleCards = [
+      prevIndex,
+      (prevIndex + 1) % services.length,
+      (prevIndex + 2) % services.length
+    ];
+
+    setCurrentIndex(prevIndex);
+    setVisibleCards(prevVisibleCards);
+
+    setTimeout(() => {
+      setIsAnimating(false);
+      setDirection(0); // Reset direction after animation
+    }, 400); // Adjusted duration to match framer-motion's transition
   };
 
   const getCardPosition = (visibleIndex: number) => {
@@ -158,6 +181,30 @@ export const ServiceCarousel: React.FC = () => {
         onMouseEnter={stopAutoPlay}
         onMouseLeave={startAutoPlay}
       >
+        {/* Navigation Buttons */}
+        <button
+          onClick={() => {
+            stopAutoPlay();
+            prevSlide();
+            startAutoPlay();
+          }}
+          className="absolute left-4 z-50 p-3 rounded-full bg-default-100/70 backdrop-blur-md shadow-lg hover:bg-default-200/90 transition-all duration-300 transform -translate-y-1/2 top-1/2"
+          aria-label="Previous service"
+        >
+          <Icon icon="lucide:chevron-left" className="text-foreground" width={24} height={24} />
+        </button>
+        <button
+          onClick={() => {
+            stopAutoPlay();
+            nextSlide();
+            startAutoPlay();
+          }}
+          className="absolute right-4 z-50 p-3 rounded-full bg-default-100/70 backdrop-blur-md shadow-lg hover:bg-default-200/90 transition-all duration-300 transform -translate-y-1/2 top-1/2"
+          aria-label="Next service"
+        >
+          <Icon icon="lucide:chevron-right" className="text-foreground" width={24} height={24} />
+        </button>
+
         <AnimatePresence mode="wait">
           {visibleCards.map((serviceIndex, visibleIndex) => {
             const service = services[serviceIndex];
@@ -168,16 +215,15 @@ export const ServiceCarousel: React.FC = () => {
               <motion.div
                 key={serviceIndex} // Changed key to serviceIndex
                 className="absolute"
-                initial={{ 
-                  // More generic initial values for entering from off-screen
-                  x: position.x > 0 ? 600 : position.x < 0 ? -600 : 0,
+                initial={{
+                  x: direction === 0 ? (position.x > 0 ? 600 : position.x < 0 ? -600 : 0) : (position.x > 0 ? -600 : position.x < 0 ? 600 : 0),
                   y: 0,
                   z: 0,
                   scale: 0.5,
                   opacity: 0,
                   rotateY: position.rotateY
                 }}
-                animate={{ 
+                animate={{
                   x: position.x,
                   y: 0,
                   z: position.z,
@@ -185,18 +231,17 @@ export const ServiceCarousel: React.FC = () => {
                   opacity: position.opacity,
                   rotateY: position.rotateY
                 }}
-                exit={{ 
-                  // More generic exit values for exiting off-screen
-                  x: position.x > 0 ? 600 : position.x < 0 ? -600 : 0,
+                exit={{
+                  x: direction === 0 ? (position.x > 0 ? -600 : position.x < 0 ? 600 : 0) : (position.x > 0 ? 600 : position.x < 0 ? -600 : 0),
                   scale: 0.3,
                   opacity: 0,
                   rotateY: position.rotateY
                 }}
                 transition={{
                   type: "spring",
-                  stiffness: 100,
-                  damping: 20,
-                  duration: 0.8
+                  stiffness: 80,
+                  damping: 15,
+                  duration: 0.4 // Increased speed
                 }}
                 style={{
                   zIndex: isCenterCard ? 100 : 50 - visibleIndex * 10,

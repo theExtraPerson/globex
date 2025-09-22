@@ -47,7 +47,7 @@ export const TSParticlesBackground: React.FC<TSParticlesBackgroundProps> = ({
       fpsLimit: 60,
       particles: {
         number: {
-          value: variant === 'tracking' ? 90 : variant === 'footer' ? 75 : 60,
+          value: variant === 'tracking' ? 90 : variant === 'footer' ? 100 : 60, // Increased particle count
           density: { enable: true, area: 800 }
         },
         color: { value: palette },
@@ -104,9 +104,14 @@ export const TSParticlesBackground: React.FC<TSParticlesBackgroundProps> = ({
       base.particles!.size!.value = { min: 1.2, max: 3.8 } as any;
       base.particles!.move!.speed = 1.0;
     } else if (variant === 'footer') {
-      base.particles!.links!.opacity = 0.28;
-      base.particles!.move!.speed = 1.1;
-      base.particles!.size!.value = { min: 1.2, max: 3.8 } as any;
+      base.particles!.opacity = {
+        value: { min: 0.35, max: 0.75 }, // Increased opacity range
+        animation: { enable: true, speed: 0.7, minimumValue: 0.35, sync: false } // Increased opacity animation speed
+      } as any;
+      base.particles!.links!.opacity = 0.4; // Increased links opacity
+      base.particles!.move!.speed = 1.8; // Increased move speed
+      base.particles!.size!.value = { min: 1.5, max: 4.5 } as any; // Increased size range
+      base.particles!.size!.animation = { enable: true, speed: 3, minimumValue: 0.8, sync: false } as any; // Increased size animation speed
     } else if (variant === 'tracking') {
       base.particles!.links!.opacity = 0.3;
       base.particles!.move!.speed = 1.0;
