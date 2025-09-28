@@ -92,7 +92,7 @@ export const LoginPage: React.FC = () => {
                 className="mb-4 p-3 bg-danger/10 border border-danger/20 rounded-lg"
               >
                 <div className="flex items-center gap-2">
-                  <Icon icon="lucide:alert-circle" className="text-danger" size={16} />
+                  <Icon icon="lucide:alert-circle" className="text-danger" height={16} width={16} />
                   <p className="text-danger text-sm">{error}</p>
                 </div>
               </motion.div>

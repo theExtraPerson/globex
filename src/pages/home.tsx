@@ -7,9 +7,11 @@ import { quoteManager } from '../utils/dataManager';
 import { ServiceCarousel } from '../components/ServiceCarousel';
 import AnimatedTestimonialsDemo from '../components/ui/animated-testimonials-demo';
 import AnimatedTeamDemo from '../components/ui/animated-team-demo';
+import { ShipmentBookingModal } from '../components/booking/ShipmentBookingModal';
 
 export const HomePage: React.FC = () => {
   const {isOpen, onOpen, onOpenChange} = useDisclosure();
+  const [isBookingModalOpen, setIsBookingModalOpen] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(false);
   const [quoteData, setQuoteData] = React.useState({
     origin: '',
@@ -75,6 +77,12 @@ export const HomePage: React.FC = () => {
     }
   };
   
+  const handleBookingSuccess = () => {
+    // Optionally, you can show a toast notification here
+    console.log('Shipment booked successfully!');
+    setIsBookingModalOpen(false);
+  };
+
   const resetQuote = () => {
     setQuoteData({
       origin: '',
@@ -157,9 +165,12 @@ export const HomePage: React.FC = () => {
                     className="w-full h-auto object-cover"
                   />
                 </div>
-                <div className="absolute -bottom-6 -right-6 bg-primary p-4 rounded-sm clay-shadow brutalist-text font-bold text-white">
-                  WORLDWIDE DELIVERY
-                </div>
+                <Button
+                 className="absolute -bottom-6 -right-6 bg-primary p-4 rounded-sm clay-shadow brutalist-text font-bold text-white"
+                 startContent={<Icon icon='lucide:plus' />}
+                 onPress={() => setIsBookingModalOpen(true)}>
+                  ORDER SHIPMENT NOW
+                </Button>
               </div>
             </motion.div>
           </div>
@@ -284,7 +295,7 @@ export const HomePage: React.FC = () => {
             Ready to Ship with Confidence?
           </h2>
           <p className="text-white text-lg mb-8 max-w-2xl mx-auto">
-            Join thousands of businesses that trust Globex for their
+            Join thousands of businesses that trust GlobEx for their
             international shipping needs. Get started today!
           </p>
           <div className="flex flex-wrap justify-center gap-4">
@@ -567,6 +578,13 @@ export const HomePage: React.FC = () => {
           )}
         </ModalContent>
       </Modal>
+
+      {/* Shipment Booking Modal */}
+      <ShipmentBookingModal 
+        isOpen={isBookingModalOpen}
+        onOpenChange={setIsBookingModalOpen}
+        onSuccess={handleBookingSuccess}
+      />
     </div>
   );
 };

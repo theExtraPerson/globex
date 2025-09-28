@@ -279,7 +279,7 @@ export const TrackingPage: React.FC = () => {
                                 <Icon 
                                   icon={getStatusIcon(update.status)} 
                                   className={isLatest ? 'text-white' : 'text-default-500'} 
-                                  size={12} 
+                                  height={12}  width={12}
                                 />
                               </div>
                             </div>
@@ -293,7 +293,7 @@ export const TrackingPage: React.FC = () => {
                               </div>
                               {update.location && (
                                 <p className="text-default-600 mb-1 flex items-center gap-1">
-                                  <Icon icon="lucide:map-pin" size={14} />
+                                  <Icon icon="lucide:map-pin" height={14} width={14} />
                                   {update.location}
                                 </p>
                               )}

@@ -4,8 +4,8 @@ export default function AnimatedTeamDemo() {
   const teamMembers = [
     {
       name:"Mr. George William Wilobo",
-      role: "Director",
-      bio: "With over 15 years in international logistics, Mr. Wilobo leads Globex with a vision to revolutionize freight services between Canada and Uganda.",
+      role: " Executive Director",
+      bio: "With over 15 years in international logistics, Mr. Wilobo leads GlobEx with a vision to revolutionize freight services between Canada and Uganda.",
       src: "/williamwilobo.jpg",
       email: "wilobogeorge@gmail.com",
       specialties: ["Strategic Planning", "International Trade", "Business Development"],
@@ -14,7 +14,7 @@ export default function AnimatedTeamDemo() {
     {
       name: "Mr. Eteru Alfred",
       role: "Operations Director",
-      bio: "Peter oversees all operational aspects of Globex's freight services. His background in supply chain management ensures smooth operations.",
+      bio: "Mr. Eteru oversees all operational aspects of GlobEx's freight services. His background in supply chain management ensures smooth operations.",
       src: "/eterupeter.jpg",
       email: "peter.eteru@globexfreight.com",
       specialties: ["Supply Chain", "Operations Management", "Process Optimization"],
@@ -32,7 +32,7 @@ export default function AnimatedTeamDemo() {
     {
       name: "Ms. Lydia Namugenyi",
       role: "Customer Relations Manager",
-      bio: "Emma ensures our clients receive exceptional service throughout their shipping journey. Her dedication to customer satisfaction is unmatched.",
+      bio: "Ms. Lydia ensures our clients receive exceptional service throughout their shipping journey. Her dedication to customer satisfaction is unmatched.",
       src: "/mrsboss.jpg",
       email: "emma.thompson@globexfreight.com",
       specialties: ["Customer Service", "Client Relations", "Account Management"],

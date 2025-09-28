@@ -115,8 +115,8 @@ export const RegisterPage: React.FC = () => {
         <Card className="clay-card">
           <CardBody className="p-8">
             <div className="text-center mb-6">
-              <h1 className="brutalist-heading-sm mb-2">Join Globex</h1>
-              <p className="text-default-500 mt-2">Join Globex for seamless shipping</p>
+              <h1 className="brutalist-heading-sm mb-2">Join GlobEx</h1>
+              <p className="text-default-500 mt-2">Join GlobEx for seamless shipping</p>
             </div>
 
             <form onSubmit={handleRegister} className="space-y-4">

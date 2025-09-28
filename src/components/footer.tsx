@@ -25,12 +25,12 @@ export const Footer: React.FC = () => {
             <div className="mb-4">
               <img 
                 src="/globex_logo.jpg" 
-                alt="Globex Freight Logo" 
+                alt="GlobEx Freight Logo" 
                 className="h-16 w-auto rounded-lg shadow-lg border-2 border-primary/20 hover:border-primary/50 logo-glow mb-4"
               />
             </div>
             <p className="mb-4">
-              International freight shipping company based in Canada and Uganda, delivering reliable logistics solutions worldwide.
+              An International freight shipping company based in Canada and Uganda, delivering reliable logistics solutions worldwide.
             </p>
             <div className="flex gap-4">
               <Link href="#" className="text-foreground hover:text-primary">
@@ -99,7 +99,7 @@ export const Footer: React.FC = () => {
         </div>
         
         <div className="mt-12 pt-6 border-t border-divider text-center">
-          <p>&copy; {new Date().getFullYear()} Globex Freight. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} GlobEx Freight. All rights reserved.</p>
         </div>
       </div>
     </footer>

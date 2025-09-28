@@ -8,7 +8,7 @@ import { LeafletMap, type LocationData } from '../components/map/LeafletMap';
 const locations: LocationData[] = [
   {
     id: 'canada-toronto',
-    name: 'Globex Canada Office',
+    name: 'GlobEx Canada Office',
     country: 'Canada',
     city: 'Toronto',
     address: '2 Kelvin Avenue, Toronto, ON, Canada M4C 5C8',
@@ -19,7 +19,7 @@ const locations: LocationData[] = [
   },
   {
     id: 'uganda-kampala',
-    name: 'Globex Uganda Office',
+    name: 'GlobEx Uganda Office',
     country: 'Uganda',
     city: 'Kampala',
     address: 'KRSNA Mart, 2 Kololo Hill Drive, Kisementi',
