@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link, Link as RouterLink } from 'react-router-dom';
 import { Card, CardBody, Input, Textarea, Button, Tabs, Tab, Divider } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { motion } from 'framer-motion';
@@ -305,7 +305,7 @@ export const ContactPage: React.FC = () => {
                       </div>
                       <div className="flex items-center gap-3">
                         <Icon icon="lucide:mail" />
-                        <p>canada@globexfreight.com</p>
+                        <Link href="mailto:info@globexshipping.ca" className="text-foreground hover:text-primary" to={''}>info@globexshipping.ca</Link>
                       </div>
                     </div>
                   </div>
@@ -324,7 +324,7 @@ export const ContactPage: React.FC = () => {
                       </div>
                       <div className="flex items-center gap-3">
                         <Icon icon="lucide:mail" />
-                        <p>uganda@globexfreight.com</p>
+                        <Link href="mailto:info@globexshipping.ca" className="text-foreground hover:text-primary" to={''}>info@globexshipping.ca</Link>
                       </div>
                     </div>
                   </div>

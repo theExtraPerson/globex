@@ -16,7 +16,7 @@ export default function AnimatedTeamDemo() {
       role: "Operations Director",
       bio: "Mr. Eteru oversees all operational aspects of GlobEx's freight services. His background in supply chain management ensures smooth operations.",
       src: "/eterupeter.jpg",
-      email: "peter.eteru@globexfreight.com",
+      email: "peter.eteru@globexshipping.ca",
       specialties: ["Supply Chain", "Operations Management", "Process Optimization"],
       experience: "12+ Years"
     },
@@ -34,7 +34,7 @@ export default function AnimatedTeamDemo() {
       role: "Customer Relations Manager",
       bio: "Ms. Lydia ensures our clients receive exceptional service throughout their shipping journey. Her dedication to customer satisfaction is unmatched.",
       src: "/mrsboss.jpg",
-      email: "emma.thompson@globexfreight.com",
+      email: "emma.thompson@globexshipping.ca",
       specialties: ["Customer Service", "Client Relations", "Account Management"],
       experience: "8+ Years"
     }

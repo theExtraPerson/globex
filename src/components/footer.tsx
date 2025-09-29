@@ -92,7 +92,7 @@ export const Footer: React.FC = () => {
               </div>
               <div className="flex items-center gap-3">
                 <Icon icon="lucide:mail" />
-                <p>info@globexfreight.com</p>
+                <Link href="mailto:info@globexshipping.ca" className="text-foreground hover:text-primary">info@globexshipping.ca</Link>
               </div>
             </div>
           </div>
