@@ -125,7 +125,7 @@ export const ContactPage: React.FC = () => {
             </motion.div>
             <motion.div variants={fadeIn}>
               <Button
-                href="tel:+1-437-288-9826"
+                href="tel:+14372889826"
                 variant="flat"
                 color="default"
                 size="lg"

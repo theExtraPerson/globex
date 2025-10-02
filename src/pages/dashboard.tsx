@@ -10,6 +10,7 @@ import { ShipmentBookingModal } from '../components/booking/ShipmentBookingModal
 import { PersonalizedAvatar } from '../components/PersonalizedAvatar';
 import { PersonalizedProfile } from '../components/PersonalizedProfile';
 import { PersonalizedWelcomeModal } from '../components/PersonalizedWelcomeModal';
+import { Footer } from '../components/footer';
 import { useAuth } from '../contexts/AuthContext';
 import { shipmentManager, notificationManager, Shipment, Notification } from '../utils/dataManager';
 
@@ -473,6 +474,7 @@ export const DashboardPage: React.FC = () => {
         onOpenChange={setIsWelcomeModalOpen}
         isNewUser={isNewUser}
       />
+      <Footer />
     </div>
   );
 };

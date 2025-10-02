@@ -8,6 +8,7 @@ import { ServiceCarousel } from '../components/ServiceCarousel';
 import AnimatedTestimonialsDemo from '../components/ui/animated-testimonials-demo';
 import AnimatedTeamDemo from '../components/ui/animated-team-demo';
 import { ShipmentBookingModal } from '../components/booking/ShipmentBookingModal';
+import { Footer } from '../components/footer';
 
 export const HomePage: React.FC = () => {
   const {isOpen, onOpen, onOpenChange} = useDisclosure();
@@ -585,6 +586,7 @@ export const HomePage: React.FC = () => {
         onOpenChange={setIsBookingModalOpen}
         onSuccess={handleBookingSuccess}
       />
+      <Footer />
     </div>
   );
 };
