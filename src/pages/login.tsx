@@ -21,13 +21,6 @@ export const LoginPage: React.FC = () => {
     e.preventDefault();
     setError("");
     
-    // Store login attempt info in sessionStorage
-    sessionStorage.setItem('lastLoginAttempt', JSON.stringify({
-      email,
-      timestamp: new Date().toISOString(),
-      method: 'email'
-    }));
-    
     try {
       await login(email, password);
       
@@ -145,7 +138,7 @@ export const LoginPage: React.FC = () => {
                     color="primary" 
                     fullWidth
                     isLoading={authLoading}
-                    className="clay-button brutalist-text font-bold"
+                    className="clay-button text-dark font-bold"
                   >
                     LOGIN
                   </Button>

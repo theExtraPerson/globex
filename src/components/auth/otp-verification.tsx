@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, CardBody, Button, Link } from '@heroui/react';
+import { Card, CardBody, Button } from '@heroui/react';
 import { InputOtp } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { motion } from 'framer-motion';

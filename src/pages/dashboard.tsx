@@ -15,7 +15,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { shipmentManager, notificationManager, Shipment, Notification } from '../utils/dataManager';
 
 export const DashboardPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const [selected, setSelected] = React.useState("shipments");
   const [activeShipments, setActiveShipments] = React.useState<Shipment[]>([]);
   const [notifications, setNotifications] = React.useState<Notification[]>([]);
@@ -27,31 +27,42 @@ export const DashboardPage: React.FC = () => {
     totalSpent: 0,
     unreadNotifications: 0
   });
+  const [lastRefresh, setLastRefresh] = React.useState<Date>(new Date());
 
-  // Load data from localStorage
+  // Load data from localStorage with real-time updates
   const loadData = React.useCallback(() => {
     if (!user) return;
 
-    // Load user's shipments
-    const userShipments = shipmentManager.getByUserId(user.id);
-    setActiveShipments(userShipments);
+    try {
+      // Refresh user data from localStorage
+      refreshUser();
 
-    // Load user's notifications  
-    const userNotifications = notificationManager.getByUserId(user.id)
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      .slice(0, 10); // Show latest 10
-    setNotifications(userNotifications);
+      // Load user's shipments
+      const userShipments = shipmentManager.getByUserId(user.id);
+      setActiveShipments(userShipments);
 
-    // Calculate stats
-    const totalSpent = userShipments.reduce((sum, shipment) => sum + shipment.cadPrice, 0);
-    const unreadNotifications = userNotifications.filter(n => !n.read).length;
+      // Load user's notifications  
+      const userNotifications = notificationManager.getByUserId(user.id)
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+        .slice(0, 10); // Show latest 10
+      setNotifications(userNotifications);
 
-    setStats({
-      totalShipments: userShipments.length,
-      totalSpent,
-      unreadNotifications
-    });
-  }, [user]);
+      // Calculate stats
+      const totalSpent = userShipments.reduce((sum, shipment) => sum + shipment.cadPrice, 0);
+      const unreadNotifications = userNotifications.filter(n => !n.read).length;
+
+      setStats({
+        totalShipments: userShipments.length,
+        totalSpent,
+        unreadNotifications
+      });
+
+      // Update last refresh time
+      setLastRefresh(new Date());
+    } catch (error) {
+      console.error('Error loading dashboard data:', error);
+    }
+  }, [user, refreshUser]);
 
   React.useEffect(() => {
     loadData();
@@ -80,7 +91,25 @@ export const DashboardPage: React.FC = () => {
       sessionStorage.removeItem('loginSuccess');
     }
   }, [loadData]);
+
+  // Auto-refresh data every 30 seconds
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+      loadData();
+    }, 30000); // 30 seconds
+
+    return () => clearInterval(interval);
+  }, [loadData]);
   
+  // Handle booking modal success
+  const handleBookingSuccess = (shipment: any) => {
+    console.log('New shipment created:', shipment);
+    // Refresh data to show the new shipment
+    loadData();
+    // Close the modal
+    setIsBookingModalOpen(false);
+  };
+
   // Get personalized greeting
   const getPersonalizedGreeting = () => {
     const hour = new Date().getHours();
@@ -102,12 +131,6 @@ export const DashboardPage: React.FC = () => {
   };
   
   const greeting = getPersonalizedGreeting();
-
-  // Handle successful shipment booking
-  const handleBookingSuccess = (newShipment: any) => {
-    loadData(); // Refresh data
-    console.log('New shipment created:', newShipment);
-  };
 
   // Transform shipment data for display component
   const transformShipmentForDisplay = (shipment: Shipment) => {
@@ -182,20 +205,30 @@ export const DashboardPage: React.FC = () => {
               </div>
               <div className="flex items-center gap-2">
                 <Icon icon="lucide:clock" width={16} height={16} />
-                <span>{new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</span>
+                <span>{lastRefresh.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</span>
               </div>
             </div>
           </motion.div>
           
-          <div className="flex items-center gap-4">
-            <Button 
-              color="primary"
-              startContent={<Icon icon="lucide:plus" />}
-              className="shadow-orange brutalist-text"
-              onPress={() => setIsBookingModalOpen(true)}
-            >
-              NEW SHIPMENT
-            </Button>
+            <div className="flex items-center gap-4">
+              <Button 
+                color="primary"
+                startContent={<Icon icon="lucide:plus" />}
+                className="shadow-orange brutalist-text"
+                onPress={() => setIsBookingModalOpen(true)}
+              >
+                NEW SHIPMENT
+              </Button>
+              
+              <Button 
+                variant="light"
+                isIconOnly
+                onPress={loadData}
+                className="text-default-500 hover:text-primary"
+                title="Refresh data"
+              >
+                <Icon icon="lucide:refresh-cw" />
+              </Button>
             
             <Dropdown>
               <DropdownTrigger>

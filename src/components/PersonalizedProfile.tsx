@@ -130,7 +130,7 @@ export const PersonalizedProfile: React.FC<PersonalizedProfileProps> = ({ classN
               
               {userData.company && (
                 <div className="flex items-center gap-2 mb-2">
-                  <Icon icon={getBusinessTypeIcon(userData.businessType)} size={16} className="text-default-400" />
+                  <Icon icon={getBusinessTypeIcon(userData.businessType)} height={16} width={16} className="text-default-400" />
                   <span className="text-sm font-medium">{userData.company}</span>
                   {userData.businessType && (
                     <Chip variant="dot" size="sm" className="text-xs">
@@ -142,12 +142,12 @@ export const PersonalizedProfile: React.FC<PersonalizedProfileProps> = ({ classN
               
               <div className="flex items-center gap-4 text-xs text-default-400 mb-3">
                 <div className="flex items-center gap-1">
-                  <Icon icon="lucide:calendar-plus" size={12} />
+                  <Icon icon="lucide:calendar-plus" height={12} width={12} />
                   <span>Joined {formatJoinDate(userData.joinDate)}</span>
                 </div>
                 {userData.phone && (
                   <div className="flex items-center gap-1">
-                    <Icon icon="lucide:phone" size={12} />
+                    <Icon icon="lucide:phone" height={12} width={12} />
                     <span>{userData.phone}</span>
                   </div>
                 )}

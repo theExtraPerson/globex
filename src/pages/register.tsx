@@ -180,7 +180,7 @@ export const RegisterPage: React.FC = () => {
                 startContent={<Icon icon="lucide:briefcase" />}
               >
                 {businessTypes.map((type) => (
-                  <SelectItem key={type.key} value={type.key}>
+                  <SelectItem key={type.key} >
                     {type.label}
                   </SelectItem>
                 ))}

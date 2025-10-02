@@ -1,5 +1,4 @@
 import React from 'react';
-import { Avatar } from '@heroui/react';
 import { motion } from 'framer-motion';
 
 interface PersonalizedAvatarProps {

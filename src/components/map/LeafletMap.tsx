@@ -143,12 +143,12 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
 
                     <div className="space-y-3 mb-4">
                       <div className="flex items-start gap-2">
-                        <Icon icon="lucide:map-pin" className="text-primary mt-0.5" size={16} />
+                        <Icon icon="lucide:map-pin" className="text-primary mt-0.5" height={16} width={16} />
                         <p className="text-sm">{location.address}</p>
                       </div>
                       
                       <div className="flex items-start gap-2">
-                        <Icon icon="lucide:phone" className="text-primary mt-0.5" size={16} />
+                        <Icon icon="lucide:phone" className="text-primary mt-0.5" height={16} width={16} />
                         <div className="text-sm space-y-1">
                           {location.phones.map((phone, index) => (
                             <div key={index}>
@@ -161,7 +161,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
                       </div>
                       
                       <div className="flex items-center gap-2">
-                        <Icon icon="lucide:mail" className="text-primary" size={16} />
+                        <Icon icon="lucide:mail" className="text-primary" height={16} width={16} />
                         <a href={`mailto:${location.email}`} className="text-sm hover:text-primary transition-colors">
                           {location.email}
                         </a>
@@ -195,7 +195,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
                         <Button
                           size="sm"
                           color="primary"
-                          startContent={<Icon icon="lucide:phone" size={14} />}
+                          startContent={<Icon icon="lucide:phone" height={14} width={14} />}
                           className="flex-1"
                           onPress={() => window.open(`tel:${location.phones[0]}`, '_self')}
                         >
@@ -205,7 +205,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
                           size="sm"
                           variant="flat"
                           color="secondary"
-                          startContent={<Icon icon="lucide:mail" size={14} />}
+                          startContent={<Icon icon="lucide:mail" height={14} width={14} />}
                           className="flex-1"
                           onPress={() => window.open(`mailto:${location.email}`, '_blank')}
                         >
@@ -216,7 +216,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
                         size="sm"
                         variant="flat"
                         color="default"
-                        startContent={<Icon icon="lucide:navigation" size={14} />}
+                        startContent={<Icon icon="lucide:navigation"height={14} width={14} />}
                         className="w-full"
                         onPress={() => {
                           const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${location.coordinates[0]},${location.coordinates[1]}&destination_place_id=${encodeURIComponent(location.name)}`;
@@ -262,7 +262,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
         <Card className="shadow-clay">
           <CardBody className="p-2">
             <p className="text-xs text-foreground/60 flex items-center gap-1">
-              <Icon icon="lucide:info" size={12} />
+              <Icon icon="lucide:info" height={12} width={12} />
               Click markers for details
             </p>
           </CardBody>

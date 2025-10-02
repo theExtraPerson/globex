@@ -332,6 +332,8 @@ export const seedInitialData = (): void => {
       cadPrice: 17500,
       ugxPrice: 49000000,
       trackingNumber: 'GLX-12345678-ABCD',
+      createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+      updatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
       statusHistory: [
         { status: 'pending' as const, timestamp: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(), notes: 'Shipment created' },
         { status: 'in_transit' as const, timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), location: 'Montreal Port', notes: 'Departed from origin port' }
@@ -351,6 +353,8 @@ export const seedInitialData = (): void => {
       cadPrice: 6300,
       ugxPrice: 17640000,
       trackingNumber: 'GLX-12345679-EFGH',
+      createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+      updatedAt: new Date().toISOString(),
       statusHistory: [
         { status: 'pending' as const, timestamp: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), notes: 'Shipment created' },
         { status: 'in_transit' as const, timestamp: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), location: 'Vancouver Airport', notes: 'Shipped via air freight' },
@@ -370,6 +374,7 @@ export const seedInitialData = (): void => {
       message: 'Your shipment GLX-12345678-ABCD is now in transit',
       type: 'info' as const,
       read: false,
+      createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
       relatedId: 'ship-1',
       relatedType: 'shipment' as const
     },
@@ -380,6 +385,7 @@ export const seedInitialData = (): void => {
       message: 'Your shipment GLX-12345679-EFGH requires additional documentation for customs',
       type: 'warning' as const,
       read: false,
+      createdAt: new Date().toISOString(),
       relatedId: 'ship-2',
       relatedType: 'shipment' as const
     }

@@ -254,7 +254,7 @@ export const sampleDatabase: DatabaseSchema = {
   analytics: {
     'analytics-1': {
       id: 'analytics-1',
-      userId: null,
+      userId: 'user-1',
       metric: 'total_shipments',
       value: 2,
       metadata: {
@@ -311,7 +311,8 @@ export class SimpleJSONDB {
     tableName: T, 
     id: string
   ): DatabaseSchema[T][string] | null {
-    return this.data[tableName][id] || null;
+    const record = this.data[tableName][id];
+    return typeof record !== "undefined" ? record as DatabaseSchema[T][string] : null;
   }
 
   // Insert new record
@@ -323,8 +324,8 @@ export class SimpleJSONDB {
     const newRecord = {
       ...record,
       id,
-      createdAt: record.createdAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      ...(record.hasOwnProperty('createdAt') ? { createdAt: (record as any).createdAt } : {}),
+      ...(record.hasOwnProperty('updatedAt') ? { updatedAt: new Date().toISOString() } : {}),
     };
     
     this.data[tableName][id] = newRecord;
@@ -345,7 +346,7 @@ export class SimpleJSONDB {
       ...existing,
       ...updates,
       updatedAt: new Date().toISOString()
-    };
+    } as DatabaseSchema[T][string];
 
     this.data[tableName][id] = updated;
     this.saveDatabase();

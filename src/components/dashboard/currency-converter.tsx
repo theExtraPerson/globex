@@ -40,7 +40,7 @@ export const CurrencyConverter: React.FC = () => {
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-bold brutalist-text">CURRENCY CONVERTER</h3>
           <div className="flex items-center gap-2">
-            <Icon icon="lucide:trending-up" className="text-success" size={16} />
+            <Icon icon="lucide:trending-up" className="text-success" height={16} width={16} />
             <span className="text-xs text-success font-medium">LIVE RATES</span>
           </div>
         </div>
@@ -77,7 +77,7 @@ export const CurrencyConverter: React.FC = () => {
                 onPress={swapCurrencies}
                 className="rounded-full"
               >
-                <Icon icon="lucide:arrow-up-down" size={18} />
+                <Icon icon="lucide:arrow-up-down" height={18} width={18} />
               </Button>
             </motion.div>
           </div>
@@ -147,7 +147,7 @@ export const CurrencyConverter: React.FC = () => {
 
         <div className="mt-4 p-3 bg-warning/10 rounded-lg border border-warning/20">
           <div className="flex items-start gap-2">
-            <Icon icon="lucide:info" className="text-warning mt-0.5" size={14} />
+            <Icon icon="lucide:info" className="text-warning mt-0.5" height={14} width={14} />
             <p className="text-xs text-default-600">
               Exchange rates are approximate and updated regularly. 
               Contact our finance team for exact conversion rates for large transactions.

@@ -12,21 +12,37 @@ export const ContactPage: React.FC = () => {
   const [message, setMessage] = React.useState("");
   const [isLoading, setIsLoading] = React.useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     setIsLoading(true);
     
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
-      console.log("Contact form submitted:", { name, email, subject, message });
-      // Reset form or show success message
+    try {
+      const response = await fetch('/api/send-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ name, email, subject, message, recipient: 'info@globexshipping.ca' }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      // Assuming the backend sends a success response
+      console.log("Contact form submitted successfully!");
+      // Reset form
       setName("");
       setEmail("");
       setSubject("");
       setMessage("");
-    }, 1500);
+    } catch (error) {
+      console.error("Error submitting contact form:", error);
+      // Handle error, e.g., show an error message to the user
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const faqs = [

@@ -259,10 +259,10 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     selectedKeys={form.originCountry ? [form.originCountry] : []}
                     onSelectionChange={(keys) => updateForm('originCountry', Array.from(keys)[0])}
                     classNames={{
-                      base: "bg-zinc-800",
-                      trigger: "bg-zinc-800",
+                      base: "bg-orange-800",
+                      trigger: "bg-orange-800",
                       value: "text-white",
-                      listbox: "bg-zinc-800 text-white"
+                      listbox: "bg-orange-800 text-white"
                     }}
                   >
                     {countries.map((country) => (
@@ -276,10 +276,10 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     placeholder="Enter origin city"
                     value={form.originCity}
                     onValueChange={(value) => updateForm('originCity', value)}
-                    startContent={<Icon icon="lucide:map-pin" className="text-zinc-400" />}
+                    startContent={<Icon icon="lucide:map-pin" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-zinc-800",
-                      input: "text-white placeholder:text-zinc-400"
+                      inputWrapper: "bg-orange-800",
+                      input: "text-white placeholder:text-orange-200"
                     }}
                   />
                   <Textarea
@@ -288,8 +288,8 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     value={form.originAddress}
                     onValueChange={(value) => updateForm('originAddress', value)}
                     classNames={{
-                      inputWrapper: "bg-zinc-800",
-                      input: "text-white placeholder:text-zinc-400"
+                      inputWrapper: "bg-orange-800",
+                      input: "text-white placeholder:text-orange-200"
                     }}
                   />
                 </div>
@@ -301,10 +301,10 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     selectedKeys={form.destinationCountry ? [form.destinationCountry] : []}
                     onSelectionChange={(keys) => updateForm('destinationCountry', Array.from(keys)[0])}
                     classNames={{
-                      base: "bg-zinc-800",
-                      trigger: "bg-zinc-800",
+                      base: "bg-orange-800",
+                      trigger: "bg-orange-800",
                       value: "text-white",
-                      listbox: "bg-zinc-800 text-white"
+                      listbox: "bg-orange-800 text-white"
                     }}
                   >
                     {countries.map((country) => (
@@ -318,10 +318,10 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     placeholder="Enter destination city"
                     value={form.destinationCity}
                     onValueChange={(value) => updateForm('destinationCity', value)}
-                    startContent={<Icon icon="lucide:map-pin" className="text-zinc-400" />}
+                    startContent={<Icon icon="lucide:map-pin" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-zinc-800",
-                      input: "text-white placeholder:text-zinc-400"
+                      inputWrapper: "bg-orange-800",
+                      input: "text-white placeholder:text-orange-200"
                     }}
                   />
                   <Textarea
@@ -330,8 +330,8 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     value={form.destinationAddress}
                     onValueChange={(value) => updateForm('destinationAddress', value)}
                     classNames={{
-                      inputWrapper: "bg-zinc-800",
-                      input: "text-white placeholder:text-zinc-400"
+                      inputWrapper: "bg-orange-800",
+                      input: "text-white placeholder:text-orange-200"
                     }}
                   />
                 </div>
@@ -370,10 +370,10 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     selectedKeys={form.packageType ? [form.packageType] : []}
                     onSelectionChange={(keys) => updateForm('packageType', Array.from(keys)[0])}
                     classNames={{
-                      base: "bg-zinc-800",
-                      trigger: "bg-zinc-800",
+                      base: "bg-orange-800",
+                      trigger: "bg-orange-800",
                       value: "text-white",
-                      listbox: "bg-zinc-800 text-white"
+                      listbox: "bg-orange-800 text-white"
                     }}
                   >
                     {packageTypes.map((type) => (
@@ -391,10 +391,10 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     type="number"
                     value={form.weight}
                     onValueChange={(value) => updateForm('weight', value)}
-                    startContent={<Icon icon="lucide:weight" className="text-zinc-400" />}
+                    startContent={<Icon icon="lucide:weight" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-zinc-800",
-                      input: "text-white placeholder:text-zinc-400"
+                      inputWrapper: "bg-orange-800",
+                      input: "text-white placeholder:text-orange-200"
                     }}
                   />
                 </div>
@@ -406,10 +406,10 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     type="number"
                     value={form.declaredValue}
                     onValueChange={(value) => updateForm('declaredValue', value)}
-                    startContent={<Icon icon="lucide:dollar-sign" className="text-zinc-400" />}
+                    startContent={<Icon icon="lucide:dollar-sign" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-zinc-800",
-                      input: "text-white placeholder:text-zinc-400"
+                      inputWrapper: "bg-orange-800",
+                      input: "text-white placeholder:text-orange-200"
                     }}
                   />
                 </div>
@@ -421,8 +421,8 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                   onValueChange={(value) => updateForm('description', value)}
                   minRows={3}
                   classNames={{
-                    inputWrapper: "bg-zinc-800",
-                    input: "text-white placeholder:text-zinc-400"
+                    inputWrapper: "bg-orange-800",
+                    input: "text-white placeholder:text-orange-200"
                   }}
                 />
 
@@ -495,10 +495,10 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     placeholder="Enter sender's name"
                     value={form.senderName}
                     onValueChange={(value) => updateForm('senderName', value)}
-                    startContent={<Icon icon="lucide:user" className="text-zinc-400" />}
+                    startContent={<Icon icon="lucide:user" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-zinc-800",
-                      input: "text-white placeholder:text-zinc-400"
+                      inputWrapper: "bg-orange-800",
+                      input: "text-white placeholder:text-orange-200"
                     }}
                   />
                   <Input
@@ -506,10 +506,10 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     placeholder="Enter phone number"
                     value={form.senderPhone}
                     onValueChange={(value) => updateForm('senderPhone', value)}
-                    startContent={<Icon icon="lucide:phone" className="text-zinc-400" />}
+                    startContent={<Icon icon="lucide:phone" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-zinc-800",
-                      input: "text-white placeholder:text-zinc-400"
+                      inputWrapper: "bg-orange-800",
+                      input: "text-white placeholder:text-orange-200"
                     }}
                   />
                   <Input
@@ -518,10 +518,10 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     type="email"
                     value={form.senderEmail}
                     onValueChange={(value) => updateForm('senderEmail', value)}
-                    startContent={<Icon icon="lucide:mail" className="text-zinc-400" />}
+                    startContent={<Icon icon="lucide:mail" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-zinc-800",
-                      input: "text-white placeholder:text-zinc-400"
+                      inputWrapper: "bg-orange-800",
+                      input: "text-white placeholder:text-orange-200"
                     }}
                   />
                 </div>
@@ -532,10 +532,10 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     placeholder="Enter receiver's name"
                     value={form.receiverName}
                     onValueChange={(value) => updateForm('receiverName', value)}
-                    startContent={<Icon icon="lucide:user" className="text-zinc-400" />}
+                    startContent={<Icon icon="lucide:user" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-zinc-800",
-                      input: "text-white placeholder:text-zinc-400"
+                      inputWrapper: "bg-orange-800",
+                      input: "text-white placeholder:text-orange-200"
                     }}
                   />
                   <Input
@@ -543,10 +543,10 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     placeholder="Enter phone number"
                     value={form.receiverPhone}
                     onValueChange={(value) => updateForm('receiverPhone', value)}
-                    startContent={<Icon icon="lucide:phone" className="text-zinc-400" />}
+                    startContent={<Icon icon="lucide:phone" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-zinc-800",
-                      input: "text-white placeholder:text-zinc-400"
+                      inputWrapper: "bg-orange-800",
+                      input: "text-white placeholder:text-orange-200"
                     }}
                   />
                   <Input
@@ -555,10 +555,10 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     type="email"
                     value={form.receiverEmail}
                     onValueChange={(value) => updateForm('receiverEmail', value)}
-                    startContent={<Icon icon="lucide:mail" className="text-zinc-400" />}
+                    startContent={<Icon icon="lucide:mail" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-zinc-800",
-                      input: "text-white placeholder:text-zinc-400"
+                      inputWrapper: "bg-orange-800",
+                      input: "text-white placeholder:text-orange-200"
                     }}
                   />
                 </div>
@@ -662,7 +662,7 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
       backdrop="opaque"
       scrollBehavior="inside"
       classNames={{
-        backdrop: "bg-gradient-to-t from-zinc-900 to-zinc-900/10 backdrop-opacity-20"
+        backdrop: "bg-gradient-to-t from-orange-900 to-orange-900/10 backdrop-opacity-20"
       }}
     >
       <ModalContent>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, CardBody, Input, Button, Progress, Chip, Divider, Accordion, AccordionItem, Skeleton } from '@heroui/react';
+import { Card, CardBody, Input, Button, Chip, Divider } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { motion } from 'framer-motion';
 import { shipmentManager, Shipment } from '../utils/dataManager';
@@ -152,7 +152,7 @@ export const TrackingPage: React.FC = () => {
               <Card className="clay-card">
                 <CardBody className="p-8">
                   <div className="text-center py-8">
-                    <Icon icon="lucide:loader-2" className="animate-spin mx-auto mb-4 text-primary" size={48} />
+                    <Icon icon="lucide:loader-2" className="animate-spin mx-auto mb-4 text-primary" height={48} width={48} />
                     <h3 className="text-lg font-medium mb-2">Tracking Shipment...</h3>
                     <p className="text-default-500">Please wait while we locate your shipment</p>
                   </div>
@@ -171,7 +171,7 @@ export const TrackingPage: React.FC = () => {
               <Card className="clay-card">
                 <CardBody className="p-8">
                   <div className="text-center py-8">
-                    <Icon icon="lucide:search-x" className="mx-auto mb-4 text-danger" size={48} />
+                    <Icon icon="lucide:search-x" className="mx-auto mb-4 text-danger" height={48} width={48} />
                     <h3 className="text-lg font-medium mb-2 text-danger">Shipment Not Found</h3>
                     <p className="text-default-500 mb-4">
                       We couldn't find a shipment with tracking number "{trackingId}"

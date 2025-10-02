@@ -20,7 +20,7 @@ export const FreightParticles: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number>();
   const elementsRef = useRef<FreightElement[]>([]);
-  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const [, setDimensions] = useState({ width: 0, height: 0 });
 
   // Freight shipping colors (blue/orange theme)
   const colors = {
