@@ -18,7 +18,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <HeroNavbar 
-      onMenuOpenChange={setIsMenuOpen}
+      onMenuOpenChange= {(open) => setIsMenuOpen(open)}
       shouldHideOnScroll
       className="py-2 border-b-8 border-primary"
     >
@@ -26,7 +26,7 @@ export const Navbar: React.FC = () => {
         <NavbarMenuToggle
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
           className="sm:hidden"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          onTouchStart={(e) => e.stopPropagation()}
         />
         <NavbarBrand>
           <Link as={RouterLink} to="/" className="flex items-center">
@@ -70,7 +70,9 @@ export const Navbar: React.FC = () => {
         </NavbarItem>
       </NavbarContent>
 
-      <NavbarMenu className={`pt-6 transition-all duration-500 ease-in-out ${isClosing ? 'opacity-0 -translate-y-full' : 'opacity-100 translate-y-0'}`} style={{ display: isMenuOpen || isClosing ? 'block' : 'none' }}>
+      <NavbarMenu className={`pt-6 transform transition-all duration-500 ease-in-out ${
+        isMenuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-full pointer-events-none'
+        }`}>
         {menuItems.map((item, index) => (
           <NavbarMenuItem key={`${item.name}-${index}`}>
             <Link

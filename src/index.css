@@ -32,8 +32,17 @@
 }
 
 @utility clay-input {
-  background: theme('colors.gray.50');
-  box-shadow: inset 5px 5px 10px theme('colors.gray.200'), inset -5px -5px 10px theme('colors.white');
+  background: theme('colors.white');
+  color: theme('colors.gray.800');
+  border-radius: theme('borderRadius.lg');
+  box-shadow: inset 3px 3px 6px rgba(0,0,0,0.1), inset -3px -3px 6px rgba(255,255,255,0.6);
+  transition: all 0.2s ease-in-out;
+}
+
+.clay-input:hover,
+.clay-input:focus-within {
+  box-shadow: inset 2px 2px 5px rgba(0,0,0,0.15), inset -2px -2px 5px rgba(255,255,255,0.7);
+  border: 1px solid theme('colors.gray.300');
 }
 
 @utility clay-dark-button {
@@ -57,10 +66,10 @@
   box-shadow: 10px 10px 20px theme('colors.gray.950'), -10px -10px 20px theme('colors.primary.500'); /* Orange shadow for dark mode */
 }
 
-@utility clay-dark-input {
+/* @utility clay-dark-input {
   background: theme('colors.gray.800');
   box-shadow: inset 5px 5px 10px theme('colors.gray.950'), inset -5px -5px 10px theme('colors.gray.700');
-}
+} */
 
 @utility glass-card-grey-blue {
   background: rgba(107, 114, 128, 0.1); /* bg-gray-500/10 */
@@ -75,6 +84,27 @@
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.15); /* dark shadow */
     color: theme('colors.blue.400'); /* dark text color blue */
   }
+}
+
+.dark .clay-input {
+  background: theme('colors.gray.900');
+  color: theme('colors.orange.400');
+  box-shadow: inset 3px 3px 6px rgba(0,0,0,0.6), inset -3px -3px 6px rgba(234,88,12,0.2);
+}
+
+.dark .clay-input:hover,
+.dark .clay-input:focus-within {
+  box-shadow: inset 2px 2px 5px rgba(0,0,0,0.8), inset -2px -2px 5px rgba(234,88,12,0.4);
+  border: 1px solid theme('colors.orange.500');
+}
+
+.clay-input::placeholder {
+  color: theme('colors.gray.500');
+  opacity: 1;
+}
+
+.dark .clay-input::placeholder {
+  color: theme('colors.orange.300');
 }
 
 body {

@@ -259,10 +259,10 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     selectedKeys={form.originCountry ? [form.originCountry] : []}
                     onSelectionChange={(keys) => updateForm('originCountry', Array.from(keys)[0])}
                     classNames={{
-                      base: "bg-orange-800",
-                      trigger: "bg-orange-800",
+                      base: "bg-orange-400",
+                      trigger: "bg-orange-400",
                       value: "text-white",
-                      listbox: "bg-orange-800 text-white"
+                      listbox: "bg-orange-400 text-white"
                     }}
                   >
                     {countries.map((country) => (
@@ -278,7 +278,7 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     onValueChange={(value) => updateForm('originCity', value)}
                     startContent={<Icon icon="lucide:map-pin" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-orange-800",
+                      inputWrapper: "bg-orange-400",
                       input: "text-white placeholder:text-orange-200"
                     }}
                   />
@@ -288,7 +288,7 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     value={form.originAddress}
                     onValueChange={(value) => updateForm('originAddress', value)}
                     classNames={{
-                      inputWrapper: "bg-orange-800",
+                      inputWrapper: "bg-orange-400",
                       input: "text-white placeholder:text-orange-200"
                     }}
                   />
@@ -301,10 +301,10 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     selectedKeys={form.destinationCountry ? [form.destinationCountry] : []}
                     onSelectionChange={(keys) => updateForm('destinationCountry', Array.from(keys)[0])}
                     classNames={{
-                      base: "bg-orange-800",
-                      trigger: "bg-orange-800",
+                      base: "bg-orange-400",
+                      trigger: "bg-orange-400",
                       value: "text-white",
-                      listbox: "bg-orange-800 text-white"
+                      listbox: "bg-orange-400 text-white"
                     }}
                   >
                     {countries.map((country) => (
@@ -320,7 +320,7 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     onValueChange={(value) => updateForm('destinationCity', value)}
                     startContent={<Icon icon="lucide:map-pin" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-orange-800",
+                      inputWrapper: "bg-orange-400",
                       input: "text-white placeholder:text-orange-200"
                     }}
                   />
@@ -330,7 +330,7 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     value={form.destinationAddress}
                     onValueChange={(value) => updateForm('destinationAddress', value)}
                     classNames={{
-                      inputWrapper: "bg-orange-800",
+                      inputWrapper: "bg-orange-400",
                       input: "text-white placeholder:text-orange-200"
                     }}
                   />
@@ -370,10 +370,10 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     selectedKeys={form.packageType ? [form.packageType] : []}
                     onSelectionChange={(keys) => updateForm('packageType', Array.from(keys)[0])}
                     classNames={{
-                      base: "bg-orange-800",
-                      trigger: "bg-orange-800",
+                      base: "bg-orange-400",
+                      trigger: "bg-orange-400",
                       value: "text-white",
-                      listbox: "bg-orange-800 text-white"
+                      listbox: "bg-orange-400 text-white"
                     }}
                   >
                     {packageTypes.map((type) => (
@@ -393,7 +393,7 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     onValueChange={(value) => updateForm('weight', value)}
                     startContent={<Icon icon="lucide:weight" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-orange-800",
+                      inputWrapper: "bg-orange-400",
                       input: "text-white placeholder:text-orange-200"
                     }}
                   />
@@ -408,7 +408,7 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     onValueChange={(value) => updateForm('declaredValue', value)}
                     startContent={<Icon icon="lucide:dollar-sign" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-orange-800",
+                      inputWrapper: "bg-orange-400",
                       input: "text-white placeholder:text-orange-200"
                     }}
                   />
@@ -421,7 +421,7 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                   onValueChange={(value) => updateForm('description', value)}
                   minRows={3}
                   classNames={{
-                    inputWrapper: "bg-orange-800",
+                    inputWrapper: "bg-orange-400",
                     input: "text-white placeholder:text-orange-200"
                   }}
                 />
@@ -497,7 +497,7 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     onValueChange={(value) => updateForm('senderName', value)}
                     startContent={<Icon icon="lucide:user" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-orange-800",
+                      inputWrapper: "bg-orange-400",
                       input: "text-white placeholder:text-orange-200"
                     }}
                   />
@@ -508,7 +508,7 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     onValueChange={(value) => updateForm('senderPhone', value)}
                     startContent={<Icon icon="lucide:phone" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-orange-800",
+                      inputWrapper: "bg-orange-400",
                       input: "text-white placeholder:text-orange-200"
                     }}
                   />
@@ -520,7 +520,7 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     onValueChange={(value) => updateForm('senderEmail', value)}
                     startContent={<Icon icon="lucide:mail" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-orange-800",
+                      inputWrapper: "bg-orange-400",
                       input: "text-white placeholder:text-orange-200"
                     }}
                   />
@@ -534,7 +534,7 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     onValueChange={(value) => updateForm('receiverName', value)}
                     startContent={<Icon icon="lucide:user" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-orange-800",
+                      inputWrapper: "bg-orange-400",
                       input: "text-white placeholder:text-orange-200"
                     }}
                   />
@@ -545,7 +545,7 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     onValueChange={(value) => updateForm('receiverPhone', value)}
                     startContent={<Icon icon="lucide:phone" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-orange-800",
+                      inputWrapper: "bg-orange-400",
                       input: "text-white placeholder:text-orange-200"
                     }}
                   />
@@ -557,7 +557,7 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
                     onValueChange={(value) => updateForm('receiverEmail', value)}
                     startContent={<Icon icon="lucide:mail" className="text-orange-200" />}
                     classNames={{
-                      inputWrapper: "bg-orange-800",
+                      inputWrapper: "bg-orange-400",
                       input: "text-white placeholder:text-orange-200"
                     }}
                   />
