@@ -10,6 +10,11 @@ import { TrackingPage } from './pages/tracking';
 import { ContactPage } from './pages/contact';
 import { LocationsPage } from './pages/locations';
 import { AboutPage } from './pages/about';
+import { NotFoundPage } from './pages/not-found';
+import { InvoicesPage } from './pages/invoices';
+import { DocumentsPage } from './pages/documents';
+import { SettingsPage } from './pages/settings';
+import { NewShipmentPage } from './pages/new-shipment';
 
 function App() {
   return (
@@ -25,6 +30,12 @@ function App() {
           <Route path="/contact" component={ContactPage} />
           <Route path="/locations" component={LocationsPage} />
           <Route path="/about" component={AboutPage} />
+          <Route path="/invoices" component={InvoicesPage} />
+          <Route path="/documents" component={DocumentsPage} />
+          <Route path="/settings" component={SettingsPage} />
+          <Route path="/new-shipment" component={NewShipmentPage} />
+          {/* Catch-all route for 404 handling */}
+          <Route path="*" component={NotFoundPage} />
         </Switch>
       </main>
       <Footer />

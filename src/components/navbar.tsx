@@ -13,12 +13,12 @@ import {
   Dropdown,
   DropdownTrigger,
   DropdownMenu,
-  DropdownItem,
-  Avatar
+  DropdownItem
 } from '@heroui/react';
 import { ThemeSwitcher } from './theme-switcher';
 import { useAuth } from '../contexts/AuthContext';
 import { LogOut, LayoutDashboard } from 'lucide-react';
+import { PersonalizedAvatar } from './PersonalizedAvatar';
 
 export const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
@@ -103,11 +103,13 @@ export const Navbar: React.FC = () => {
               <DropdownTrigger>
                 <div className="flex items-center gap-2 cursor-pointer">
                   {/* Avatar */}
-                  <Avatar
-                    isBordered
-                    src={user?.avatar}
-                    name={user?.name[0]?.toUpperCase()}
-                    alt={user?.name}
+                  <PersonalizedAvatar
+                    name={(() => {
+                      const registrationData = JSON.parse(localStorage.getItem('registrationData') || '{}');
+                      return registrationData.firstName && registrationData.lastName 
+                        ? `${registrationData.firstName} ${registrationData.lastName}`
+                        : user?.name;
+                    })()}
                     className="w-8 h-8 sm:w-10 sm:h-10"
                   />
                   {/* Username (Desktop only) */}
