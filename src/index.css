@@ -32,17 +32,23 @@
 }
 
 @utility clay-input {
-  background: theme('colors.white');
-  color: theme('colors.gray.800');
+  background: rgba(255, 255, 255, 0.05);
+  color: theme('colors.orange.500');
+  -webkit-text-fill-color: theme('colors.orange.500'); /* ensures orange input even when autofilled */
   border-radius: theme('borderRadius.lg');
-  box-shadow: inset 3px 3px 6px rgba(0,0,0,0.1), inset -3px -3px 6px rgba(255,255,255,0.6);
+  box-shadow: inset 3px 3px 6px rgba(0, 0, 0, 0.1),
+              inset -3px -3px 6px rgba(255, 255, 255, 0.6);
   transition: all 0.2s ease-in-out;
 }
 
 .clay-input:hover,
 .clay-input:focus-within {
-  box-shadow: inset 2px 2px 5px rgba(0,0,0,0.15), inset -2px -2px 5px rgba(255,255,255,0.7);
-  border: 1px solid theme('colors.gray.300');
+  box-shadow: inset 2px 2px 5px rgba(234, 88, 12, 0.3),
+              inset -2px -2px 5px rgba(255, 255, 255, 0.7);
+  border: 1px solid theme('colors.orange.400');
+  color: theme('colors.orange.500');
+  -webkit-text-fill-color: theme('colors.orange.500');
+  outline: none;
 }
 
 @utility clay-dark-button {
@@ -87,8 +93,9 @@
 }
 
 .dark .clay-input {
-  background: theme('colors.gray.900');
-  color: theme('colors.orange.400');
+  background: rgba(0, 0, 0, 0.3);
+  color: theme('colors.orange.500');
+  -webkit-text-fill-color: theme('colors.orange.500');
   box-shadow: inset 3px 3px 6px rgba(0,0,0,0.6), inset -3px -3px 6px rgba(234,88,12,0.2);
 }
 
@@ -96,15 +103,45 @@
 .dark .clay-input:focus-within {
   box-shadow: inset 2px 2px 5px rgba(0,0,0,0.8), inset -2px -2px 5px rgba(234,88,12,0.4);
   border: 1px solid theme('colors.orange.500');
+  color: theme('colors.orange.500');
+  -webkit-text-fill-color: theme('colors.orange.500');
 }
 
 .clay-input::placeholder {
-  color: theme('colors.gray.500');
+  color: rgba(0, 0, 0, 0.1);
   opacity: 1;
 }
 
 .dark .clay-input::placeholder {
-  color: theme('colors.orange.300');
+  color: rgba(0, 0, 0, 0.1);
+}
+
+/* Autofill fix (light mode + dark mode) */
+.clay-input:-webkit-autofill,
+.clay-input:-webkit-autofill:hover,
+.clay-input:-webkit-autofill:focus,
+.dark .clay-input:-webkit-autofill,
+.dark .clay-input:-webkit-autofill:hover,
+.dark .clay-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0px 1000px transparent inset !important;
+  -webkit-text-fill-color: #f97316 !important; /* orange input text */
+  background-clip: text !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* Label styling (gray/black in both themes) */
+.clay-input label,
+[data-slot="label"],
+input + label,
+select + label {
+  color: theme('colors.gray.800') !important;
+}
+
+.dark .clay-input label,
+.dark [data-slot="label"],
+.dark input + label,
+.dark select + label {
+  color: theme('colors.gray.300') !important;
 }
 
 body {
