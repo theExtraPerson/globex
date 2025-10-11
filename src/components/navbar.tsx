@@ -52,7 +52,7 @@ export const Navbar: React.FC = () => {
           onTouchStart={(e) => e.stopPropagation()}
         />
         <NavbarBrand>
-          <Link as={RouterLink} to="/" className="flex items-center">
+          <Link as={RouterLink} to="/" className="flex items-ce">
             <img
               src="/globex_logo.jpg"
               alt="Globex Freight Logo"
