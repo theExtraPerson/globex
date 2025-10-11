@@ -22,6 +22,7 @@ export const DashboardPage: React.FC = () => {
   const [isBookingModalOpen, setIsBookingModalOpen] = React.useState(false);
   const [isWelcomeModalOpen, setIsWelcomeModalOpen] = React.useState(false);
   const [isNewUser, setIsNewUser] = React.useState(false);
+  const [hasShownWelcomeModal, setHasShownWelcomeModal] = React.useState(false);
   const [stats, setStats] = React.useState({
     totalShipments: 0,
     totalSpent: 0,
@@ -64,9 +65,8 @@ export const DashboardPage: React.FC = () => {
     }
   }, [user, refreshUser]);
 
+  // Separate effect for modal logic - only runs once on mount
   React.useEffect(() => {
-    loadData();
-    
     // Check if this is a new user
     const isNewUserFlag = sessionStorage.getItem('newUser');
     const isLoginSuccess = sessionStorage.getItem('loginSuccess');
@@ -74,22 +74,25 @@ export const DashboardPage: React.FC = () => {
     if (isNewUserFlag) {
       sessionStorage.removeItem('newUser');
       setIsNewUser(true);
+      setHasShownWelcomeModal(true);
       // Show welcome modal for new users after a brief delay
       setTimeout(() => {
         setIsWelcomeModalOpen(true);
       }, 1000);
     } else if (isLoginSuccess) {
       // Show welcome back modal for returning users
+      sessionStorage.removeItem('loginSuccess'); // Clear immediately
       setIsNewUser(false);
+      setHasShownWelcomeModal(true);
       setTimeout(() => {
         setIsWelcomeModalOpen(true);
       }, 500);
     }
-    
-    // Clear login success flag
-    if (sessionStorage.getItem('loginSuccess')) {
-      sessionStorage.removeItem('loginSuccess');
-    }
+  }, []); // Empty dependency array - only runs once on mount
+
+  // Separate effect for data loading
+  React.useEffect(() => {
+    loadData();
   }, [loadData]);
 
   // Auto-refresh data every 30 seconds
@@ -503,8 +506,14 @@ export const DashboardPage: React.FC = () => {
       
       {/* Personalized Welcome Modal */}
       <PersonalizedWelcomeModal 
-        isOpen={isWelcomeModalOpen}
-        onOpenChange={setIsWelcomeModalOpen}
+        isOpen={isWelcomeModalOpen && hasShownWelcomeModal}
+        onOpenChange={(open) => {
+          setIsWelcomeModalOpen(open);
+          if (!open) {
+            // Mark as dismissed to prevent reopening
+            setHasShownWelcomeModal(false);
+          }
+        }}
         isNewUser={isNewUser}
       />
       <Footer />
