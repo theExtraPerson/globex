@@ -1,0 +1,143 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Param,
+  Body,
+  Query,
+  UseGuards,
+  HttpCode,
+  HttpStatus,
+  Request,
+  BadRequestException,
+} from '@nestjs/common';
+import { QuotesService } from './quotes.service';
+import {
+  CreateQuoteDto,
+  UpdateQuoteDto,
+  QuoteResponseDto,
+  QuoteListResponseDto,
+} from './dto/quote.dto';
+import { JwtGuard } from 'src/auth/guards/jwt.guard';
+
+@Controller('api/quotes')
+export class QuotesController {
+  constructor(private quotesService: QuotesService) {}
+
+  /**
+   * POST /api/quotes
+   * Create a new quote (authenticated or anonymous)
+   */
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  async create(
+    @Body() createQuoteDto: CreateQuoteDto,
+    @Request() req?: any,
+  ): Promise<QuoteResponseDto> {
+    // Extract user ID if authenticated
+    const userId = req?.user?.id;
+    return this.quotesService.create(createQuoteDto, userId);
+  }
+
+  /**
+   * GET /api/quotes
+   * List quotes (paginated)
+   * - If authenticated: returns user's quotes only
+   * - If anonymous: returns public, non-expired quotes
+   */
+  @Get()
+  async findAll(
+    @Query('page') page: string = '1',
+    @Query('limit') limit: string = '10',
+    @Request() req?: any,
+  ): Promise<QuoteListResponseDto> {
+    const pageNum = Math.max(1, parseInt(page) || 1);
+    const limitNum = Math.max(1, Math.min(100, parseInt(limit) || 10));
+    const userId = req?.user?.id;
+
+    const result = await this.quotesService.findAll(pageNum, limitNum, userId);
+
+    return {
+      data: result.data,
+      total: result.total,
+      page: result.page,
+      limit: limitNum,
+    };
+  }
+
+  /**
+   * GET /api/quotes/:id
+   * Get single quote by ID
+   * - Authenticated users can view only their own quotes
+   * - Anonymous users can view public quotes
+   */
+  @Get(':id')
+  async findById(
+    @Param('id') id: string,
+    @Request() req?: any,
+  ): Promise<QuoteResponseDto> {
+    const userId = req?.user?.id;
+    return this.quotesService.findById(id, userId);
+  }
+
+  /**
+   * PATCH /api/quotes/:id
+   * Update quote details (only weight, dimensions, description, declaredValue)
+   * - Only quote owner can update
+   * - Only pending quotes can be updated
+   * - Quote must not be expired
+   */
+  @Patch(':id')
+  @UseGuards(JwtGuard)
+  @HttpCode(HttpStatus.OK)
+  async update(
+    @Param('id') id: string,
+    @Body() updateQuoteDto: UpdateQuoteDto,
+    @Request() req: any,
+  ): Promise<QuoteResponseDto> {
+    if (!req.user?.id) {
+      throw new BadRequestException('User ID not found in request');
+    }
+    return this.quotesService.update(id, updateQuoteDto, req.user.id);
+  }
+
+  /**
+   * DELETE /api/quotes/:id
+   * Mark quote as expired/deleted
+   * - Only quote owner can delete
+   */
+  @Delete(':id')
+  @UseGuards(JwtGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async delete(
+    @Param('id') id: string,
+    @Request() req: any,
+  ): Promise<void> {
+    if (!req.user?.id) {
+      throw new BadRequestException('User ID not found in request');
+    }
+    await this.quotesService.delete(id, req.user.id);
+  }
+
+  /**
+   * POST /api/quotes/:id/convert
+   * Convert quote to shipment and create shipment record
+   * - Only quote owner can convert
+   * - Only pending, non-expired quotes can be converted
+   * - Returns shipment ID and tracking number
+   */
+  @Post(':id/convert')
+  @UseGuards(JwtGuard)
+  @HttpCode(HttpStatus.CREATED)
+  async convertToShipment(
+    @Param('id') id: string,
+    @Request() req: any,
+  ): Promise<{ shipmentId: string; trackingNumber: string }> {
+    if (!req.user?.id) {
+      throw new BadRequestException('User ID not found in request');
+    }
+    return this.quotesService.convertToShipment(id, req.user.id);
+  }
+}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link as RouterLink, useHistory } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { Card, CardBody, Input, Button, Checkbox, Divider, Link, Select, SelectItem } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { motion } from 'framer-motion';
@@ -7,7 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 
 export const RegisterPage: React.FC = () => {
   const { register } = useAuth();
-  const history = useHistory();
+  const navigate = useNavigate();
   
   const businessTypes = [
     { key: "import_export", label: "Import/Export" },
@@ -90,7 +90,7 @@ export const RegisterPage: React.FC = () => {
       };
       localStorage.setItem('userProfile', JSON.stringify(userProfile));
       
-      history.push('/dashboard');
+      navigate('/dashboard');
     } catch (error) {
       console.error('Registration failed:', error);
       setPasswordError('Registration failed. Please try again.');

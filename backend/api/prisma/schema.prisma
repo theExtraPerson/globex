@@ -1,0 +1,276 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ========== USERS ==========
+model User {
+  id       String   @id @default(cuid())
+  email    String   @unique
+  password String
+  name     String
+  phone    String?
+  company  String?
+  role     UserRole @default(CUSTOMER)
+  avatar   String?
+  active   Boolean  @default(true)
+
+  // Relations
+  shipments     Shipment[]
+  quotes        Quote[]
+  invoices      Invoice[]
+  notifications Notification[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([role])
+}
+
+enum UserRole {
+  CUSTOMER
+  DISPATCHER
+  ADMIN
+  CARRIER
+  SUPPORT
+}
+
+// ========== QUOTES ==========
+model Quote {
+  id     String  @id @default(cuid())
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id])
+
+  origin      String
+  destination String
+  weight      Float
+  dimensions  String
+  description String?
+
+  cadPrice Float
+  ugxPrice Float
+
+  status     QuoteStatus @default(PENDING)
+  validUntil DateTime
+
+  shipmentId String?   @unique
+  shipment   Shipment? @relation(fields: [shipmentId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+enum QuoteStatus {
+  PENDING
+  ACCEPTED
+  CONVERTED
+  EXPIRED
+  REJECTED
+}
+
+// ========== SHIPMENTS ==========
+model Shipment {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  trackingNumber String  @unique
+  origin         String
+  destination    String
+  weight         Float
+  dimensions     String
+  description    String?
+
+  // Recipient information
+  recipientName    String?
+  recipientAddress String?
+  recipientPhone   String?
+  pickupLocation   String?
+  pickupDate       String?
+  specialInstructions String?
+
+  type   ShipmentType   @default(SEA_FREIGHT)
+  status ShipmentStatus @default(PENDING)
+
+  cadPrice Float
+  ugxPrice Float
+
+  estimatedDelivery DateTime
+  actualDelivery    DateTime?
+
+  // Relations
+  events  ShipmentEvent[]
+  invoice Invoice?
+  quote   Quote?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([trackingNumber])
+}
+
+enum ShipmentType {
+  SEA_FREIGHT
+  AIR_FREIGHT
+  ROAD_TRANSPORT
+  RAIL_FREIGHT
+}
+
+enum ShipmentStatus {
+  PENDING
+  CONFIRMED
+  PACKED
+  DISPATCHED
+  IN_TRANSIT
+  CUSTOMS_CLEARANCE
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+// ========== SHIPMENT EVENTS ==========
+model ShipmentEvent {
+  id         String   @id @default(cuid())
+  shipmentId String
+  shipment   Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  status    ShipmentStatus
+  location  String?
+  latitude  Float?
+  longitude Float?
+  notes     String?
+
+  timestamp DateTime @default(now())
+
+  @@index([shipmentId])
+  @@index([timestamp])
+}
+
+// ========== INVOICES ==========
+model Invoice {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  shipmentId String   @unique
+  shipment   Shipment @relation(fields: [shipmentId], references: [id])
+
+  amount   Float
+  currency String        @default("CAD")
+  status   InvoiceStatus @default(PENDING)
+
+  dueDate DateTime
+  paidAt  DateTime?
+
+  payment Payment?
+
+  items InvoiceItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+enum InvoiceStatus {
+  PENDING
+  PAID
+  OVERDUE
+  CANCELLED
+  REFUNDED
+}
+
+model InvoiceItem {
+  id        String  @id @default(cuid())
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  description String
+  quantity    Int
+  unitPrice   Float
+  total       Float
+
+  @@index([invoiceId])
+}
+
+// ========== PAYMENTS ==========
+model Payment {
+  id        String  @id @default(cuid())
+  invoiceId String  @unique
+  invoice   Invoice @relation(fields: [invoiceId], references: [id])
+
+  amount   Float
+  currency String
+  status   PaymentStatus @default(PENDING)
+
+  gateway       PaymentGateway
+  transactionId String
+
+  webhook Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([transactionId])
+  @@index([invoiceId])
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentGateway {
+  STRIPE
+  FLUTTERWAVE
+  MTN_MOMO
+}
+
+// ========== NOTIFICATIONS ==========
+model Notification {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  title   String
+  message String
+  type    NotificationType
+  read    Boolean          @default(false)
+
+  relatedType String?
+  relatedId   String?
+
+  channels String[] @default(["IN_APP"])
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([read])
+}
+
+enum NotificationType {
+  INFO
+  SUCCESS
+  WARNING
+  DANGER
+}

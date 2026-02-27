@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link as RouterLink, useHistory } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { Card, CardBody, Input, Button, Checkbox, Tabs, Tab, Divider, Link } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { motion } from 'framer-motion';
@@ -8,7 +8,7 @@ import { useAuth } from '../contexts/AuthContext';
 
 export const LoginPage: React.FC = () => {
   const { login, isLoading: authLoading } = useAuth();
-  const history = useHistory();
+  const navigate = useNavigate();
   const [selected, setSelected] = React.useState("email");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -29,7 +29,7 @@ export const LoginPage: React.FC = () => {
       localStorage.setItem('lastLoginDate', new Date().toISOString());
       localStorage.setItem('preferredLoginMethod', 'email');
       
-      history.push('/dashboard');
+      navigate('/dashboard');
     } catch (err) {
       const attempts = parseInt(sessionStorage.getItem('failedLoginAttempts') || '0') + 1;
       sessionStorage.setItem('failedLoginAttempts', attempts.toString());

@@ -1,5 +1,4 @@
-
-import { Switch, Route } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import { Navbar } from './components/navbar';
 import { Footer } from './components/footer';
 import { HomePage } from './pages/home';
@@ -21,22 +20,23 @@ function App() {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <Navbar />
       <main className="flex-grow">
-        <Switch>
-          <Route exact path="/" component={HomePage} />
-          <Route path="/login" component={LoginPage} />
-          <Route path="/register" component={RegisterPage} />
-          <Route path="/dashboard" component={DashboardPage} />
-          <Route path="/tracking" component={TrackingPage} />
-          <Route path="/contact" component={ContactPage} />
-          <Route path="/locations" component={LocationsPage} />
-          <Route path="/about" component={AboutPage} />
-          <Route path="/invoices" component={InvoicesPage} />
-          <Route path="/documents" component={DocumentsPage} />
-          <Route path="/settings" component={SettingsPage} />
-          <Route path="/new-shipment" component={NewShipmentPage} />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/tracking" element={<TrackingPage />} />
+          <Route path="/tracking/:trackingNumber" element={<TrackingPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/locations" element={<LocationsPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/invoices" element={<InvoicesPage />} />
+          <Route path="/documents" element={<DocumentsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/new-shipment" element={<NewShipmentPage />} />
           {/* Catch-all route for 404 handling */}
-          <Route path="*" component={NotFoundPage} />
-        </Switch>
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
       </main>
       <Footer />
     </div>
