@@ -29,7 +29,7 @@ export const Navbar: React.FC = () => {
     { name: 'Home', path: '/' },
     { name: 'About', path: '/about' },
     { name: 'Tracking', path: '/tracking' },
-    { name: 'Locations & Contact', path: '/contact' },
+    { name: 'Contact Us', path: '/contact' },
   ];
 
   const handleLogout = () => {
@@ -40,7 +40,7 @@ export const Navbar: React.FC = () => {
     <HeroNavbar
       onMenuOpenChange={(open) => setIsMenuOpen(open)}
       shouldHideOnScroll
-      className="py-3 md:py-4 border-b border-black/10 dark:border-white/10 bg-background/95 backdrop-blur-sm"
+      className="py-3 md:py-4 border-b border-accent-blue/20 dark:border-accent-orange/20 bg-background/95 backdrop-blur-sm"
     >
       {/* Left Section - Logo */}
       <NavbarContent>
@@ -50,12 +50,12 @@ export const Navbar: React.FC = () => {
         />
         <NavbarBrand as={RouterLink} to="/" className="cursor-pointer max-w-fit">
           <motion.div 
-            className="flex items-center gap-2 font-black text-xl md:text-2xl uppercase tracking-tighter"
+            className="flex items-center gap-2 font-bebas font-black text-xl md:text-2xl uppercase tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-accent-blue to-accent-orange"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
-            <div className="w-8 h-8 md:w-10 md:h-10 bg-black dark:bg-white border-2 border-black dark:border-white flex items-center justify-center">
-              <span className="text-white dark:text-black text-xs md:text-sm font-black">GX</span>
+            <div className="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-accent-blue to-accent-orange border-2 border-accent-blue dark:border-accent-orange flex items-center justify-center">
+              <span className="text-white font-black text-xs md:text-sm">GX</span>
             </div>
             <span className="hidden md:inline">GLOBEX</span>
           </motion.div>
@@ -69,7 +69,7 @@ export const Navbar: React.FC = () => {
             <Link
               as={RouterLink}
               to={item.path}
-              className="text-sm md:text-base font-semibold uppercase tracking-wider text-black dark:text-white hover:opacity-60 transition-opacity duration-200"
+              className="text-sm md:text-base font-semibold uppercase tracking-wider text-accent-gray dark:text-gray-400 hover:text-accent-blue dark:hover:text-accent-blue transition-colors duration-200"
               size="sm"
             >
               {item.name}
@@ -91,7 +91,7 @@ export const Navbar: React.FC = () => {
             <Button
               as={RouterLink}
               to="/login"
-              className="px-4 md:px-6 py-2 md:py-2.5 bg-black dark:bg-white text-white dark:text-black font-bold uppercase text-xs md:text-sm tracking-widest hover:opacity-80 transition-opacity duration-200"
+              className="px-4 md:px-6 py-2 md:py-2.5 bg-accent-blue hover:bg-accent-blue/90 text-white font-bold uppercase text-xs md:text-sm tracking-widest transition-colors duration-200 border-2 border-accent-blue"
             >
               Login
             </Button>
@@ -102,7 +102,7 @@ export const Navbar: React.FC = () => {
             <Dropdown placement="bottom-end">
               <DropdownTrigger>
                 <motion.button
-                  className="flex items-center gap-2 p-1 md:p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors duration-200"
+                  className="flex items-center gap-2 p-1 md:p-2 hover:bg-accent-blue/10 dark:hover:bg-accent-orange/10 rounded-lg transition-colors duration-200 border border-accent-blue/20 dark:border-accent-orange/20 hover:border-accent-blue/40 dark:hover:border-accent-orange/40"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
@@ -115,7 +115,7 @@ export const Navbar: React.FC = () => {
                     })()}
                     className="w-8 h-8 md:w-9 md:h-9 font-bold"
                   />
-                  <span className="hidden md:inline text-sm font-semibold text-black dark:text-white truncate max-w-[120px]">
+                  <span className="hidden md:inline text-sm font-semibold text-accent-blue dark:text-accent-orange truncate max-w-[120px]">
                     {user?.name || 'Account'}
                   </span>
                 </motion.button>
@@ -132,15 +132,15 @@ export const Navbar: React.FC = () => {
                   textValue="Profile"
                 >
                   <div className="flex flex-col gap-1">
-                    <p className="font-semibold text-black dark:text-white">{user?.name}</p>
-                    <p className="text-xs opacity-60">{user?.email}</p>
+                    <p className="font-bebas font-semibold text-accent-blue dark:text-accent-orange">{user?.name}</p>
+                    <p className="text-xs text-accent-gray dark:text-gray-400">{user?.email}</p>
                   </div>
                 </DropdownItem>
 
                 <DropdownItem
                   key="dashboard"
                   startContent={<LayoutDashboard className="w-4 h-4" />}
-                  className="text-black dark:text-white font-medium"
+                  className="text-accent-blue dark:text-accent-orange font-medium"
                   onClick={() => {
                     window.location.href = "/dashboard";
                   }}
@@ -151,7 +151,7 @@ export const Navbar: React.FC = () => {
                 <DropdownItem
                   key="logout"
                   startContent={<LogOut className="w-4 h-4" />}
-                  className="text-red-600 font-medium"
+                  className="text-accent-orange font-medium"
                   color="danger"
                   onClick={handleLogout}
                 >
@@ -164,13 +164,13 @@ export const Navbar: React.FC = () => {
       </NavbarContent>
 
       {/* Mobile Menu */}
-      <NavbarMenu className="pt-6 pb-8 bg-background/95 backdrop-blur-sm">
+      <NavbarMenu className="pt-6 pb-8 bg-background/95 backdrop-blur-sm border-t border-accent-blue/20 dark:border-accent-orange/20">
         {menuItems.map((item) => (
           <NavbarMenuItem key={item.name}>
             <Link
               as={RouterLink}
               to={item.path}
-              className="w-full text-lg font-semibold uppercase tracking-wide text-black dark:text-white py-3 border-b border-black/10 dark:border-white/10"
+              className="w-full text-lg font-bebas font-semibold uppercase tracking-wide text-accent-gray dark:text-gray-400 hover:text-accent-blue dark:hover:text-accent-blue py-3 border-b border-accent-blue/10 dark:border-accent-orange/10"
               size="lg"
               onClick={() => setIsMenuOpen(false)}
             >
@@ -184,7 +184,7 @@ export const Navbar: React.FC = () => {
             {isAuthenticated ? (
               <Button
                 onClick={handleLogout}
-                className="ml-auto px-4 py-2 bg-red-600 text-white font-bold uppercase text-xs"
+                className="ml-auto px-4 py-2 bg-accent-orange hover:bg-accent-orange/90 text-white font-bold uppercase text-xs border-2 border-accent-orange"
               >
                 Logout
               </Button>
@@ -192,7 +192,7 @@ export const Navbar: React.FC = () => {
               <Button
                 as={RouterLink}
                 to="/login"
-                className="ml-auto px-4 py-2 bg-black dark:bg-white text-white dark:text-black font-bold uppercase text-xs"
+                className="ml-auto px-4 py-2 bg-accent-blue hover:bg-accent-blue/90 text-white font-bold uppercase text-xs border-2 border-accent-blue"
               >
                 Login
               </Button>

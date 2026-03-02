@@ -11,9 +11,22 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Space Grotesk', 'sans-serif'],
+        display: ['Bebas Neue', 'sans-serif'],
+        bebas: ['Bebas Neue', 'sans-serif'],
+      },
+      colors: {
+        // Brand colors
+        accent: {
+          orange: '#FF8C42',
+          blue: '#2563EB',
+          'light-blue': '#3B82F6',
+          gray: '#6B7280',
+          'dark-gray': '#374151',
+        }
       },
       backgroundImage: {
-        'gradient-blue-orange': 'linear-gradient(to bottom, #ADD8E6, #FFA500)',
+        'gradient-blue-orange': 'linear-gradient(to bottom, #3B82F6, #FF8C42)',
+        'gradient-orange-blue': 'linear-gradient(to right, #FF8C42, #2563EB)',
       }
     },
   },

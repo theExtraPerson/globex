@@ -91,7 +91,7 @@ export const ContactPage: React.FC = () => {
     <div className="min-h-screen bg-background">
       {/* HERO SECTION */}
       <section className="relative h-[60vh] md:h-screen flex items-center justify-center overflow-hidden pt-16 md:pt-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-black/2 via-background to-black/5 -z-10"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-accent-blue/5 via-background to-accent-orange/5 -z-10"></div>
         <div className="absolute inset-0 opacity-[0.03] bg-grid-pattern -z-10"></div>
 
         <div className="max-w-4xl px-4 md:px-6 lg:px-8 py-20 text-center">
@@ -109,14 +109,14 @@ export const ContactPage: React.FC = () => {
 
             <motion.h1
               variants={fadeInUp}
-              className="text-5xl md:text-7xl lg:text-8xl font-black uppercase leading-tight tracking-tighter mb-6 md:mb-8 text-black dark:text-white"
+              className="text-5xl md:text-7xl lg:text-8xl font-bebas font-black uppercase leading-tight tracking-tighter mb-6 md:mb-8 text-transparent bg-clip-text bg-gradient-to-r from-accent-blue via-accent-orange to-accent-blue"
             >
               Get in<br />Touch
             </motion.h1>
 
             <motion.p
               variants={fadeInUp}
-              className="text-lg md:text-xl lg:text-2xl max-w-3xl mx-auto leading-relaxed text-black/70 dark:text-white/70 font-light"
+              className="text-lg md:text-xl lg:text-2xl max-w-3xl mx-auto leading-relaxed text-accent-gray dark:text-gray-400 font-light"
             >
               Questions about shipping, rates, or services? Our team is here to help.
               Reach out anytime—we respond within 2 hours.
@@ -126,16 +126,16 @@ export const ContactPage: React.FC = () => {
       </section>
 
       {/* MAIN CONTENT TABS */}
-      <section className="py-20 md:py-32 border-t border-black/10 dark:border-white/10">
+      <section className="py-20 md:py-32 border-t border-accent-blue/20 dark:border-accent-orange/20 bg-gradient-to-br from-slate-50 dark:from-slate-900 via-background to-blue-50 dark:to-slate-900">
         <div className="max-w-6xl mx-auto px-4 md:px-6 lg:px-8">
           <Tabs
             aria-label="Contact options"
             classNames={{
               base: "w-full",
-              tabList: "gap-6 w-full border-b border-black/10 dark:border-white/10",
-              cursor: "bg-black dark:bg-white",
-              tab: "max-w-fit px-0 h-12 font-black uppercase text-sm md:text-base tracking-wider",
-              tabContent: "text-black/60 dark:text-white/60 group-data-[selected=true]:text-black dark:group-data-[selected=true]:text-white"
+              tabList: "gap-6 w-full border-b border-accent-blue/20 dark:border-accent-orange/20",
+              cursor: "bg-gradient-to-r from-accent-blue to-accent-orange",
+              tab: "max-w-fit px-0 h-12 font-bebas font-black uppercase text-sm md:text-base tracking-wider text-accent-gray dark:text-gray-400 group-data-[selected=true]:text-accent-blue dark:group-data-[selected=true]:text-accent-orange",
+              tabContent: "group-data-[selected=true]:text-accent-gray dark:group-data-[selected=true]:text-gray-300"
             }}
             defaultValue="contact"
           >
@@ -150,7 +150,7 @@ export const ContactPage: React.FC = () => {
                 <div className="max-w-2xl mx-auto">
                   <form onSubmit={handleSubmit} className="space-y-6">
                     <motion.div variants={fadeInUp}>
-                      <label className="block text-sm font-bold uppercase tracking-wider mb-3 text-black dark:text-white">
+                      <label className="block text-sm font-bold uppercase tracking-wider mb-3 text-accent-blue dark:text-accent-blue/80">
                         Full Name
                       </label>
                       <Input
@@ -158,13 +158,13 @@ export const ContactPage: React.FC = () => {
                         value={formData.name}
                         onChange={handleInputChange}
                         placeholder="Your full name"
-                        className="bg-background border-2 border-black/10 dark:border-white/10"
+                        className="bg-white dark:bg-slate-800 border-2 border-accent-blue/20 dark:border-accent-blue/30 hover:border-accent-blue/40 focus:border-accent-blue/60"
                         required
                       />
                     </motion.div>
 
                     <motion.div variants={fadeInUp}>
-                      <label className="block text-sm font-bold uppercase tracking-wider mb-3 text-black dark:text-white">
+                      <label className="block text-sm font-bold uppercase tracking-wider mb-3 text-accent-orange dark:text-accent-orange/80">
                         Email Address
                       </label>
                       <Input
@@ -173,13 +173,13 @@ export const ContactPage: React.FC = () => {
                         value={formData.email}
                         onChange={handleInputChange}
                         placeholder="your@email.com"
-                        className="bg-background border-2 border-black/10 dark:border-white/10"
+                        className="bg-white dark:bg-slate-800 border-2 border-accent-orange/20 dark:border-accent-orange/30 hover:border-accent-orange/40 focus:border-accent-orange/60"
                         required
                       />
                     </motion.div>
 
                     <motion.div variants={fadeInUp}>
-                      <label className="block text-sm font-bold uppercase tracking-wider mb-3 text-black dark:text-white">
+                      <label className="block text-sm font-bold uppercase tracking-wider mb-3 text-accent-blue dark:text-accent-blue/80">
                         Subject
                       </label>
                       <Input
@@ -187,13 +187,13 @@ export const ContactPage: React.FC = () => {
                         value={formData.subject}
                         onChange={handleInputChange}
                         placeholder="How can we help?"
-                        className="bg-background border-2 border-black/10 dark:border-white/10"
+                        className="bg-white dark:bg-slate-800 border-2 border-accent-blue/20 dark:border-accent-blue/30 hover:border-accent-blue/40 focus:border-accent-blue/60"
                         required
                       />
                     </motion.div>
 
                     <motion.div variants={fadeInUp}>
-                      <label className="block text-sm font-bold uppercase tracking-wider mb-3 text-black dark:text-white">
+                      <label className="block text-sm font-bold uppercase tracking-wider mb-3 text-accent-orange dark:text-accent-orange/80">
                         Message
                       </label>
                       <Textarea
@@ -202,7 +202,7 @@ export const ContactPage: React.FC = () => {
                         onChange={handleInputChange}
                         placeholder="Tell us more..."
                         minRows={6}
-                        className="bg-background border-2 border-black/10 dark:border-white/10"
+                        className="bg-white dark:bg-slate-800 border-2 border-accent-orange/20 dark:border-accent-orange/30 hover:border-accent-orange/40 focus:border-accent-orange/60"
                         required
                       />
                     </motion.div>
@@ -211,7 +211,7 @@ export const ContactPage: React.FC = () => {
                       <Button
                         type="submit"
                         isLoading={isSubmitting}
-                        className="w-full px-8 py-6 bg-black dark:bg-white text-white dark:text-black font-black uppercase text-sm md:text-base tracking-wider hover:opacity-80 transition-opacity duration-200"
+                        className="w-full px-8 py-6 bg-accent-blue hover:bg-accent-blue/90 text-white font-black uppercase text-sm md:text-base tracking-wider transition-colors duration-200 border-2 border-accent-blue"
                       >
                         {isSubmitting ? 'Sending...' : 'Send Message'}
                       </Button>
@@ -220,7 +220,7 @@ export const ContactPage: React.FC = () => {
                         <motion.p
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
-                          className="mt-4 text-center text-green-600 font-semibold"
+                          className="mt-4 text-center text-green-600 dark:text-green-400 font-semibold"
                         >
                           ✓ Message sent successfully!
                         </motion.p>
@@ -229,7 +229,7 @@ export const ContactPage: React.FC = () => {
                         <motion.p
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
-                          className="mt-4 text-center text-red-600 font-semibold"
+                          className="mt-4 text-center text-red-600 dark:text-red-400 font-semibold"
                         >
                           ✗ Error sending message. Please try again.
                         </motion.p>
@@ -370,7 +370,7 @@ export const ContactPage: React.FC = () => {
       </section>
 
       {/* CTA SECTION */}
-      <section className="py-20 md:py-32 bg-black dark:bg-white border-t border-black/10 dark:border-white/10">
+      <section className="py-20 md:py-32 bg-gradient-to-r from-accent-blue/5 to-accent-orange/5 dark:from-accent-blue/10 dark:to-accent-orange/10 border-t border-accent-blue/20 dark:border-accent-orange/20">
         <div className="max-w-4xl mx-auto px-4 md:px-6 lg:px-8 text-center">
           <motion.div
             initial="hidden"
@@ -380,14 +380,14 @@ export const ContactPage: React.FC = () => {
           >
             <motion.h2
               variants={fadeInUp}
-              className="text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tighter mb-6 text-white dark:text-black"
+              className="text-4xl md:text-5xl lg:text-6xl font-bebas font-black uppercase tracking-tighter mb-6 text-transparent bg-clip-text bg-gradient-to-r from-accent-blue to-accent-orange"
             >
               Ready to Ship?
             </motion.h2>
             
             <motion.p
               variants={fadeInUp}
-              className="text-lg md:text-xl text-white/70 dark:text-black/70 mb-8 max-w-2xl mx-auto"
+              className="text-lg md:text-xl text-accent-gray dark:text-gray-400 mb-8 max-w-2xl mx-auto"
             >
               Get a quote now and experience the GLOBEX difference.
             </motion.p>
@@ -399,7 +399,7 @@ export const ContactPage: React.FC = () => {
               <Button
                 as={RouterLink}
                 to="/new-shipment"
-                className="px-8 md:px-10 py-6 md:py-7 bg-white dark:bg-black text-black dark:text-white font-black uppercase text-sm md:text-base tracking-wider hover:opacity-80 transition-opacity duration-200 w-full md:w-auto flex items-center justify-center gap-2"
+                className="px-8 md:px-10 py-6 md:py-7 bg-accent-blue hover:bg-accent-blue/90 text-white font-black uppercase text-sm md:text-base tracking-wider transition-colors duration-200 w-full md:w-auto flex items-center justify-center gap-2 border-2 border-accent-blue"
               >
                 Get Quote <ArrowRight className="w-5 h-5" />
               </Button>
