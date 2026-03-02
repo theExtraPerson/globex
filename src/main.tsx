@@ -4,6 +4,7 @@ import { HeroUIProvider, ToastProvider } from "@heroui/react"
 import { BrowserRouter as Router } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider } from './contexts/AuthContext.tsx'
+import { NotificationProvider } from './contexts/NotificationContext.tsx'
 import { seedInitialData } from './utils/dataManager.ts'
 import App from './App.tsx'
 import './index.css'
@@ -27,9 +28,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <ToastProvider />
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <Router>
-            <App />
-          </Router>
+          <NotificationProvider>
+            <Router>
+              <App />
+            </Router>
+          </NotificationProvider>
         </AuthProvider>
       </QueryClientProvider>
     </HeroUIProvider>

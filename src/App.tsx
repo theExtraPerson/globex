@@ -14,6 +14,8 @@ import { InvoicesPage } from './pages/invoices';
 import { DocumentsPage } from './pages/documents';
 import { SettingsPage } from './pages/settings';
 import { NewShipmentPage } from './pages/new-shipment';
+import { WarehouseOperationsPage } from './pages/warehouse-operations';
+import NotificationTestPage from './pages/notification-test';
 
 function App() {
   return (
@@ -34,6 +36,8 @@ function App() {
           <Route path="/documents" element={<DocumentsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/new-shipment" element={<NewShipmentPage />} />
+          <Route path="/warehouse" element={<WarehouseOperationsPage />} />
+          <Route path="/notification-test" element={<NotificationTestPage />} />
           {/* Catch-all route for 404 handling */}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

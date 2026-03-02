@@ -15,6 +15,7 @@ import {
 } from '@heroui/react';
 import { QuoteForm } from './QuoteForm';
 import { useCreateShipment } from '../hooks/useShipments';
+import { notificationTriggerService } from '../services/notificationTriggerService';
 import { AlertCircle, CheckCircle, Truck, MapPin, Clock, FileText } from 'lucide-react';
 
 interface BookingStep {
@@ -95,6 +96,17 @@ export const ShipmentBookingFlow: React.FC<ShipmentBookingFlowProps> = ({ onSucc
 
       setSuccessData(result);
       setCurrentStep(5); // Success screen
+
+      // Trigger email notification for new shipment
+      notificationTriggerService.triggerShipmentCreated({
+        shipmentId: result.id,
+        trackingNumber: result.trackingNumber,
+        recipientName: shippingDetails.recipientName,
+        recipientEmail: result.recipientEmail || shippingDetails.recipientEmail,
+        origin: result.origin || shippingDetails.pickupLocation,
+        destination: result.destination || shippingDetails.recipientAddress,
+        estimatedDelivery: result.estimatedDelivery,
+      });
 
       if (onSuccess) {
         onSuccess(result.trackingNumber);

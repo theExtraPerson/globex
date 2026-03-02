@@ -1,0 +1,333 @@
+import {
+  WebSocketGateway,
+  WebSocketServer,
+  SubscribeMessage,
+  OnGatewayInit,
+  OnGatewayConnection,
+  OnGatewayDisconnect,
+} from '@nestjs/websockets';
+import { Server, Socket } from 'socket.io';
+import { NotificationService } from './notification.service';
+import { ShipmentEventHandler } from './shipment-event.handler';
+import { NotificationDatabaseService } from './notification-database.service';
+import { Logger } from '@nestjs/common';
+
+@WebSocketGateway({
+  cors: {
+    origin: process.env.SOCKET_IO_CORS_ORIGIN?.split(',') || '*',
+    credentials: true,
+  },
+  namespace: '/notifications',
+})
+export class NotificationsGateway
+  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
+{
+  @WebSocketServer() server: Server;
+  private logger = new Logger('NotificationsGateway');
+
+  constructor(
+    private notificationService: NotificationService,
+    private shipmentEventHandler: ShipmentEventHandler,
+    private notificationDatabaseService: NotificationDatabaseService,
+  ) {}
+
+  afterInit(server: Server) {
+    this.logger.log('✅ Notifications Gateway initialized');
+  }
+
+  handleConnection(client: Socket) {
+    const userId = client.handshake.auth.userId || client.id;
+    this.logger.log(`📱 Client connected: ${client.id} (User: ${userId})`);
+    client.emit('notification:connected', {
+      message: 'Connected to notifications gateway',
+      socketId: client.id,
+      timestamp: new Date().toISOString(),
+    });
+  }
+
+  handleDisconnect(client: Socket) {
+    this.logger.log(`📱 Client disconnected: ${client.id}`);
+  }
+
+  /**
+   * Event: shipment:created
+   */
+  @SubscribeMessage('shipment:created')
+  async handleShipmentCreated(
+    client: Socket,
+    data: {
+      shipmentId: string;
+      trackingNumber: string;
+      recipientName?: string;
+      recipientEmail: string;
+      origin: string;
+      destination: string;
+      estimatedDelivery?: string;
+    },
+  ) {
+    try {
+      this.logger.log(
+        `📦 Received shipment:created event: ${data.trackingNumber}`,
+      );
+
+      // Send email notification
+      await this.shipmentEventHandler.handleShipmentCreated({
+        ...data,
+        timestamp: new Date(),
+      });
+
+      // Broadcast to all connected clients
+      this.server.emit('shipment:created', {
+        ...data,
+        serverTimestamp: new Date().toISOString(),
+      });
+
+      // Notify sender
+      client.emit('notification', {
+        type: 'shipment_created',
+        message: `Shipment ${data.trackingNumber} has been created`,
+        trackingNumber: data.trackingNumber,
+        timestamp: new Date().toISOString(),
+      });
+
+      this.logger.log(`✅ Shipment created event processed: ${data.trackingNumber}`);
+    } catch (error) {
+      this.logger.error('🔴 Error handling shipment:created:', error);
+      client.emit('notification:error', {
+        message: 'Failed to process shipment creation',
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  /**
+   * Event: shipment:status:updated
+   */
+  @SubscribeMessage('shipment:status:updated')
+  async handleShipmentStatusUpdate(
+    client: Socket,
+    data: {
+      shipmentId: string;
+      trackingNumber: string;
+      previousStatus: string;
+      newStatus: string;
+      location?: string;
+      origin: string;
+      destination: string;
+      recipientName?: string;
+      recipientEmail: string;
+      estimatedDelivery?: string;
+    },
+  ) {
+    try {
+      this.logger.log(
+        `📍 Received shipment:status:updated: ${data.trackingNumber} → ${data.newStatus}`,
+      );
+
+      // Send email notification for significant status changes
+      await this.shipmentEventHandler.handleShipmentStatusUpdate({
+        ...data,
+        timestamp: new Date(),
+      });
+
+      // Broadcast to all connected clients
+      this.server.emit('shipment:status:updated', {
+        ...data,
+        serverTimestamp: new Date().toISOString(),
+      });
+
+      // Notify sender
+      client.emit('notification', {
+        type: 'status_update',
+        message: `Shipment ${data.trackingNumber} status changed to ${data.newStatus}`,
+        trackingNumber: data.trackingNumber,
+        status: data.newStatus,
+        location: data.location,
+        timestamp: new Date().toISOString(),
+      });
+
+      this.logger.log(
+        `✅ Status update processed: ${data.trackingNumber} → ${data.newStatus}`,
+      );
+    } catch (error) {
+      this.logger.error('🔴 Error handling shipment:status:updated:', error);
+      client.emit('notification:error', {
+        message: 'Failed to process status update',
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  /**
+   * Event: delivery:reminder
+   */
+  @SubscribeMessage('delivery:reminder')
+  async handleDeliveryReminder(
+    client: Socket,
+    data: {
+      shipmentId: string;
+      trackingNumber: string;
+      recipientEmail: string;
+      origin: string;
+      destination: string;
+      estimatedDelivery: string;
+      hoursUntilDelivery: number;
+    },
+  ) {
+    try {
+      this.logger.log(
+        `⏰ Received delivery:reminder: ${data.trackingNumber} (${data.hoursUntilDelivery}h)`,
+      );
+
+      // Send email reminder for significant time windows
+      await this.shipmentEventHandler.handleDeliveryReminder({
+        ...data,
+        timestamp: new Date(),
+      });
+
+      // Broadcast reminder
+      this.server.emit('delivery:reminder', {
+        ...data,
+        serverTimestamp: new Date().toISOString(),
+      });
+
+      // Notify sender with pop-up reminder
+      client.emit('notification', {
+        type: 'delivery_reminder',
+        message: `Your shipment ${data.trackingNumber} is arriving in ${data.hoursUntilDelivery} hours`,
+        trackingNumber: data.trackingNumber,
+        hoursUntilDelivery: data.hoursUntilDelivery,
+        timestamp: new Date().toISOString(),
+      });
+
+      this.logger.log(
+        `✅ Delivery reminder processed: ${data.trackingNumber} (${data.hoursUntilDelivery}h)`,
+      );
+    } catch (error) {
+      this.logger.error('🔴 Error handling delivery:reminder:', error);
+      client.emit('notification:error', {
+        message: 'Failed to process delivery reminder',
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  /**
+   * Event: delivery:confirmed
+   */
+  @SubscribeMessage('delivery:confirmed')
+  async handleDeliveryConfirmed(
+    client: Socket,
+    data: {
+      shipmentId: string;
+      trackingNumber: string;
+      recipientName?: string;
+      recipientEmail: string;
+      origin: string;
+      destination: string;
+    },
+  ) {
+    try {
+      this.logger.log(`✅ Received delivery:confirmed: ${data.trackingNumber}`);
+
+      // Send delivery confirmation email
+      await this.shipmentEventHandler.handleDeliveryConfirmed({
+        shipmentId: data.shipmentId,
+        trackingNumber: data.trackingNumber,
+        previousStatus: 'OUT_FOR_DELIVERY',
+        newStatus: 'DELIVERED',
+        recipientName: data.recipientName,
+        recipientEmail: data.recipientEmail,
+        origin: data.origin,
+        destination: data.destination,
+        timestamp: new Date(),
+      });
+
+      // Broadcast confirmation
+      this.server.emit('delivery:confirmed', {
+        ...data,
+        serverTimestamp: new Date().toISOString(),
+      });
+
+      // Notify sender
+      client.emit('notification', {
+        type: 'delivery_confirmed',
+        message: `Shipment ${data.trackingNumber} has been delivered`,
+        trackingNumber: data.trackingNumber,
+        timestamp: new Date().toISOString(),
+      });
+
+      this.logger.log(`✅ Delivery confirmed: ${data.trackingNumber}`);
+    } catch (error) {
+      this.logger.error('🔴 Error handling delivery:confirmed:', error);
+      client.emit('notification:error', {
+        message: 'Failed to process delivery confirmation',
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  /**
+   * Event: shipments:batch:update
+   */
+  @SubscribeMessage('shipments:batch:update')
+  handleBatchUpdate(
+    client: Socket,
+    data: {
+      shipmentIds: string[];
+      status: string;
+      location?: string;
+    },
+  ) {
+    try {
+      this.logger.log(
+        `📦 Received shipments:batch:update: ${data.shipmentIds.length} items → ${data.status}`,
+      );
+
+      // Broadcast batch update to all connected clients
+      this.server.emit('shipments:batch:update', {
+        ...data,
+        serverTimestamp: new Date().toISOString(),
+      });
+
+      client.emit('notification', {
+        type: 'batch_update',
+        message: `${data.shipmentIds.length} shipments updated to ${data.status}`,
+        count: data.shipmentIds.length,
+        status: data.status,
+        timestamp: new Date().toISOString(),
+      });
+
+      this.logger.log(
+        `✅ Batch update processed: ${data.shipmentIds.length} shipments`,
+      );
+    } catch (error) {
+      this.logger.error('🔴 Error handling shipments:batch:update:', error);
+      client.emit('notification:error', {
+        message: 'Failed to process batch update',
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  /**
+   * Broadcast a notification to all connected clients
+   */
+  broadcastNotification(event: string, data: any) {
+    this.server.emit(event, {
+      ...data,
+      serverTimestamp: new Date().toISOString(),
+    });
+  }
+
+  /**
+   * Send notification to specific user
+   */
+  sendToUser(userId: string, event: string, data: any) {
+    // Find socket with matching user ID and emit
+    this.server.to(userId).emit(event, {
+      ...data,
+      serverTimestamp: new Date().toISOString(),
+    });
+  }
+}

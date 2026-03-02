@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
   Card,
   CardBody,
@@ -11,16 +11,27 @@ import {
   Spinner,
   Chip,
   Progress,
+  Tabs,
+  Tab,
 } from '@heroui/react';
-import { AlertCircle, CheckCircle, MapPin, Clock, Truck } from 'lucide-react';
-import { useTrackShipment } from '../hooks/useShipments';
+import {
+  AlertCircle,
+  CheckCircle,
+  MapPin,
+  Clock,
+  Truck,
+  Phone,
+  Package,
+  Calendar,
+  DollarSign,
+  ArrowRight,
+  Navigation,
+} from 'lucide-react';
+import { formatDistanceToNow, format } from 'date-fns';
+import { motion } from 'framer-motion';
+import { useTrackShipment, useGetShipmentEvents } from '../hooks/useShipments';
+import { useShipmentUpdates } from '../hooks/useSocket';
 
-interface TrackingEvent {
-  status: string;
-  location?: string;
-  notes?: string;
-  timestamp: string;
-}
 
 const getStatusColor = (status: string) => {
   switch (status?.toUpperCase()) {
@@ -32,11 +43,10 @@ const getStatusColor = (status: string) => {
     case 'PENDING':
     case 'CONFIRMED':
     case 'PACKED':
+    case 'DISPATCHED':
       return 'warning';
     case 'CUSTOMS_CLEARANCE':
       return 'secondary';
-    case 'DISPATCHED':
-      return 'info';
     case 'CANCELLED':
       return 'danger';
     default:
@@ -47,41 +57,55 @@ const getStatusColor = (status: string) => {
 const getStatusIcon = (status: string) => {
   switch (status?.toUpperCase()) {
     case 'DELIVERED':
-      return <CheckCircle className="w-5 h-5 text-success" />;
+      return CheckCircle;
     case 'IN_TRANSIT':
-      return <Truck className="w-5 h-5 text-primary" />;
     case 'OUT_FOR_DELIVERY':
-      return <Truck className="w-5 h-5 text-primary" />;
+      return Truck;
+    case 'PENDING':
+    case 'CONFIRMED':
+    case 'PACKED':
+      return Clock;
+    case 'CUSTOMS_CLEARANCE':
+      return AlertCircle;
+    case 'DISPATCHED':
+      return Navigation;
     default:
-      return <MapPin className="w-5 h-5 text-default-400" />;
+      return MapPin;
   }
 };
 
 const formatStatus = (status: string) => {
   return status
-    .split('_')
+    ?.split('_')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
+    .join(' ') || 'Unknown';
 };
 
+interface TimelineEvent {
+  id: string;
+  status: string;
+  location?: string;
+  notes?: string;
+  timestamp: string;
+  coordinates?: [number, number];
+}
+
 export const TrackingPage: React.FC = () => {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [trackingNumber, setTrackingNumber] = React.useState<string>(
-    searchParams.get('trackingNumber') || '',
+    searchParams.get('trackingNumber') || ''
   );
   const [searchInput, setSearchInput] = React.useState<string>(trackingNumber);
   const [hasSearched, setHasSearched] = React.useState<boolean>(!!trackingNumber);
 
   const { data: shipment, isLoading, error } = useTrackShipment(trackingNumber);
+  const { data: events } = useGetShipmentEvents(shipment?.id || '');
 
-  useEffect(() => {
-    const numberFromParams = searchParams.get('trackingNumber');
-    if (numberFromParams) {
-      setTrackingNumber(numberFromParams);
-      setSearchInput(numberFromParams);
-      setHasSearched(true);
-    }
-  }, [searchParams]);
+  // Real-time updates
+  useShipmentUpdates(trackingNumber, (update) => {
+    console.log('📍 Real-time shipment update:', update);
+  });
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,269 +127,424 @@ export const TrackingPage: React.FC = () => {
       'OUT_FOR_DELIVERY',
       'DELIVERED',
     ];
-    const index = statuses.indexOf(shipment.status);
-    return ((index + 1) / statuses.length) * 100;
+    const currentIndex = statuses.findIndex(
+      (s) => s === shipment.status?.toUpperCase()
+    );
+    return Math.max(0, ((currentIndex + 1) / statuses.length) * 100);
+  };
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: { staggerChildren: 0.1 },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.4 },
+    },
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 py-12">
-      <div className="container mx-auto px-4 max-w-4xl">
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      className="min-h-screen bg-light-bg dark:bg-dark-bg"
+    >
+      <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-foreground mb-2">Track Your Shipment</h1>
-          <p className="text-default-500">
-            Enter your tracking number to get real-time updates
+        <motion.div variants={itemVariants}>
+          <h1 className="text-4xl font-bold text-light-text mb-2">Track Your Shipment</h1>
+          <p className="text-light-text-secondary">
+            Enter your tracking number below to get real-time updates
           </p>
-        </div>
+        </motion.div>
 
         {/* Search Bar */}
-        <Card className="mb-8">
-          <CardBody className="p-6">
-            <form onSubmit={handleSearch} className="flex gap-3">
-              <Input
-                placeholder="Enter tracking number (e.g., GLX-26-ABC12)"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                className="flex-1"
-                size="lg"
-              />
-              <Button
-                type="submit"
-                color="primary"
-                size="lg"
-                className="px-8"
-                isLoading={isLoading}
-              >
-                Track
-              </Button>
-            </form>
-          </CardBody>
-        </Card>
+        <motion.div variants={itemVariants}>
+          <form onSubmit={handleSearch} className="flex gap-2">
+            <Input
+              className="w-full"
+              placeholder="Enter tracking number (e.g., GLX-26-ABC12)"
+              value={searchInput}
+              onValueChange={setSearchInput}
+              isClearable
+              onClear={() => {
+                setSearchInput('');
+                setTrackingNumber('');
+                setHasSearched(false);
+              }}
+              startContent={<MapPin className="w-4 h-4 text-grey-400" />}
+            />
+            <Button
+              type="submit"
+              color="warning"
+              variant="flat"
+              className="font-semibold"
+              isLoading={isLoading}
+            >
+              Track
+            </Button>
+            <Button
+              variant="flat"
+              className="text-light-text-secondary"
+              onClick={() => navigate('/new-shipment')}
+            >
+              New Shipment
+            </Button>
+          </form>
+        </motion.div>
 
-        {/* Loading State */}
-        {isLoading && (
-          <Card>
-            <CardBody className="p-12 flex items-center justify-center">
-              <Spinner label="Loading shipment details..." />
-            </CardBody>
-          </Card>
-        )}
-
-        {/* Error State */}
-        {error && hasSearched && (
-          <Alert
-            isClosable
-            color="danger"
-            icon={<AlertCircle className="w-5 h-5" />}
-            title="Shipment Not Found"
-            description={`No shipment found with tracking number: ${trackingNumber}`}
-            className="mb-6"
-          />
-        )}
-
-        {/* Shipment Details */}
-        {shipment && !isLoading && (
+        {/* Results */}
+        {!hasSearched ? (
+          <motion.div
+            variants={itemVariants}
+            className="flex flex-col items-center justify-center py-16 space-y-4"
+          >
+            <Package className="w-16 h-16 text-grey-300 dark:text-grey-600" />
+            <p className="text-light-text-secondary text-center">
+              Enter a tracking number to begin tracking your shipment
+            </p>
+          </motion.div>
+        ) : isLoading ? (
+          <motion.div variants={itemVariants} className="flex justify-center py-16">
+            <Spinner color="warning" label="Searching for shipment..." />
+          </motion.div>
+        ) : error ? (
+          <motion.div variants={itemVariants}>
+            <Alert
+              color="danger"
+              icon={<AlertCircle />}
+              title="Shipment Not Found"
+              description={`Could not find shipment with tracking number: ${trackingNumber}`}
+            />
+          </motion.div>
+        ) : shipment ? (
           <>
-            {/* Main Info Card */}
-            <Card className="mb-6">
-              <CardHeader className="flex gap-3 items-center bg-primary/5">
-                <Truck className="w-6 h-6 text-primary" />
-                <div className="flex flex-col">
-                  <p className="text-lg font-semibold">Tracking Number</p>
-                  <p className="text-sm font-mono text-default-500">{shipment.trackingNumber}</p>
-                </div>
-                <div className="ml-auto">
-                  <Chip
-                    color={getStatusColor(shipment.status)}
-                    variant="flat"
-                    size="lg"
-                  >
-                    {formatStatus(shipment.status)}
-                  </Chip>
-                </div>
-              </CardHeader>
-              <Divider />
-              <CardBody className="gap-6 p-6">
-                {/* Progress Bar */}
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <p className="font-semibold">Delivery Progress</p>
-                    <p className="text-sm text-default-500">
-                      {Math.round(getProgressValue())}%
-                    </p>
-                  </div>
-                  <Progress
-                    value={getProgressValue()}
-                    color={getStatusColor(shipment.status)}
-                    className="h-2"
-                  />
-                </div>
+            {/* Main Content Tabs */}
+            <motion.div variants={itemVariants}>
+              <Tabs
+                aria-label="Shipment tracking options"
+                color="warning"
+                variant="underlined"
+                classNames={{
+                  tabList: 'gap-6 w-full relative rounded-none p-0 border-b border-divider',
+                  cursor: 'w-full bg-warning',
+                  tab: 'max-w-fit px-0 h-12',
+                  tabContent: 'group-data-[selected=true]:text-warning',
+                }}
+              >
+                {/* Overview Tab */}
+                <Tab key="overview" title="Overview">
+                  <div className="space-y-6 mt-6">
+                    {/* Status Card */}
+                    <Card className="neomorph-card overflow-hidden">
+                      <CardHeader className="flex flex-col items-start px-6 py-4 bg-gradient-to-r from-orange-50 dark:from-orange-900/10 to-blue-50 dark:to-blue-900/10 border-b border-grey-200 dark:border-grey-700">
+                        <div className="flex items-center justify-between w-full gap-4">
+                          <div>
+                            <p className="text-sm text-grey-600 dark:text-grey-400 uppercase font-semibold">
+                              Current Status
+                            </p>
+                            <h3 className="text-2xl font-bold text-light-text mt-1">
+                              {formatStatus(shipment.status)}
+                            </h3>
+                          </div>
+                          <Chip
+                            isReadOnly
+                            color={getStatusColor(shipment.status) as any}
+                            variant="flat"
+                            className="h-12 px-4 text-sm font-semibold"
+                          >
+                            {getStatusColor(shipment.status) === 'success' ? '✓' : '⧗'}{' '}
+                            {formatStatus(shipment.status)}
+                          </Chip>
+                        </div>
+                      </CardHeader>
+                      <CardBody className="p-6">
+                        <Progress
+                          value={getProgressValue()}
+                          className="h-3 mb-4"
+                          color={
+                            getStatusColor(shipment.status) === 'success'
+                              ? 'success'
+                              : getStatusColor(shipment.status) === 'primary'
+                              ? 'primary'
+                              : 'warning'
+                          }
+                        />
+                        <p className="text-sm text-light-text-secondary text-center">
+                          {Math.round(getProgressValue())}% of delivery process complete
+                        </p>
+                      </CardBody>
+                    </Card>
 
-                {/* Route & Dates */}
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-sm text-default-500 mb-2">Route</p>
-                    <p className="font-semibold flex items-center gap-2">
-                      <MapPin className="w-4 h-4" />
-                      {shipment.origin} → {shipment.destination}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-default-500 mb-2">Estimated Delivery</p>
-                    <p className="font-semibold flex items-center gap-2">
-                      <Clock className="w-4 h-4" />
-                      {new Date(shipment.estimatedDelivery).toLocaleDateString()}
-                    </p>
-                  </div>
-                </div>
+                    {/* Shipment Details Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {/* From/To */}
+                      <Card className="neomorph-card">
+                        <CardBody className="p-6">
+                          <div className="space-y-6">
+                            <div>
+                              <p className="text-xs font-semibold text-grey-500 uppercase mb-2">
+                                Origin
+                              </p>
+                              <p className="text-light-text font-semibold text-lg">
+                                {shipment.origin}
+                              </p>
+                            </div>
+                            <div className="flex justify-center">
+                              <ArrowRight className="w-8 h-8 text-orange-primary opacity-50 transform rotate-90" />
+                            </div>
+                            <div>
+                              <p className="text-xs font-semibold text-grey-500 uppercase mb-2">
+                                Destination
+                              </p>
+                              <p className="text-light-text font-semibold text-lg">
+                                {shipment.destination}
+                              </p>
+                            </div>
+                          </div>
+                        </CardBody>
+                      </Card>
 
-                {shipment.actualDelivery && (
-                  <div>
-                    <p className="text-sm text-default-500 mb-2">Delivered On</p>
-                    <p className="font-semibold text-success">
-                      {new Date(shipment.actualDelivery).toLocaleDateString()}
-                    </p>
-                  </div>
-                )}
-
-                {/* Shipment Details */}
-                <div>
-                  <p className="font-semibold mb-3">Package Details</p>
-                  <div className="space-y-2 bg-default-50 p-4 rounded-lg">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-default-500">Weight:</span>
-                      <span className="font-semibold">{shipment.weight} kg</span>
+                      {/* Key Info */}
+                      <Card className="neomorph-card">
+                        <CardBody className="p-6 space-y-4">
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <p className="text-xs font-semibold text-grey-500 uppercase mb-1">
+                                Tracking #
+                              </p>
+                              <p className="text-light-text font-mono font-bold">
+                                {shipment.trackingNumber}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-xs font-semibold text-grey-500 uppercase mb-1">
+                                Freight Type
+                              </p>
+                              <p className="text-light-text font-medium">
+                                {shipment.freightType}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-xs font-semibold text-grey-500 uppercase mb-1">
+                                Weight
+                              </p>
+                              <p className="text-light-text font-medium">
+                                {shipment.weight} kg
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-xs font-semibold text-grey-500 uppercase mb-1">
+                                Created
+                              </p>
+                              <p className="text-light-text font-medium">
+                                {format(new Date(shipment.createdAt), 'MMM dd, yyyy')}
+                              </p>
+                            </div>
+                          </div>
+                        </CardBody>
+                      </Card>
                     </div>
-                    {shipment.dimensions && (
-                      <div className="flex justify-between text-sm">
-                        <span className="text-default-500">Dimensions:</span>
-                        <span className="font-semibold">{shipment.dimensions}</span>
-                      </div>
+
+                    {/* ETA and Pricing */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {/* ETA Card */}
+                      <Card className="neomorph-card border-l-4 border-l-orange-primary">
+                        <CardBody className="p-6">
+                          <div className="flex items-start justify-between">
+                            <div>
+                              <p className="text-xs font-semibold text-grey-500 uppercase mb-2">
+                                Estimated Delivery
+                              </p>
+                              <h4 className="text-2xl font-bold text-light-text">
+                                {shipment.estimatedDelivery
+                                  ? format(
+                                      new Date(shipment.estimatedDelivery),
+                                      'MMM dd, yyyy'
+                                    )
+                                  : 'TBD'}
+                              </h4>
+                              <p className="text-sm text-grey-500 mt-1">
+                                {shipment.estimatedDelivery
+                                  ? formatDistanceToNow(
+                                      new Date(shipment.estimatedDelivery),
+                                      { addSuffix: true }
+                                    )
+                                  : 'Date not available'}
+                              </p>
+                            </div>
+                            <Calendar className="w-8 h-8 text-orange-primary opacity-20" />
+                          </div>
+                        </CardBody>
+                      </Card>
+
+                      {/* Pricing Card */}
+                      {shipment.declaredValue && (
+                        <Card className="neomorph-card border-l-4 border-l-blue-primary">
+                          <CardBody className="p-6">
+                            <div className="flex items-start justify-between">
+                              <div>
+                                <p className="text-xs font-semibold text-grey-500 uppercase mb-2">
+                                  Declared Value
+                                </p>
+                                <h4 className="text-2xl font-bold text-light-text">
+                                  ${shipment.declaredValue}
+                                </h4>
+                                <p className="text-sm text-grey-500 mt-1">
+                                  Insurance included
+                                </p>
+                              </div>
+                              <DollarSign className="w-8 h-8 text-blue-primary opacity-20" />
+                            </div>
+                          </CardBody>
+                        </Card>
+                      )}
+                    </div>
+                  </div>
+                </Tab>
+
+                {/* Timeline Tab */}
+                <Tab key="timeline" title="Timeline">
+                  <div className="space-y-4 mt-6">
+                    {events?.data && events.data.length > 0 ? (
+                      events.data.map((event: any, index: number) => {
+                        const EventIcon = getStatusIcon(event.status);
+                        return (
+                          <motion.div
+                            key={event.id}
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: index * 0.1 }}
+                          >
+                            <Card className="neomorph-card">
+                              <CardBody className="p-4">
+                                <div className="flex gap-4">
+                                  <div
+                                    className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center ${
+                                      getStatusColor(event.status) === 'success'
+                                        ? 'bg-success/10'
+                                        : getStatusColor(event.status) === 'primary'
+                                        ? 'bg-blue-primary/10'
+                                        : 'bg-warning/10'
+                                    }`}
+                                  >
+                                    <EventIcon
+                                      className={`w-5 h-5 ${
+                                        getStatusColor(event.status) === 'success'
+                                          ? 'text-success'
+                                          : getStatusColor(event.status) === 'primary'
+                                          ? 'text-blue-primary'
+                                          : 'text-warning'
+                                      }`}
+                                    />
+                                  </div>
+                                  <div className="flex-1">
+                                    <h4 className="font-semibold text-light-text">
+                                      {formatStatus(event.status)}
+                                    </h4>
+                                    {event.location && (
+                                      <p className="text-sm text-light-text-secondary flex items-center gap-1 mt-1">
+                                        <MapPin className="w-3 h-3" />
+                                        {event.location}
+                                      </p>
+                                    )}
+                                    {event.notes && (
+                                      <p className="text-sm text-light-text-secondary mt-1">
+                                        {event.notes}
+                                      </p>
+                                    )}
+                                    <p className="text-xs text-grey-500 mt-2">
+                                      {format(
+                                        new Date(event.timestamp),
+                                        'MMM dd, yyyy HH:mm'
+                                      )}
+                                    </p>
+                                  </div>
+                                </div>
+                              </CardBody>
+                            </Card>
+                          </motion.div>
+                        );
+                      })
+                    ) : (
+                      <Card className="neomorph-card bg-grey-100 dark:bg-grey-800">
+                        <CardBody className="p-6 text-center">
+                          <p className="text-light-text-secondary">No events recorded yet</p>
+                        </CardBody>
+                      </Card>
                     )}
+                  </div>
+                </Tab>
+
+                {/* Details Tab */}
+                <Tab key="details" title="Details">
+                  <div className="space-y-6 mt-6">
+                    {shipment.recipientName && (
+                      <Card className="neomorph-card">
+                        <CardHeader className="flex flex-col items-start px-6 py-4 border-b border-grey-200 dark:border-grey-700">
+                          <h3 className="text-lg font-semibold">Recipient Information</h3>
+                        </CardHeader>
+                        <CardBody className="p-6 space-y-4">
+                          <div>
+                            <p className="text-xs font-semibold text-grey-500 uppercase mb-1">
+                              Name
+                            </p>
+                            <p className="text-light-text font-medium">
+                              {shipment.recipientName}
+                            </p>
+                          </div>
+                          {shipment.recipientAddress && (
+                            <div>
+                              <p className="text-xs font-semibold text-grey-500 uppercase mb-1">
+                                Address
+                              </p>
+                              <p className="text-light-text font-medium">
+                                {shipment.recipientAddress}
+                              </p>
+                            </div>
+                          )}
+                          {shipment.recipientPhone && (
+                            <div>
+                              <p className="text-xs font-semibold text-grey-500 uppercase mb-1">
+                                Phone
+                              </p>
+                              <p className="text-light-text font-medium flex items-center gap-2">
+                                <Phone className="w-4 h-4 text-orange-primary" />
+                                {shipment.recipientPhone}
+                              </p>
+                            </div>
+                          )}
+                        </CardBody>
+                      </Card>
+                    )}
+
                     {shipment.description && (
-                      <div className="flex justify-between text-sm">
-                        <span className="text-default-500">Description:</span>
-                        <span className="font-semibold">{shipment.description}</span>
-                      </div>
+                      <Card className="neomorph-card">
+                        <CardBody className="p-6">
+                          <p className="text-xs font-semibold text-grey-500 uppercase mb-2">
+                            Description
+                          </p>
+                          <p className="text-light-text">{shipment.description}</p>
+                        </CardBody>
+                      </Card>
                     )}
                   </div>
-                </div>
-
-                {/* Pricing */}
-                <div>
-                  <p className="font-semibold mb-3">Cost</p>
-                  <div className="space-y-2 bg-success/5 p-4 rounded-lg border border-success/20">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-default-500">CAD:</span>
-                      <span className="font-semibold">
-                        ${shipment.cadPrice.toFixed(2)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-default-500">UGX:</span>
-                      <span className="font-semibold">
-                        {shipment.ugxPrice.toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </CardBody>
-            </Card>
-
-            {/* Timeline */}
-            {shipment.events && shipment.events.length > 0 && (
-              <Card>
-                <CardHeader className="flex gap-3 items-center bg-default/50">
-                  <Clock className="w-5 h-5 text-primary" />
-                  <p className="font-semibold">Tracking Events ({shipment.events.length})</p>
-                </CardHeader>
-                <Divider />
-                <CardBody className="p-6">
-                  <div className="space-y-4">
-                    {shipment.events.map((event: TrackingEvent, index: number) => (
-                      <div key={index} className="flex gap-4">
-                        {/* Timeline Indicator */}
-                        <div className="flex flex-col items-center">
-                          <div className="flex items-center justify-center">
-                            {getStatusIcon(event.status)}
-                          </div>
-                          {index < shipment.events.length - 1 && (
-                            <div className="w-1 h-12 bg-default-200 my-2" />
-                          )}
-                        </div>
-
-                        {/* Event Details */}
-                        <div className="flex-1 pb-4">
-                          <div className="flex items-center justify-between">
-                            <p className="font-semibold">{formatStatus(event.status)}</p>
-                            <p className="text-sm text-default-500">
-                              {new Date(event.timestamp).toLocaleDateString()}
-                            </p>
-                          </div>
-                          <p className="text-sm text-default-400 mt-1">
-                            {new Date(event.timestamp).toLocaleTimeString([], {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })}
-                          </p>
-                          {event.location && (
-                            <p className="text-sm font-medium text-default-600 mt-2 flex items-center gap-2">
-                              <MapPin className="w-4 h-4" />
-                              {event.location}
-                            </p>
-                          )}
-                          {event.notes && (
-                            <p className="text-sm text-default-500 mt-2 italic">
-                              "{event.notes}"
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardBody>
-              </Card>
-            )}
-
-            {/* Recipient Info (if available) */}
-            {shipment.recipientName && (
-              <Card className="mt-6">
-                <CardHeader className="flex gap-3 items-center bg-secondary/5">
-                  <Truck className="w-5 h-5 text-secondary" />
-                  <p className="font-semibold">Recipient Information</p>
-                </CardHeader>
-                <Divider />
-                <CardBody className="gap-3 p-6">
-                  <div>
-                    <p className="text-sm text-default-500 mb-1">Name</p>
-                    <p className="font-semibold">{shipment.recipientName}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-default-500 mb-1">Address</p>
-                    <p className="font-semibold">{shipment.recipientAddress}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-default-500 mb-1">Phone</p>
-                    <p className="font-semibold">{shipment.recipientPhone}</p>
-                  </div>
-                </CardBody>
-              </Card>
-            )}
+                </Tab>
+              </Tabs>
+            </motion.div>
           </>
-        )}
-
-        {/* Empty State */}
-        {!hasSearched && !isLoading && (
-          <Card>
-            <CardBody className="p-12 text-center">
-              <Truck className="w-16 h-16 text-default-300 mx-auto mb-4" />
-              <p className="text-lg text-default-500">
-                Enter a tracking number to view shipment details
-              </p>
-            </CardBody>
-          </Card>
-        )}
+        ) : null}
       </div>
-    </div>
+    </motion.div>
   );
 };
+
+export default TrackingPage;
