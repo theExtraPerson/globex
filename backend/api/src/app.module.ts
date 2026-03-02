@@ -7,7 +7,8 @@ import { UsersModule } from './users/users.module';
 import { QuotesModule } from './quotes/quotes.module';
 import { ShipmentsModule } from './shipments/shipments.module';
 import { NotificationsModule } from './notifications/notifications.module';
-import { PrismaService } from './prisma/prisma.service';
+import { PaymentsModule } from './payments/payments.module';
+import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
   imports: [
@@ -15,13 +16,15 @@ import { PrismaService } from './prisma/prisma.service';
       isGlobal: true,
       envFilePath: '.env.local',
     }),
+    PrismaModule,
     AuthModule,
     UsersModule,
     QuotesModule,
     ShipmentsModule,
     NotificationsModule,
+    PaymentsModule,
   ],
   controllers: [AppController],
-  providers: [AppService, PrismaService],
+  providers: [AppService],
 })
 export class AppModule {}

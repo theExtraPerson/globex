@@ -190,10 +190,10 @@ export function QuoteForm({ onSuccess, initialData, showQuoteCard = true }: Quot
               color="primary"
               size="lg"
               className="w-full"
-              isLoading={createQuoteMutation.isLoading}
-              disabled={createQuoteMutation.isLoading}
+              isLoading={createQuoteMutation.isPending}
+              disabled={createQuoteMutation.isPending}
             >
-              {createQuoteMutation.isLoading ? 'Calculating...' : 'Get Quote'}
+              {createQuoteMutation.isPending ? 'Calculating...' : 'Get Quote'}
             </Button>
           </form>
         </CardBody>
@@ -295,7 +295,7 @@ export function QuoteForm({ onSuccess, initialData, showQuoteCard = true }: Quot
       )}
 
       {/* Loading State */}
-      {createQuoteMutation.isLoading && (
+      {createQuoteMutation.isPending && (
         <div className="flex justify-center p-8">
           <Spinner label="Calculating your quote..." />
         </div>

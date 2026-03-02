@@ -13,7 +13,7 @@ import {
   Divider,
   Progress,
 } from '@heroui/react';
-import { QuoteForm } from './QuoteForm';
+import QuoteForm from './QuoteForm';
 import { useCreateShipment } from '../hooks/useShipments';
 import { notificationTriggerService } from '../services/notificationTriggerService';
 import { AlertCircle, CheckCircle, Truck, MapPin, Clock, FileText } from 'lucide-react';

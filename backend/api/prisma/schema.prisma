@@ -27,6 +27,7 @@ model User {
   shipments     Shipment[]
   quotes        Quote[]
   invoices      Invoice[]
+  payments      Payment[]
   notifications Notification[]
 
   createdAt DateTime @default(now())
@@ -169,27 +170,30 @@ model Invoice {
   shipmentId String   @unique
   shipment   Shipment @relation(fields: [shipmentId], references: [id])
 
-  amount   Float
-  currency String        @default("CAD")
-  status   InvoiceStatus @default(PENDING)
+  invoiceNumber String? @unique
+  amount        Float
+  currency      String        @default("CAD")
+  status        InvoiceStatus @default(PENDING)
+  paymentMethod String?       // 'STRIPE', 'FLUTTERWAVE', etc.
 
   dueDate DateTime
   paidAt  DateTime?
 
-  payment Payment?
-
-  items InvoiceItem[]
+  payments Payment[]
+  items    InvoiceItem[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([userId])
   @@index([status])
+  @@index([invoiceNumber])
 }
 
 enum InvoiceStatus {
   PENDING
   PAID
+  PAYMENT_FAILED
   OVERDUE
   CANCELLED
   REFUNDED
@@ -211,17 +215,20 @@ model InvoiceItem {
 // ========== PAYMENTS ==========
 model Payment {
   id        String  @id @default(cuid())
-  invoiceId String  @unique
+  invoiceId String
   invoice   Invoice @relation(fields: [invoiceId], references: [id])
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
 
   amount   Float
   currency String
   status   PaymentStatus @default(PENDING)
 
-  gateway       PaymentGateway
-  transactionId String
+  provider      String   // 'STRIPE', 'FLUTTERWAVE', 'PESAPAL'
+  transactionId String   @unique
 
-  webhook Json?
+  metadata Json?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -229,21 +236,16 @@ model Payment {
   @@index([status])
   @@index([transactionId])
   @@index([invoiceId])
+  @@index([userId])
 }
 
 enum PaymentStatus {
   PENDING
   PROCESSING
-  COMPLETED
+  SUCCEEDED
   FAILED
-  CANCELLED
   REFUNDED
-}
-
-enum PaymentGateway {
-  STRIPE
-  FLUTTERWAVE
-  MTN_MOMO
+  DISPUTED
 }
 
 // ========== NOTIFICATIONS ==========
