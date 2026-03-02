@@ -13,8 +13,12 @@ async function bootstrap() {
   // Security middleware
   app.use(helmet());
 
-  // CORS
-  const corsOrigin = configService.get<string>('CORS_ORIGIN')?.split(',') || '*';
+  // CORS - Allow requests from deployed frontend and localhost
+  const corsOrigin = configService.get<string>('CORS_ORIGIN')?.split(',') || [
+    'http://localhost:5173', // Local development
+    'http://localhost:3000', // Local fallback
+    'https://globex-gamma.vercel.app', // Production Vercel app
+  ];
   app.enableCors({
     origin: corsOrigin,
     credentials: true,
