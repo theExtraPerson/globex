@@ -7,7 +7,6 @@ import { RegisterPage } from './pages/register';
 import { DashboardPage } from './pages/dashboard';
 import { TrackingPage } from './pages/tracking';
 import { ContactPage } from './pages/contact';
-import { LocationsPage } from './pages/locations';
 import { AboutPage } from './pages/about';
 import { NotFoundPage } from './pages/not-found';
 import { InvoicesPage } from './pages/invoices';
@@ -30,7 +29,6 @@ function App() {
           <Route path="/tracking" element={<TrackingPage />} />
           <Route path="/tracking/:trackingNumber" element={<TrackingPage />} />
           <Route path="/contact" element={<ContactPage />} />
-          <Route path="/locations" element={<LocationsPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/invoices" element={<InvoicesPage />} />
           <Route path="/documents" element={<DocumentsPage />} />

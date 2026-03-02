@@ -18,5 +18,19 @@ export default defineConfig({
   },
   server: {
     allowedHosts: true,
+    host: '0.0.0.0', // Listen on all interfaces for Docker
+    port: 5173,
+    // Proxy API requests to backend during development
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      }
+    }
   },
+  build: {
+    outDir: 'dist',
+    sourcemap: false,
+  }
 });

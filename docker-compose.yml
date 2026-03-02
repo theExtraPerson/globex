@@ -1,6 +1,7 @@
 version: '3.8'
 
 services:
+  # PostgreSQL Database
   postgres:
     image: postgres:15-alpine
     container_name: globex-postgres
@@ -20,6 +21,7 @@ services:
     networks:
       - globex-network
 
+  # Redis Cache
   redis:
     image: redis:7-alpine
     container_name: globex-redis
@@ -32,6 +34,74 @@ services:
       retries: 5
     volumes:
       - redis_data:/data
+    networks:
+      - globex-network
+
+  # NestJS Backend API
+  backend:
+    container_name: globex-api
+    build:
+      context: ./backend/api
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      API_PORT: 3000
+      DATABASE_URL: postgresql://postgres:dev@postgres:5432/globex_dev
+      DIRECT_URL: postgresql://postgres:dev@postgres:5432/globex_dev
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-your-super-secret-jwt-key-change-in-production}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-your-refresh-token-secret-change-in-production}
+      CORS_ORIGIN: "http://localhost:5173,http://localhost:3000,https://globexshipping.ca,https://www.globexshipping.ca"
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend/api/src:/app/src
+    networks:
+      - globex-network
+
+  # React Frontend
+  frontend:
+    container_name: globex-web
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://backend:3000/api
+      NODE_ENV: development
+    depends_on:
+      - backend
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public
+    networks:
+      - globex-network
+
+  # Nginx Reverse Proxy
+  nginx:
+    container_name: globex-nginx
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      # Uncomment below after SSL setup
+      # - ./ssl/globexshipping.ca.crt:/etc/nginx/ssl/globexshipping.ca.crt:ro
+      # - ./ssl/globexshipping.ca.key:/etc/nginx/ssl/globexshipping.ca.key:ro
+    depends_on:
+      - backend
+      - frontend
     networks:
       - globex-network
 
