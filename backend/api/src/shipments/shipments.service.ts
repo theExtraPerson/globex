@@ -5,7 +5,7 @@ import {
   ForbiddenException,
   ConflictException,
 } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { ShipmentStatus, ShipmentType, Prisma } from '@prisma/client';
 import {
   CreateShipmentDto,
@@ -17,7 +17,7 @@ import {
 
 @Injectable()
 export class ShipmentsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   /**
    * Generate unique tracking number
@@ -314,7 +314,7 @@ export class ShipmentsService {
     }
 
     // Only allow cancellation of PENDING shipments
-    if (![ShipmentStatus.PENDING, ShipmentStatus.CONFIRMED].includes(shipment.status)) {
+    if (![ShipmentStatus.PENDING, ShipmentStatus.CONFIRMED].includes(shipment.status as any)) {
       throw new BadRequestException('Cannot cancel shipment in current status');
     }
 

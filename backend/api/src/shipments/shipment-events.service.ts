@@ -1,5 +1,5 @@
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { ShipmentStatus } from '@prisma/client';
 import { UpdateShipmentStatusDto, ShipmentEventDto } from './dto/shipment.dto';
 
@@ -36,7 +36,7 @@ export class ShipmentEventsService {
     [ShipmentStatus.CANCELLED]: [],
   };
 
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   /**
    * Validate state transition

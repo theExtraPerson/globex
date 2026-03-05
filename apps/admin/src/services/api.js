@@ -2,7 +2,7 @@
  * API Configuration and Utilities
  * Central configuration for all API calls
  */
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
 const API_TIMEOUT = parseInt(import.meta.env.VITE_API_TIMEOUT || '30000');
 export const API_CONFIG = {
     baseURL: API_BASE_URL,

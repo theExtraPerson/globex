@@ -12,13 +12,29 @@ export const authService = {
             method: 'POST',
             body: JSON.stringify({ email, password }),
         });
-        if (response.data.access_token) {
-            sessionStorage.setItem('admin_token', response.data.access_token);
-            if (response.data.refresh_token) {
-                sessionStorage.setItem('admin_refresh_token', response.data.refresh_token);
+        if (response.access_token) {
+            sessionStorage.setItem('admin_token', response.access_token);
+            if (response.refresh_token) {
+                sessionStorage.setItem('admin_refresh_token', response.refresh_token);
             }
         }
-        return response.data;
+        return response;
+    },
+    /**
+     * Register a new admin account
+     */
+    async register(data) {
+        const response = await apiFetch('/auth/register', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+        if (response.access_token) {
+            sessionStorage.setItem('admin_token', response.access_token);
+            if (response.refresh_token) {
+                sessionStorage.setItem('admin_refresh_token', response.refresh_token);
+            }
+        }
+        return response;
     },
     /**
      * Get current user info
@@ -27,7 +43,7 @@ export const authService = {
         const response = await apiFetch('/auth/me', {
             method: 'GET',
         });
-        return response.data;
+        return response;
     },
     /**
      * Refresh authentication token
@@ -41,10 +57,10 @@ export const authService = {
             method: 'POST',
             body: JSON.stringify({ refreshToken }),
         });
-        if (response.data.access_token) {
-            sessionStorage.setItem('admin_token', response.data.access_token);
+        if (response.access_token) {
+            sessionStorage.setItem('admin_token', response.access_token);
         }
-        return response.data;
+        return response;
     },
     /**
      * Logout user

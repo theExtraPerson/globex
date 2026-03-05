@@ -1,15 +1,23 @@
+import { Injectable, Logger } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
-import { shipmentEventHandler } from './shipment-event.handler';
+import { ShipmentEventHandler } from './shipment-event.handler';
 
 /**
  * SocketIONotificationBridge connects Socket.io events with email notifications
  * Sends real-time updates AND persistent email notifications together
  */
 
+@Injectable()
 export class SocketIONotificationBridge {
   private io: Server;
+  private logger = new Logger('SocketIONotificationBridge');
 
-  constructor(io: Server) {
+  constructor(private shipmentEventHandler: ShipmentEventHandler) { }
+
+  /**
+   * Initialize with Socket.io server and setup event handlers
+   */
+  initialize(io: Server): void {
     this.io = io;
     this.initializeEventHandlers();
   }
@@ -27,10 +35,10 @@ export class SocketIONotificationBridge {
        */
       socket.on('shipment:created', async (data) => {
         try {
-          console.log('📦 Received shipment:created event:', data.trackingNumber);
+          this.logger.log(`📦 Received shipment:created event: ${data.trackingNumber}`);
 
           // Send email notification
-          await shipmentEventHandler.handleShipmentCreated({
+          await this.shipmentEventHandler.handleShipmentCreated({
             shipmentId: data.shipmentId,
             trackingNumber: data.trackingNumber,
             recipientName: data.recipientName,
@@ -69,13 +77,10 @@ export class SocketIONotificationBridge {
        */
       socket.on('shipment:status:updated', async (data) => {
         try {
-          console.log('📍 Received shipment:status:updated event:', {
-            trackingNumber: data.trackingNumber,
-            newStatus: data.newStatus,
-          });
+          this.logger.log(`📍 Received shipment:status:updated event: ${data.trackingNumber} → ${data.newStatus}`);
 
           // Send email notification for significant status changes
-          await shipmentEventHandler.handleShipmentStatusUpdate({
+          await this.shipmentEventHandler.handleShipmentStatusUpdate({
             shipmentId: data.shipmentId,
             trackingNumber: data.trackingNumber,
             previousStatus: data.previousStatus,
@@ -119,13 +124,10 @@ export class SocketIONotificationBridge {
        */
       socket.on('delivery:reminder', async (data) => {
         try {
-          console.log('⏰ Received delivery:reminder event:', {
-            trackingNumber: data.trackingNumber,
-            hoursUntilDelivery: data.hoursUntilDelivery,
-          });
+          this.logger.log(`⏰ Received delivery:reminder event: ${data.trackingNumber} (${data.hoursUntilDelivery}h)`);
 
           // Send email reminder for significant time windows
-          await shipmentEventHandler.handleDeliveryReminder({
+          await this.shipmentEventHandler.handleDeliveryReminder({
             shipmentId: data.shipmentId,
             trackingNumber: data.trackingNumber,
             recipientEmail: data.recipientEmail,
@@ -165,10 +167,10 @@ export class SocketIONotificationBridge {
        */
       socket.on('delivery:confirmed', async (data) => {
         try {
-          console.log('✅ Received delivery:confirmed event:', data.trackingNumber);
+          this.logger.log(`✅ Received delivery:confirmed event: ${data.trackingNumber}`);
 
           // Send delivery confirmation email
-          await shipmentEventHandler.handleDeliveryConfirmed({
+          await this.shipmentEventHandler.handleDeliveryConfirmed({
             shipmentId: data.shipmentId,
             trackingNumber: data.trackingNumber,
             previousStatus: 'OUT_FOR_DELIVERY',
@@ -208,10 +210,7 @@ export class SocketIONotificationBridge {
        */
       socket.on('shipments:batch:update', (data) => {
         try {
-          console.log('📦 Received shipments:batch:update event:', {
-            count: data.shipmentIds.length,
-            status: data.status,
-          });
+          this.logger.log(`📦 Received shipments:batch:update event: ${data.shipmentIds.length} items → ${data.status}`);
 
           // Broadcast batch update to all connected clients
           this.io.emit('shipments:batch:update', {
@@ -257,7 +256,7 @@ export class SocketIONotificationBridge {
     estimatedDelivery?: string;
   }): Promise<void> {
     // Send email notification
-    await shipmentEventHandler.handleShipmentStatusUpdate({
+    await this.shipmentEventHandler.handleShipmentStatusUpdate({
       ...data,
       timestamp: new Date(),
     });
@@ -282,7 +281,7 @@ export class SocketIONotificationBridge {
     hoursUntilDelivery: number;
   }): Promise<void> {
     // Send email reminder
-    await shipmentEventHandler.handleDeliveryReminder({
+    await this.shipmentEventHandler.handleDeliveryReminder({
       ...data,
       timestamp: new Date(),
     });
@@ -301,5 +300,3 @@ export class SocketIONotificationBridge {
     return this.io;
   }
 }
-
-export default SocketIONotificationBridge;

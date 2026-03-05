@@ -22,9 +22,9 @@ import {
 } from './dto/quote.dto';
 import { JwtGuard } from 'src/auth/guards/jwt.guard';
 
-@Controller('api/quotes')
+@Controller('quotes')
 export class QuotesController {
-  constructor(private quotesService: QuotesService) {}
+  constructor(private quotesService: QuotesService) { }
 
   /**
    * POST /api/quotes

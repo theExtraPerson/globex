@@ -4,7 +4,7 @@ import {
   BadRequestException,
   ForbiddenException,
 } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { PricingService } from './pricing.service';
 import {
   CreateQuoteDto,
@@ -18,7 +18,7 @@ export class QuotesService {
   constructor(
     private prisma: PrismaService,
     private pricingService: PricingService,
-  ) {}
+  ) { }
 
   /**
    * Create a new quote
@@ -48,7 +48,6 @@ export class QuotesService {
         weight,
         dimensions,
         description,
-        type: type || FreightType.ROAD,
         cadPrice,
         ugxPrice,
         status: 'PENDING',
@@ -96,11 +95,11 @@ export class QuotesService {
     const where = userId
       ? { userId }
       : {
-          AND: [
-            { userId: null }, // Only public quotes
-            { validUntil: { gt: new Date() } }, // Not expired
-          ],
-        };
+        AND: [
+          { userId: null }, // Only public quotes
+          { validUntil: { gt: new Date() } }, // Not expired
+        ],
+      };
 
     const [quotes, total] = await Promise.all([
       this.prisma.quote.findMany({
@@ -243,7 +242,7 @@ export class QuotesService {
     }
 
     // Generate tracking number
-    const trackingNumber = this.generateTrackingNumber();
+    const trackingNumber = await this.generateTrackingNumber();
 
     // Create shipment from quote
     const shipment = await this.prisma.shipment.create({
@@ -256,8 +255,10 @@ export class QuotesService {
         description: quote.description,
         trackingNumber,
         status: 'PENDING',
+        type: 'SEA_FREIGHT', // Default since Quote doesn't have type
         cadPrice: quote.cadPrice,
         ugxPrice: quote.ugxPrice,
+        estimatedDelivery: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), // Default 14 days
       },
     });
 
@@ -306,7 +307,8 @@ export class QuotesService {
       validUntil: quote.validUntil,
       createdAt: quote.createdAt,
       updatedAt: quote.updatedAt,
-      breakdown: breakdown || this.getBreakdown(quote.weight, quote.cadPrice),
+      // Handle different property names or missing breakdown
+      breakdown: breakdown || (quote as any).breakdown || this.getBreakdown(quote.weight, quote.cadPrice),
     };
   }
 

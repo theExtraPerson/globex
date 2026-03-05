@@ -9,12 +9,14 @@ import { ShipmentsModule } from './shipments/shipments.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { PaymentsModule } from './payments/payments.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { InvoicesModule } from './invoices/invoices.module';
+import { AddressesModule } from './addresses/addresses.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: '.env.local',
+      envFilePath: ['.env.local', '.env'],
     }),
     PrismaModule,
     AuthModule,
@@ -23,8 +25,11 @@ import { PrismaModule } from './prisma/prisma.module';
     ShipmentsModule,
     NotificationsModule,
     PaymentsModule,
+    InvoicesModule,
+    AddressesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }
+

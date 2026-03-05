@@ -11,6 +11,7 @@ import { NotificationService } from './notification.service';
 import { ShipmentEventHandler } from './shipment-event.handler';
 import { NotificationDatabaseService } from './notification-database.service';
 import { Logger } from '@nestjs/common';
+import { SocketIONotificationBridge } from './socket-notification.bridge';
 
 @WebSocketGateway({
   cors: {
@@ -20,8 +21,7 @@ import { Logger } from '@nestjs/common';
   namespace: '/notifications',
 })
 export class NotificationsGateway
-  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
-{
+  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer() server: Server;
   private logger = new Logger('NotificationsGateway');
 
@@ -29,9 +29,11 @@ export class NotificationsGateway
     private notificationService: NotificationService,
     private shipmentEventHandler: ShipmentEventHandler,
     private notificationDatabaseService: NotificationDatabaseService,
-  ) {}
+    private socketBridge: SocketIONotificationBridge,
+  ) { }
 
   afterInit(server: Server) {
+    this.socketBridge.initialize(server);
     this.logger.log('✅ Notifications Gateway initialized');
   }
 
@@ -73,6 +75,7 @@ export class NotificationsGateway
       // Send email notification
       await this.shipmentEventHandler.handleShipmentCreated({
         ...data,
+        recipientName: data.recipientName || 'Valued Customer',
         timestamp: new Date(),
       });
 
@@ -127,6 +130,7 @@ export class NotificationsGateway
       // Send email notification for significant status changes
       await this.shipmentEventHandler.handleShipmentStatusUpdate({
         ...data,
+        recipientName: data.recipientName || 'Valued Customer',
         timestamp: new Date(),
       });
 

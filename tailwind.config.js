@@ -10,23 +10,24 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Space Grotesk', 'sans-serif'],
-        display: ['Bebas Neue', 'sans-serif'],
-        bebas: ['Bebas Neue', 'sans-serif'],
+        sans: ['Poppins', 'sans-serif'],
+        display: ['Poppins', 'sans-serif'],
+        bebas: ['Poppins', 'sans-serif'], // Redirecting old font to Poppins
       },
       colors: {
         // Brand colors
         accent: {
-          orange: '#FF8C42',
-          blue: '#2563EB',
-          'light-blue': '#3B82F6',
-          gray: '#6B7280',
+          orange: '#F56200',
+          blue: '#0069CC',
+          'steel-blue': '#3A6EA5',
+          gray: '#666666',
           'dark-gray': '#374151',
+          'off-white': '#F5F5F5',
         }
       },
       backgroundImage: {
-        'gradient-blue-orange': 'linear-gradient(to bottom, #3B82F6, #FF8C42)',
-        'gradient-orange-blue': 'linear-gradient(to right, #FF8C42, #2563EB)',
+        'gradient-blue-orange': 'linear-gradient(to bottom, #0069CC, #F56200)',
+        'gradient-orange-blue': 'linear-gradient(to right, #F56200, #0069CC)',
       }
     },
   },
@@ -34,29 +35,29 @@ export default {
   plugins: [
     heroui({
       layout: {
-        dividerWeight: "2px", 
-        disabledOpacity: 0.5, 
+        dividerWeight: "2px",
+        disabledOpacity: 0.5,
         fontSize: {
-          tiny: "0.75rem", 
-          small: "0.875rem", 
-          medium: "1rem", 
-          large: "1.25rem", 
+          tiny: "0.75rem",
+          small: "0.875rem",
+          medium: "1rem",
+          large: "1.25rem",
         },
         lineHeight: {
-          tiny: "1rem", 
-          small: "1.25rem", 
-          medium: "1.5rem", 
-          large: "1.75rem", 
+          tiny: "1rem",
+          small: "1.25rem",
+          medium: "1.5rem",
+          large: "1.75rem",
         },
         radius: {
-          small: "2px", 
-          medium: "4px", 
-          large: "8px", 
+          small: "2px",
+          medium: "4px",
+          large: "8px",
         },
         borderWidth: {
-          small: "2px", 
-          medium: "4px", 
-          large: "8px", 
+          small: "2px",
+          medium: "4px",
+          large: "8px",
         },
       },
       themes: {
@@ -64,7 +65,7 @@ export default {
           colors: {
             background: "#f8fafc", // Very light blue-grey instead of pure white
             foreground: "#1e293b", // Darker grey for better contrast
-            focus: "#ea580c", // Orange focus to match theme
+            focus: "#F56200", // Orange focus to match theme
             divider: "#e2e8f0", // Subtle divider
             content1: {
               DEFAULT: "#f1f5f9", // Light blue-grey
@@ -102,7 +103,7 @@ export default {
               200: "#bfdbfe",
               300: "#93c5fd",
               400: "#60a5fa",
-              500: "#3b82f6", // A good shade of blue
+              500: "#0069CC", // A good shade of blue
               600: "#2563eb",
               700: "#1d4ed8",
               800: "#1e40af",
@@ -116,7 +117,7 @@ export default {
               200: "#fed7aa",
               300: "#fdba74",
               400: "#fb923c",
-              500: "#f97316", // A vibrant orange
+              500: "#F56200", // A vibrant orange
               600: "#ea580c",
               700: "#c2410c",
               800: "#9a3412",

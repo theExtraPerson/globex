@@ -1,6 +1,8 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Resend } from 'resend';
 
-interface NotificationPayload {
+export interface NotificationPayload {
   email: string;
   subject: string;
   shipmentId?: string;
@@ -20,13 +22,18 @@ interface EmailTemplate {
   text: string;
 }
 
-class NotificationService {
+@Injectable()
+export class NotificationService {
   private resend: Resend;
   private fromEmail = 'notifications@globex-freight.com';
   private supportEmail = 'support@globex-freight.com';
+  private logger = new Logger('NotificationService');
 
-  constructor(apiKey: string) {
-    this.resend = new Resend(apiKey);
+  constructor(private configService: ConfigService) {
+    const apiKey = this.configService.get<string>('RESEND_API_KEY');
+    if (apiKey) {
+      this.resend = new Resend(apiKey);
+    }
   }
 
   /**
@@ -393,21 +400,16 @@ Thank you for choosing Globex Freight!
       });
 
       if (result.error) {
-        console.error('Resend error:', result.error);
+        this.logger.error('Resend error:', result.error);
         return { success: false, error: result.error.message };
       }
 
-      console.log('✉️ Notification sent:', {
-        to: data.email,
-        type: data.type,
-        trackingNumber: data.trackingNumber,
-        messageId: result.data?.id,
-      });
+      this.logger.log(`✉️ Notification sent: ${data.email} (${data.type})`);
 
       return { success: true, messageId: result.data?.id };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
-      console.error('🔴 Failed to send notification:', errorMessage);
+      this.logger.error('🔴 Failed to send notification:', errorMessage);
       return { success: false, error: errorMessage };
     }
   }
@@ -429,21 +431,3 @@ Thank you for choosing Globex Freight!
     };
   }
 }
-
-// Export singleton instance
-let notificationService: NotificationService | null = null;
-
-export const initializeNotificationService = (apiKey: string) => {
-  notificationService = new NotificationService(apiKey);
-  console.log('✅ Notification service initialized');
-  return notificationService;
-};
-
-export const getNotificationService = (): NotificationService | null => {
-  if (!notificationService) {
-    console.warn('⚠️ Notification service not initialized. Call initializeNotificationService first.');
-  }
-  return notificationService;
-};
-
-export default NotificationService;

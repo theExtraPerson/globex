@@ -14,6 +14,7 @@ import AnalyticsPage from './pages/Analytics';
 import PaymentsPage from './pages/Payments';
 import SettingsPage from './pages/Settings';
 import LoginPage from './pages/Login';
+import RegisterPage from './pages/Register';
 import ProtectedRoute from './components/ProtectedRoute';
 
 export const App: React.FC = () => {
@@ -22,6 +23,7 @@ export const App: React.FC = () => {
       <Routes>
         {/* Public Routes */}
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
 
         {/* Protected Admin Routes */}
         <Route

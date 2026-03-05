@@ -12,9 +12,9 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import { JwtGuard } from '../../auth/jwt.guard';
-import { RolesGuard } from '../../auth/roles.guard';
-import { Roles } from '../../auth/roles.decorator';
+import { JwtGuard } from '../auth/guards/jwt.guard';
+import { RolesGuard } from '../common/guards/roles.guard';
+import { Roles } from '../common/decorators/roles.decorator';
 import { ShipmentsService } from './shipments.service';
 import { ShipmentEventsService } from './shipment-events.service';
 import {
@@ -32,7 +32,7 @@ export class ShipmentsController {
   constructor(
     private readonly shipmentsService: ShipmentsService,
     private readonly eventsService: ShipmentEventsService,
-  ) {}
+  ) { }
 
   /**
    * GET /tracking/:trackingNumber - Public tracking endpoint (MUST be before parameterized routes)

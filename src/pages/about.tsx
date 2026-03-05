@@ -1,14 +1,12 @@
-import React from 'react';
-import { Link as RouterLink } from 'react-router-dom';
-import { Button } from '@heroui/react';
-import { motion } from 'framer-motion';
-import { Check } from 'lucide-react';
+import { Check, Info } from 'lucide-react';
+import { Tooltip } from '@heroui/react';
+import { TeamCarousel } from '../components/TeamCarousel';
 
 export const AboutPage: React.FC = () => {
   const fadeInUp = {
     hidden: { opacity: 0, y: 40 },
-    visible: { 
-      opacity: 1, 
+    visible: {
+      opacity: 1,
       y: 0,
       transition: { duration: 0.7, ease: "easeOut" }
     }
@@ -61,10 +59,10 @@ export const AboutPage: React.FC = () => {
     <div className="min-h-screen bg-background">
       {/* HERO SECTION */}
       <section className="relative h-[70vh] md:h-screen flex items-center justify-center overflow-hidden pt-16 md:pt-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-black/2 via-background to-black/5 -z-10"></div>
-        <div className="absolute inset-0 opacity-[0.03] bg-grid-pattern -z-10"></div>
+        <div className="absolute inset-0 bg-accent-off-white dark:bg-slate-900 -z-10"></div>
+        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_30%_50%,#F5620015,transparent_50%)]"></div>
 
-        <div className="max-w-5xl px-4 md:px-6 lg:px-8 py-20 text-center">
+        <div className="max-w-7xl px-4 md:px-6 lg:px-8 py-20 text-center">
           <motion.div
             initial="hidden"
             animate="visible"
@@ -72,24 +70,25 @@ export const AboutPage: React.FC = () => {
           >
             <motion.p
               variants={fadeInUp}
-              className="text-xs md:text-sm font-bold uppercase tracking-[0.15em] text-black/60 dark:text-white/60 mb-4"
+              className="text-sm font-bold uppercase tracking-[0.3em] text-accent-steel-blue mb-8"
             >
-              Our Story Since 2014
+              Globex Freight // Est. 2014
             </motion.p>
 
             <motion.h1
               variants={fadeInUp}
-              className="text-5xl md:text-7xl lg:text-8xl font-black uppercase leading-tight tracking-tighter mb-6 md:mb-8 text-black dark:text-white"
+              className="text-7xl md:text-9xl lg:text-[10rem] font-black uppercase leading-[0.8] tracking-tighter mb-10 text-black dark:text-white"
             >
-              We Move<br />The World
+              We Move<br />
+              <span className="text-accent-orange italic">The World.</span>
             </motion.h1>
 
             <motion.p
               variants={fadeInUp}
-              className="text-lg md:text-xl lg:text-2xl max-w-3xl mx-auto leading-relaxed text-black/70 dark:text-white/70 font-light"
+              className="text-xl md:text-2xl lg:text-3xl max-w-4xl mx-auto leading-relaxed text-black/70 dark:text-white/70 font-medium"
             >
-              A decade of excellence in international freight logistics. 
-              Founded on principles of integrity, reliability, and innovation.
+              A decade of excellence in international freight logistics.
+              Built on integrity, driven by innovation.
             </motion.p>
           </motion.div>
         </div>
@@ -187,87 +186,83 @@ export const AboutPage: React.FC = () => {
         </div>
       </section>
 
-      {/* OUR JOURNEY TIMELINE */}
-      <section className="py-20 md:py-32 bg-black dark:bg-white border-t border-black/10 dark:border-white/10">
-        <div className="max-w-5xl mx-auto px-4 md:px-6 lg:px-8">
+      {/* OUR JOURNEY MASONRY GALLERY */}
+      <section className="py-24 md:py-40 bg-black overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
           <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-100px" }}
             variants={staggerContainer}
+            className="mb-16 md:mb-24 flex flex-col md:flex-row md:items-end justify-between"
           >
-            <motion.div variants={fadeInUp} className="mb-16 md:mb-20 text-white dark:text-black">
-              <h2 className="text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tighter mb-4">
-                Our<br />
-                <span className="text-white/60 dark:text-black/60">Journey</span>
-              </h2>
-              <div className="w-16 h-1 bg-white dark:bg-black"></div>
-            </motion.div>
+            <div>
+              <motion.h2
+                variants={fadeInUp}
+                className="text-6xl md:text-8xl font-black uppercase tracking-tighter leading-none text-white mb-4"
+              >
+                Our<br /><span className="text-accent-orange">Journey</span>
+              </motion.h2>
+              <div className="w-20 h-2 bg-white"></div>
+            </div>
+            <motion.p
+              variants={fadeInUp}
+              className="text-white/40 text-sm font-bold uppercase tracking-[0.2em] mt-8 md:mt-0 max-w-xs"
+            >
+              A visual timeline of global logistics excellence since 2014.
+            </motion.p>
+          </motion.div>
 
-            <motion.div variants={staggerContainer} className="space-y-8 md:space-y-12">
-              {timeline.map((item, index) => (
+          {/* Masonry-style Gallery */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 auto-rows-[200px] md:auto-rows-[300px]">
+            {[
+              { id: 1, img: "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&q=80&w=800", alt: "2014: Founded in Toronto", size: "md:col-span-2 md:row-span-2" },
+              { id: 2, img: "https://images.unsplash.com/photo-1494412552100-42e187e8346b?auto=format&fit=crop&q=80&w=800", alt: "2016: Uganda Operations Launch", size: "md:col-span-1 md:row-span-1" },
+              { id: 3, img: "https://images.unsplash.com/photo-1566576721346-d4a3b4eaad5b?auto=format&fit=crop&q=80&w=800", alt: "2018: Global Network Expansion", size: "md:col-span-1 md:row-span-2" },
+              { id: 4, img: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&q=80&w=800", alt: "2020: Digital Transformation", size: "md:col-span-1 md:row-span-1" },
+              { id: 5, img: "https://images.unsplash.com/photo-1544016768-982d1554f0b9?auto=format&fit=crop&q=80&w=800", alt: "2023: On-time Milestone", size: "md:col-span-2 md:row-span-1" },
+            ].map((item) => (
+              <Tooltip key={item.id} content={item.alt} closeDelay={0}>
                 <motion.div
-                  key={index}
-                  variants={fadeInUp}
-                  className="flex gap-6 md:gap-12 items-start"
+                  whileHover={{ scale: 0.98 }}
+                  className={`relative overflow-hidden group border-2 border-white/10 ${item.size}`}
                 >
-                  <div className="flex-shrink-0">
-                    <div className="w-12 h-12 md:w-16 md:h-16 bg-white dark:bg-black border-4 border-white dark:border-black flex items-center justify-center rounded-full">
-                      <span className="font-black text-black dark:text-white text-sm md:text-base">{item.year}</span>
-                    </div>
-                  </div>
-                  <div className="flex-grow pt-2 md:pt-4">
-                    <p className="text-xl md:text-2xl font-bold text-white dark:text-black">
-                      {item.milestone}
-                    </p>
+                  <img src={item.img} alt={item.alt} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" />
+                  <div className="absolute inset-0 bg-black/40 group-hover:bg-transparent transition-colors duration-500"></div>
+                  <div className="absolute top-4 right-4 text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Info className="w-5 h-5" />
                   </div>
                 </motion.div>
-              ))}
-            </motion.div>
-          </motion.div>
+              </Tooltip>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* WHY CHOOSE US SECTION */}
-      <section className="py-20 md:py-32 border-t border-black/10 dark:border-white/10 bg-background">
-        <div className="max-w-6xl mx-auto px-4 md:px-6 lg:px-8">
+      {/* MEET OUR TEAM SECTION */}
+      <section className="py-24 md:py-40 border-t border-black/10 dark:border-white/10 bg-background overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
           <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-100px" }}
             variants={staggerContainer}
+            className="mb-16 md:mb-24"
           >
-            <motion.div variants={fadeInUp} className="mb-16 md:mb-20">
-              <h2 className="text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tighter mb-4 text-black dark:text-white">
-                Why Choose<br />
-                <span className="text-black/60 dark:text-white/60">GLOBEX</span>
-              </h2>
-              <div className="w-16 h-1 bg-black dark:bg-white"></div>
-            </motion.div>
-
-            <motion.div
-              variants={staggerContainer}
-              className="grid grid-cols-1 md:grid-cols-2 gap-8"
+            <motion.h2
+              variants={fadeInUp}
+              className="text-5xl md:text-7xl lg:text-8xl font-black uppercase tracking-tighter leading-tight text-black dark:text-white"
             >
-              {[
-                'Expert team with 10+ years of logistics experience',
-                'Real-time shipment tracking and notifications',
-                'Full insurance coverage for all shipments',
-                'Competitive rates with transparent pricing',
-                'Customs clearance and documentation support',
-                'Available 24/7 for customer support'
-              ].map((benefit, index) => (
-                <motion.div
-                  key={index}
-                  variants={fadeInUp}
-                  className="flex gap-4 items-start p-6"
-                >
-                  <Check className="w-6 h-6 text-black dark:text-white flex-shrink-0 mt-1" />
-                  <p className="text-lg text-black/80 dark:text-white/80 font-medium">{benefit}</p>
-                </motion.div>
-              ))}
-            </motion.div>
+              Meet Our<br />
+              <span className="text-accent-steel-blue">Expert Team</span>
+            </motion.h2>
+            <motion.div
+              variants={fadeInUp}
+              className="w-20 h-2 bg-accent-orange"
+            ></motion.div>
           </motion.div>
+
+          <TeamCarousel />
         </div>
       </section>
 
@@ -286,7 +281,7 @@ export const AboutPage: React.FC = () => {
             >
               Join Thousands<br />who trust GLOBEX
             </motion.h2>
-            
+
             <motion.p
               variants={fadeInUp}
               className="text-lg md:text-xl text-black/60 dark:text-white/60 mb-8 max-w-2xl mx-auto"
@@ -305,7 +300,7 @@ export const AboutPage: React.FC = () => {
               >
                 Start Shipping Now
               </Button>
-              
+
               <Button
                 as={RouterLink}
                 to="/contact"

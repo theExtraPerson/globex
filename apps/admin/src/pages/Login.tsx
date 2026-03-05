@@ -204,6 +204,14 @@ export const LoginPage: React.FC = () => {
           <p className="text-center text-xs text-gray-500 mt-3">
             All demo accounts use password: <code className="bg-gray-700/50 px-1 rounded">demo123</code>
           </p>
+          <div className="text-center mt-6">
+            <p className="text-sm text-gray-400">
+              New to the team?{' '}
+              <a href="/register" className="text-blue-400 hover:text-blue-300 font-medium transition-colors">
+                Create admin account
+              </a>
+            </p>
+          </div>
         </motion.div>
 
         {/* Footer */}

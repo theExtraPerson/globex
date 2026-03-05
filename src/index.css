@@ -1,7 +1,4 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black:wght@400&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
 @import "tailwindcss";
 @import 'leaflet/dist/leaflet.css';
 @import './styles/neumorphic.css';
@@ -9,44 +6,50 @@
 
 @utility clay-button {
   background: linear-gradient(145deg, theme('colors.gray.100'), theme('colors.white'));
-  box-shadow: 3px 3px 7px theme('colors.gray.300'), -5px -5px 10px theme('colors.secondary.200'); /* Light orange shadow */
+  box-shadow: 3px 3px 7px theme('colors.gray.300'), -5px -5px 10px theme('colors.secondary.200');
+  /* Light orange shadow */
   transition: all 0.2s ease;
-  
+
   &:hover {
-    box-shadow: 7px 7px 14px theme('colors.gray.300'), -7px -7px 14px theme('colors.secondary.300'); /* Slightly darker light orange on hover */
+    box-shadow: 7px 7px 14px theme('colors.gray.300'), -7px -7px 14px theme('colors.secondary.300');
+    /* Slightly darker light orange on hover */
     transform: translateY(-2px);
   }
-  
+
   &:active {
-    box-shadow: inset 5px 5px 10px theme('colors.gray.300'), inset -5px -5px 10px theme('colors.secondary.400'); /* Even darker light orange on active */
+    box-shadow: inset 5px 5px 10px theme('colors.gray.300'), inset -5px -5px 10px theme('colors.secondary.400');
+    /* Even darker light orange on active */
     transform: translateY(0);
   }
 }
 
 @utility clay-card {
   background: linear-gradient(145deg, theme('colors.gray.100'), theme('colors.white'));
-  box-shadow: 10px 10px 20px theme('colors.gray.200'), -10px -10px 20px theme('colors.secondary.200'); /* Light orange shadow */
+  box-shadow: 10px 10px 20px theme('colors.gray.200'), -10px -10px 20px theme('colors.secondary.200');
+  /* Light orange shadow */
 
   .dark & {
     background: linear-gradient(145deg, theme('colors.gray.800'), theme('colors.gray.900'));
-    box-shadow: 10px 10px 20px theme('colors.gray.950'), -10px -10px 20px theme('colors.primary.500'); /* Orange shadow for dark mode */
+    box-shadow: 10px 10px 20px theme('colors.gray.950'), -10px -10px 20px theme('colors.primary.500');
+    /* Orange shadow for dark mode */
   }
 }
 
 @utility clay-input {
   background: rgba(255, 255, 255, 0.05);
   color: theme('colors.orange.500');
-  -webkit-text-fill-color: theme('colors.orange.500'); /* ensures orange input even when autofilled */
+  -webkit-text-fill-color: theme('colors.orange.500');
+  /* ensures orange input even when autofilled */
   border-radius: theme('borderRadius.lg');
   box-shadow: inset 3px 3px 6px rgba(0, 0, 0, 0.1),
-              inset -3px -3px 6px rgba(255, 255, 255, 0.6);
+    inset -3px -3px 6px rgba(255, 255, 255, 0.6);
   transition: all 0.2s ease-in-out;
 }
 
 .clay-input:hover,
 .clay-input:focus-within {
   box-shadow: inset 2px 2px 5px rgba(234, 88, 12, 0.3),
-              inset -2px -2px 5px rgba(255, 255, 255, 0.7);
+    inset -2px -2px 5px rgba(255, 255, 255, 0.7);
   border: 1px solid theme('colors.orange.400');
   color: theme('colors.orange.500');
   -webkit-text-fill-color: theme('colors.orange.500');
@@ -55,23 +58,27 @@
 
 @utility clay-dark-button {
   background: linear-gradient(145deg, theme('colors.gray.800'), theme('colors.gray.900'));
-  box-shadow: 5px 5px 10px theme('colors.gray.950'), -5px -5px 10px theme('colors.primary.500'); /* Orange shadow for dark mode */
+  box-shadow: 5px 5px 10px theme('colors.gray.950'), -5px -5px 10px theme('colors.primary.500');
+  /* Orange shadow for dark mode */
   transition: all 0.2s ease;
-  
+
   &:hover {
-    box-shadow: 7px 7px 14px theme('colors.gray.950'), -7px -7px 14px theme('colors.primary.600'); /* Slightly darker orange on hover */
+    box-shadow: 7px 7px 14px theme('colors.gray.950'), -7px -7px 14px theme('colors.primary.600');
+    /* Slightly darker orange on hover */
     transform: translateY(-2px);
   }
-  
+
   &:active {
-    box-shadow: inset 5px 5px 10px theme('colors.gray.950'), inset -5px -5px 10px theme('colors.primary.700'); /* Even darker orange on active */
+    box-shadow: inset 5px 5px 10px theme('colors.gray.950'), inset -5px -5px 10px theme('colors.primary.700');
+    /* Even darker orange on active */
     transform: translateY(0);
   }
 }
 
 @utility clay-dark-card {
   background: linear-gradient(145deg, theme('colors.gray.800'), theme('colors.gray.900'));
-  box-shadow: 10px 10px 20px theme('colors.gray.950'), -10px -10px 20px theme('colors.primary.500'); /* Orange shadow for dark mode */
+  box-shadow: 10px 10px 20px theme('colors.gray.950'), -10px -10px 20px theme('colors.primary.500');
+  /* Orange shadow for dark mode */
 }
 
 /* @utility clay-dark-input {
@@ -80,17 +87,25 @@
 } */
 
 @utility glass-card-grey-blue {
-  background: rgba(107, 114, 128, 0.1); /* bg-gray-500/10 */
+  background: rgba(107, 114, 128, 0.1);
+  /* bg-gray-500/10 */
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(156, 163, 175, 0.2); /* border-gray-400/20 */
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08); /* light shadow */
-  color: theme('colors.blue.600'); /* default text color blue */
+  border: 1px solid rgba(156, 163, 175, 0.2);
+  /* border-gray-400/20 */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+  /* light shadow */
+  color: theme('colors.blue.600');
+  /* default text color blue */
 
   .dark & {
-    background: rgba(31, 41, 55, 0.2); /* dark:bg-gray-800/20 */
-    border: 1px solid rgba(75, 85, 99, 0.3); /* dark:border-gray-600/30 */
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.15); /* dark shadow */
-    color: theme('colors.blue.400'); /* dark text color blue */
+    background: rgba(31, 41, 55, 0.2);
+    /* dark:bg-gray-800/20 */
+    border: 1px solid rgba(75, 85, 99, 0.3);
+    /* dark:border-gray-600/30 */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.15);
+    /* dark shadow */
+    color: theme('colors.blue.400');
+    /* dark text color blue */
   }
 }
 
@@ -98,12 +113,12 @@
   background: rgba(0, 0, 0, 0.3);
   color: theme('colors.orange.500');
   -webkit-text-fill-color: theme('colors.orange.500');
-  box-shadow: inset 3px 3px 6px rgba(0,0,0,0.6), inset -3px -3px 6px rgba(234,88,12,0.2);
+  box-shadow: inset 3px 3px 6px rgba(0, 0, 0, 0.6), inset -3px -3px 6px rgba(234, 88, 12, 0.2);
 }
 
 .dark .clay-input:hover,
 .dark .clay-input:focus-within {
-  box-shadow: inset 2px 2px 5px rgba(0,0,0,0.8), inset -2px -2px 5px rgba(234,88,12,0.4);
+  box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.8), inset -2px -2px 5px rgba(234, 88, 12, 0.4);
   border: 1px solid theme('colors.orange.500');
   color: theme('colors.orange.500');
   -webkit-text-fill-color: theme('colors.orange.500');
@@ -126,7 +141,8 @@
 .dark .clay-input:-webkit-autofill:hover,
 .dark .clay-input:-webkit-autofill:focus {
   -webkit-box-shadow: 0 0 0px 1000px transparent inset !important;
-  -webkit-text-fill-color: #f97316 !important; /* orange input text */
+  -webkit-text-fill-color: #f97316 !important;
+  /* orange input text */
   background-clip: text !important;
   transition: background-color 9999s ease-in-out 0s;
 }
@@ -134,21 +150,21 @@
 /* Label styling (gray/black in both themes) */
 .clay-input label,
 [data-slot="label"],
-input + label,
-select + label {
+input+label,
+select+label {
   color: theme('colors.gray.800') !important;
 }
 
 .dark .clay-input label,
 .dark [data-slot="label"],
-.dark input + label,
-.dark select + label {
+.dark input+label,
+.dark select+label {
   color: theme('colors.gray.300') !important;
 }
 
 body {
   font-family: 'Poppins', sans-serif;
-  font-weight: 300;
+  font-weight: 400;
 }
 
 .brutalist-text {
@@ -260,9 +276,12 @@ body {
 
 /* Floating animation keyframes */
 @keyframes float {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0px);
   }
+
   50% {
     transform: translateY(-10px);
   }
@@ -274,65 +293,64 @@ body {
 
 /* Glow effect for center card */
 .center-card-glow {
-  box-shadow: 
+  box-shadow:
     0 0 20px rgba(59, 130, 246, 0.3),
     0 0 40px rgba(59, 130, 246, 0.2),
     0 0 80px rgba(59, 130, 246, 0.1);
 }
 
 .dark .center-card-glow {
-  box-shadow: 
+  box-shadow:
     0 0 20px rgba(59, 130, 246, 0.5),
     0 0 40px rgba(59, 130, 246, 0.3),
     0 0 80px rgba(59, 130, 246, 0.2);
 }
 
-/* Cal Sans Brutalist Typography */
 .cal-sans {
-  font-family: "Inter", sans-serif;
+  font-family: 'Poppins', sans-serif;
 }
 
 /* Brutalist Heading Styles */
 .brutalist-heading {
-  font-family: "Inter", sans-serif;
-  font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: -0.02em;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
 }
 
 .brutalist-heading-xl {
-  font-family: 'Inter', sans-serif;
-  font-weight: 700;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
   font-size: clamp(3rem, 8vw, 8rem);
-  line-height: 0.85;
-  letter-spacing: -0.03em;
+  line-height: 1;
+  letter-spacing: -0.02em;
   text-transform: none;
 }
 
 .brutalist-heading-lg {
-  font-family: "Inter", sans-serif;
-  font-weight: 700;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
   font-size: clamp(2.5rem, 6vw, 5rem);
-  line-height: 0.9;
-  letter-spacing: -0.025em;
-  text-transform: none;
-}
-
-.brutalist-heading-md {
-  font-family: "Inter", sans-serif;
-  font-weight: 700;
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  line-height: 0.95;
+  line-height: 1;
   letter-spacing: -0.02em;
   text-transform: none;
 }
 
-.brutalist-heading-sm {
-  font-family: "Inter", sans-serif;
-  font-weight: 700;
-  font-size: clamp(1.5rem, 4vw, 2.5rem);
-  line-height: 1;
+.brutalist-heading-md {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.1;
   letter-spacing: -0.015em;
+  text-transform: none;
+}
+
+.brutalist-heading-sm {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
   text-transform: none;
 }
 
@@ -340,8 +358,8 @@ body {
 .brutalist-text {
   text-transform: uppercase;
   font-variant: normal;
-  letter-spacing: 0.05em;
-  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.1em;
+  font-family: 'Poppins', sans-serif;
 }
 
 .small-caps {
@@ -358,20 +376,18 @@ body {
 
 /* Freight Footer Effects */
 .freight-footer {
-  background: 
+  background:
     radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
     radial-gradient(circle at 80% 20%, rgba(249, 115, 22, 0.1) 0%, transparent 50%),
     radial-gradient(circle at 40% 40%, rgba(100, 116, 139, 0.05) 0%, transparent 50%);
 }
 
 .shipping-route {
-  background: repeating-linear-gradient(
-    90deg,
-    transparent,
-    transparent 10px,
-    rgba(59, 130, 246, 0.1) 10px,
-    rgba(59, 130, 246, 0.1) 20px
-  );
+  background: repeating-linear-gradient(90deg,
+      transparent,
+      transparent 10px,
+      rgba(59, 130, 246, 0.1) 10px,
+      rgba(59, 130, 246, 0.1) 20px);
   animation: moveRoute 20s linear infinite;
 }
 
@@ -379,6 +395,7 @@ body {
   0% {
     background-position: 0 0;
   }
+
   100% {
     background-position: 200px 0;
   }

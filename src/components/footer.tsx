@@ -13,7 +13,7 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="bg-background border-t border-accent-blue/20 dark:border-accent-orange/20">
+    <footer className="footer-brutal bg-background border-t-[4px] border-black dark:border-white">
       {/* Main Footer Content */}
       <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-20 md:py-24">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 md:gap-8 mb-16">
@@ -24,40 +24,35 @@ export const Footer: React.FC = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 bg-gradient-to-br from-accent-blue to-accent-orange border-2 border-accent-blue dark:border-accent-orange flex items-center justify-center">
-                <span className="text-white font-black text-xs">GX</span>
+            <div className="flex items-center gap-3 mb-8 group cursor-pointer">
+              <div className="w-12 h-12 bg-black dark:bg-white flex items-center justify-center border-[3px] border-black dark:border-white group-hover:bg-accent-orange transition-colors duration-300">
+                <span className="text-white dark:text-black font-black text-sm">GX</span>
               </div>
-              <span className="font-black text-lg uppercase tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-accent-blue to-accent-orange">GLOBEX</span>
+              <span className="font-black text-2xl uppercase tracking-tighter text-black dark:text-white">GLOBEX</span>
             </div>
-            <p className="text-sm text-accent-gray dark:text-gray-400 leading-relaxed mb-6">
-              International freight solutions connecting Canada and Uganda. Reliable, transparent, innovative.
+            <p className="text-sm font-medium text-black/60 dark:text-white/60 leading-relaxed mb-8 max-w-xs">
+              International freight solutions connecting Canada and Uganda. Reliable, transparent, innovative logistics.
             </p>
-            
+
             {/* Social Links */}
             <div className="flex gap-4">
               {[
-                { icon: Facebook, label: 'Facebook', color: 'accent-blue' },
-                { icon: Twitter, label: 'Twitter', color: 'accent-orange' },
-                { icon: Linkedin, label: 'LinkedIn', color: 'accent-blue' },
-                { icon: Instagram, label: 'Instagram', color: 'accent-orange' }
+                { icon: Facebook, label: 'Facebook' },
+                { icon: Twitter, label: 'Twitter' },
+                { icon: Linkedin, label: 'LinkedIn' },
+                { icon: Instagram, label: 'Instagram' }
               ].map((social) => {
                 const Icon = social.icon;
-                const isBlue = social.color === 'accent-blue';
                 return (
                   <motion.a
                     key={social.label}
                     href="#"
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                    className={`w-10 h-10 flex items-center justify-center border-2 transition-colors duration-200 ${
-                      isBlue
-                        ? 'border-accent-blue/40 text-accent-blue hover:border-accent-blue hover:bg-blue-50 dark:hover:bg-blue-950/30'
-                        : 'border-accent-orange/40 text-accent-orange hover:border-accent-orange hover:bg-orange-50 dark:hover:bg-orange-950/30'
-                    }`}
+                    whileHover={{ y: -4, backgroundColor: '#F56200', color: '#fff' }}
+                    whileTap={{ scale: 0.95 }}
+                    className="w-11 h-11 flex items-center justify-center border-[3px] border-black dark:border-white text-black dark:text-white transition-all duration-300 shadow-brutal-sm"
                     title={social.label}
                   >
-                    <Icon className="w-4 h-4" />
+                    <Icon className="w-5 h-5" />
                   </motion.a>
                 );
               })}
@@ -78,6 +73,7 @@ export const Footer: React.FC = () => {
               {[
                 { name: 'Home', path: '/' },
                 { name: 'About Us', path: '/about' },
+                { name: 'FAQ', path: '/faq' },
                 { name: 'Track Shipment', path: '/tracking' },
                 { name: 'New Shipment', path: '/new-shipment' },
                 { name: 'Dashboard', path: '/dashboard' }
@@ -157,26 +153,25 @@ export const Footer: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="py-12 md:py-16 border-y border-accent-blue/20 dark:border-accent-orange/20 mb-12 bg-gradient-to-r from-accent-blue/5 to-accent-orange/5 dark:from-accent-blue/10 dark:to-accent-orange/10 px-6 rounded-lg"
+          className="py-16 md:py-24 border-y-[3px] border-black dark:border-white mb-16 bg-accent-off-white dark:bg-slate-900/50 px-8 flex flex-col md:flex-row items-center justify-between gap-12"
         >
-          <div className="max-w-2xl">
-            <h3 className="text-2xl md:text-3xl font-bebas font-black uppercase tracking-tight mb-3 text-transparent bg-clip-text bg-gradient-to-r from-accent-blue to-accent-orange">
-              Stay Updated
+          <div className="max-w-xl text-center md:text-left">
+            <h3 className="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-4 text-black dark:text-white">
+              Stay <span className="text-accent-orange">Updated.</span>
             </h3>
-            <p className="text-sm text-accent-gray dark:text-gray-400 mb-6">
-              Subscribe to shipping tips and updates delivered to your inbox.
+            <p className="text-base font-medium text-black/60 dark:text-white/60">
+              Get logistics insights and express shipping tips directly to your inbox.
             </p>
-            <div className="flex gap-3">
-              <input
-                type="email"
-                placeholder="your@email.com"
-                className="flex-1 px-4 py-3 text-sm bg-white dark:bg-slate-800 border-2 border-accent-blue/30 dark:border-accent-blue/40 text-accent-gray dark:text-gray-300 placeholder-accent-gray/50 dark:placeholder-gray-500 focus:outline-none focus:border-accent-blue focus:dark:border-accent-blue hover:border-accent-blue/50"
-              />
-              <button className="px-6 py-3 bg-accent-orange hover:bg-accent-orange/90 text-white font-black uppercase text-sm tracking-wider transition-colors duration-200 flex items-center gap-2 border-2 border-accent-orange">
-                <span>Subscribe</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+          </div>
+          <div className="flex w-full max-w-md gap-0 border-[3px] border-black dark:border-white shadow-brutal">
+            <input
+              type="email"
+              placeholder="YOUR@EMAIL.COM"
+              className="flex-1 px-6 py-4 text-sm font-bold bg-white dark:bg-slate-800 text-black dark:text-white placeholder-black/30 focus:outline-none uppercase"
+            />
+            <button className="px-8 py-4 bg-black dark:bg-white text-white dark:text-black font-black uppercase text-sm tracking-[0.2em] hover:bg-accent-orange transition-colors duration-300 border-l-[3px] border-black dark:border-white">
+              JOIN
+            </button>
           </div>
         </motion.div>
 
@@ -185,20 +180,37 @@ export const Footer: React.FC = () => {
           <p className="text-xs text-accent-gray/70 dark:text-gray-500">
             &copy; {currentYear} GlobEx Freight Shipping. All rights reserved.
           </p>
-          
+
           <div className="flex gap-8 text-xs">
-            <a href="#" className="text-accent-gray/70 dark:text-gray-500 hover:text-accent-blue dark:hover:text-accent-blue transition-colors duration-200">
+            <Link as={RouterLink} to="/privacy-policy" className="text-accent-gray/70 dark:text-gray-500 hover:text-accent-blue dark:hover:text-accent-blue transition-colors duration-200">
               Privacy Policy
-            </a>
-            <a href="#" className="text-accent-gray/70 dark:text-gray-500 hover:text-accent-orange dark:hover:text-accent-orange transition-colors duration-200">
+            </Link>
+            <Link as={RouterLink} to="/terms" className="text-accent-gray/70 dark:text-gray-500 hover:text-accent-orange dark:hover:text-accent-orange transition-colors duration-200">
               Terms & Conditions
-            </a>
-            <a href="#" className="text-accent-gray/70 dark:text-gray-500 hover:text-accent-blue dark:hover:text-accent-blue transition-colors duration-200">
-              Accessibility
-            </a>
+            </Link>
+            <Link as={RouterLink} to="/shipping-terms" className="text-accent-gray/70 dark:text-gray-500 hover:text-accent-blue dark:hover:text-accent-blue transition-colors duration-200">
+              Shipping Terms
+            </Link>
+            <Link as={RouterLink} to="/refund-policy" className="text-accent-gray/70 dark:text-gray-500 hover:text-accent-orange dark:hover:text-accent-orange transition-colors duration-200">
+              Refunds
+            </Link>
           </div>
         </div>
       </div>
+      <style>{`
+        .shadow-brutal-sm {
+          box-shadow: 4px 4px 0px 0px rgba(0,0,0,1);
+        }
+        .dark .shadow-brutal-sm {
+          box-shadow: 4px 4px 0px 0px rgba(255,255,255,0.2);
+        }
+        .shadow-brutal {
+          box-shadow: 8px 8px 0px 0px rgba(0,0,0,1);
+        }
+        .dark .shadow-brutal {
+          box-shadow: 8px 8px 0px 0px rgba(255,255,255,0.2);
+        }
+      `}</style>
     </footer>
   );
 };

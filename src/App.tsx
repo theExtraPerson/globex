@@ -14,7 +14,16 @@ import { DocumentsPage } from './pages/documents';
 import { SettingsPage } from './pages/settings';
 import { NewShipmentPage } from './pages/new-shipment';
 import { WarehouseOperationsPage } from './pages/warehouse-operations';
-import NotificationTestPage from './pages/notification-test';
+import { PaymentPage } from './pages/payment';
+import { FAQPage } from './pages/faq';
+import {
+  PrivacyPolicy,
+  TermsOfService,
+  ShippingTerms,
+  RefundPolicy
+} from './pages/legal';
+
+import PrivateRoute from './components/auth/PrivateRoute';
 
 function App() {
   return (
@@ -25,17 +34,26 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
-          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/faq" element={<FAQPage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<TermsOfService />} />
+          <Route path="/shipping-terms" element={<ShippingTerms />} />
+          <Route path="/refund-policy" element={<RefundPolicy />} />
+
+          {/* Protected Routes */}
+          <Route path="/dashboard" element={<PrivateRoute><DashboardPage /></PrivateRoute>} />
           <Route path="/tracking" element={<TrackingPage />} />
           <Route path="/tracking/:trackingNumber" element={<TrackingPage />} />
+          <Route path="/invoices" element={<PrivateRoute><InvoicesPage /></PrivateRoute>} />
+          <Route path="/payment/:invoiceId" element={<PrivateRoute><PaymentPage /></PrivateRoute>} />
+          <Route path="/documents" element={<PrivateRoute><DocumentsPage /></PrivateRoute>} />
+          <Route path="/settings" element={<PrivateRoute><SettingsPage /></PrivateRoute>} />
+          <Route path="/new-shipment" element={<PrivateRoute><NewShipmentPage /></PrivateRoute>} />
+          <Route path="/warehouse" element={<PrivateRoute><WarehouseOperationsPage /></PrivateRoute>} />
+
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/about" element={<AboutPage />} />
-          <Route path="/invoices" element={<InvoicesPage />} />
-          <Route path="/documents" element={<DocumentsPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="/new-shipment" element={<NewShipmentPage />} />
-          <Route path="/warehouse" element={<WarehouseOperationsPage />} />
-          <Route path="/notification-test" element={<NotificationTestPage />} />
+
           {/* Catch-all route for 404 handling */}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

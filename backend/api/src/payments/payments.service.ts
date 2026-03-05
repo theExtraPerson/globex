@@ -1,36 +1,53 @@
 import { Injectable, BadRequestException, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { StripeService } from './providers/stripe.service';
+import { FlutterwaveService } from './providers/flutterwave.service';
+import { MomoService } from './providers/momo.service';
 import {
   PaymentIntentCreateRequest,
   PaymentIntentResponse,
   CheckoutSessionCreateRequest,
   CheckoutSessionResponse,
+  IPaymentProvider,
 } from './interfaces/payment-provider.interface';
 import { PaymentCurrency } from './dto/payment.dto';
+import { PaymentStatus } from '@prisma/client';
 
 @Injectable()
 export class PaymentsService {
   constructor(
     private prisma: PrismaService,
+    private configService: ConfigService,
     private stripeService: StripeService,
-  ) {}
+    private flutterwaveService: FlutterwaveService,
+    private momoService: MomoService,
+  ) { }
+
+  private getProvider(currency: string, providerHint?: string): IPaymentProvider {
+    if (providerHint === 'MOMO') return this.momoService;
+    if (providerHint === 'FLUTTERWAVE') return this.flutterwaveService;
+    if (providerHint === 'STRIPE') return this.stripeService;
+
+    // Default routing
+    return currency === 'UGX' ? this.flutterwaveService : this.stripeService;
+  }
 
   /**
-   * Create a payment intent for direct charge (mobile SDK, custom forms)
-   * Used for Stripe Payment Element, Apple Pay, Google Pay
+   * Create a payment intent for direct charge
    */
   async createPaymentIntent(
     invoiceId: string,
     userId: string,
     amount: number,
     currency: PaymentCurrency,
+    providerHint?: string,
+    metadata?: Record<string, any>,
   ): Promise<PaymentIntentResponse> {
-    // Verify invoice exists and belongs to user
     const invoice = await this.validateInvoice(invoiceId, userId);
+    const provider = this.getProvider(currency, providerHint);
 
-    // Create payment intent with Stripe
-    const intent = await this.stripeService.createPaymentIntent({
+    const intent = await provider.createPaymentIntent({
       amount,
       currency,
       invoiceId,
@@ -38,22 +55,23 @@ export class PaymentsService {
       metadata: {
         userId,
         invoiceNumber: invoice.invoiceNumber,
+        ...metadata,
       },
     });
 
-    // Store payment record in database
     await this.prisma.payment.create({
       data: {
         invoiceId,
         userId,
-        provider: 'STRIPE',
+        provider: providerHint || (currency === 'UGX' ? 'FLUTTERWAVE' : 'STRIPE'),
         transactionId: intent.id,
         amount,
         currency,
-        status: 'PENDING',
+        status: PaymentStatus.PENDING,
         metadata: {
           clientSecret: intent.clientSecret,
           intentId: intent.id,
+          ...metadata,
         },
       },
     });
@@ -63,7 +81,6 @@ export class PaymentsService {
 
   /**
    * Create a checkout session for hosted payment page
-   * User is redirected to Stripe-hosted page
    */
   async createCheckoutSession(
     invoiceId: string,
@@ -73,12 +90,12 @@ export class PaymentsService {
     customerEmail: string,
     successUrl: string,
     cancelUrl: string,
+    providerHint?: string,
   ): Promise<CheckoutSessionResponse> {
-    // Verify invoice
     const invoice = await this.validateInvoice(invoiceId, userId);
+    const provider = this.getProvider(currency, providerHint);
 
-    // Create session
-    const session = await this.stripeService.createCheckoutSession({
+    const session = await provider.createCheckoutSession({
       invoiceId,
       amount,
       currency,
@@ -92,16 +109,15 @@ export class PaymentsService {
       },
     });
 
-    // Store payment record
     await this.prisma.payment.create({
       data: {
         invoiceId,
         userId,
-        provider: 'STRIPE',
+        provider: providerHint || (currency === 'UGX' ? 'FLUTTERWAVE' : 'STRIPE'),
         transactionId: session.id,
         amount,
         currency,
-        status: 'PENDING',
+        status: PaymentStatus.PENDING,
         metadata: {
           sessionId: session.id,
           url: session.url,
@@ -113,24 +129,17 @@ export class PaymentsService {
   }
 
   /**
-   * Handle webhook from Stripe and update invoice status
+   * Handle webhook from a payment provider
    */
-  async handleStripeWebhook(event: any): Promise<void> {
-    // Parse webhook event
-    const payload = this.stripeService.parseWebhookEvent(event);
+  async handleWebhook(providerName: 'STRIPE' | 'FLUTTERWAVE' | 'MOMO', event: any): Promise<void> {
+    const provider = this.getProvider('', providerName);
+    const payload = provider.parseWebhookEvent(event);
 
-    if (!payload) {
-      return; // Event not handled
-    }
+    if (!payload) return;
 
-    // Find payment record by transaction ID
     const payment = await this.prisma.payment.findFirst({
-      where: {
-        transactionId: payload.transactionId,
-      },
-      include: {
-        invoice: true,
-      },
+      where: { transactionId: payload.transactionId },
+      include: { invoice: true },
     });
 
     if (!payment) {
@@ -138,104 +147,53 @@ export class PaymentsService {
       return;
     }
 
-    // Update payment status
+    const currentMetadata = (payment.metadata as any) || {};
+
     await this.prisma.payment.update({
       where: { id: payment.id },
       data: {
-        status: payload.status.toUpperCase(),
+        status: payload.status.toUpperCase() as PaymentStatus,
         metadata: {
-          ...payment.metadata,
-          stripeEventType: event.type,
+          ...currentMetadata,
+          providerEvent: event.type || 'webhook',
           processedAt: new Date().toISOString(),
         },
       },
     });
 
-    // If payment succeeded, update invoice
     if (payload.status === 'succeeded') {
       await this.prisma.invoice.update({
         where: { id: payment.invoiceId },
         data: {
           status: 'PAID',
           paidAt: new Date(),
-          paymentMethod: 'STRIPE',
+          paymentMethod: providerName,
         },
       });
-
-      // TODO: Trigger payment confirmation notification
-      // await this.notificationsService.sendPaymentConfirmation(payment.userId, payment.invoiceId);
     }
 
-    // If payment failed, update invoice
     if (payload.status === 'failed') {
       await this.prisma.invoice.update({
         where: { id: payment.invoiceId },
-        data: {
-          status: 'PAYMENT_FAILED',
-        },
+        data: { status: 'PAYMENT_FAILED' },
       });
-
-      // TODO: Trigger payment failure notification
-      // await this.notificationsService.sendPaymentFailed(payment.userId, payment.invoiceId);
     }
   }
 
   /**
-   * Get payment status by ID
+   * Verify Flutterwave webhook signature
    */
-  async getPaymentStatus(paymentId: string, userId: string) {
-    const payment = await this.prisma.payment.findFirst({
-      where: {
-        id: paymentId,
-        userId,
-      },
-      include: {
-        invoice: true,
-      },
-    });
-
-    if (!payment) {
-      throw new UnauthorizedException('Payment not found or access denied');
-    }
-
-    return payment;
+  verifyFlutterwaveWebhook(payload: string, signature: string): boolean {
+    return this.flutterwaveService.verifyWebhook(payload, signature);
   }
 
   /**
-   * Get all payments for a user
+   * Verify MoMo webhook signature
    */
-  async getUserPayments(userId: string, limit = 20, offset = 0) {
-    const [payments, total] = await Promise.all([
-      this.prisma.payment.findMany({
-        where: { userId },
-        include: { invoice: true },
-        orderBy: { createdAt: 'desc' },
-        take: limit,
-        skip: offset,
-      }),
-      this.prisma.payment.count({ where: { userId } }),
-    ]);
-
-    return {
-      payments,
-      total,
-      limit,
-      offset,
-    };
+  verifyMomoWebhook(payload: string, signature: string): boolean {
+    return this.momoService.verifyWebhook(payload, signature);
   }
 
-  /**
-   * Get all payments for an invoice
-   */
-  async getInvoicePayments(invoiceId: string, userId: string) {
-    // Verify user access to invoice
-    await this.validateInvoice(invoiceId, userId);
-
-    return this.prisma.payment.findMany({
-      where: { invoiceId },
-      orderBy: { createdAt: 'desc' },
-    });
-  }
 
   /**
    * Request refund for a payment
@@ -245,7 +203,7 @@ export class PaymentsService {
       where: {
         id: paymentId,
         userId,
-        status: 'SUCCEEDED',
+        status: PaymentStatus.SUCCEEDED,
       },
     });
 
@@ -254,18 +212,17 @@ export class PaymentsService {
     }
 
     try {
-      const refund = await this.stripeService.refundPayment(
-        payment.transactionId,
-        amount,
-      );
+      const provider = payment.provider === 'FLUTTERWAVE' ? this.flutterwaveService : this.stripeService;
+      const refund = await provider.refundPayment(payment.transactionId, amount);
 
-      // Update payment status to refunded
+      const currentMetadata = (payment.metadata as any) || {};
+
       await this.prisma.payment.update({
         where: { id: paymentId },
         data: {
-          status: 'REFUNDED',
+          status: PaymentStatus.REFUNDED,
           metadata: {
-            ...payment.metadata,
+            ...currentMetadata,
             refundId: refund.id,
             refundedAmount: amount || payment.amount,
             refundedAt: new Date().toISOString(),
@@ -280,65 +237,105 @@ export class PaymentsService {
   }
 
   /**
-   * Get payment statistics for dashboard
+   * Get statistics
    */
   async getPaymentStats(userId?: string) {
     const where = userId ? { userId } : {};
 
-    const [total, succeeded, failed, pending] = await Promise.all([
+    const [totalAgg, succeeded, failed, pending] = await Promise.all([
       this.prisma.payment.aggregate({
         where,
         _sum: { amount: true },
-      }),
-      this.prisma.payment.aggregate({
-        where: { ...where, status: 'SUCCEEDED' },
-        _sum: { amount: true },
-      }),
-      this.prisma.payment.aggregate({
-        where: { ...where, status: 'FAILED' },
         _count: true,
       }),
-      this.prisma.payment.aggregate({
-        where: { ...where, status: 'PENDING' },
-        _count: true,
+      this.prisma.payment.findMany({
+        where: { ...where, status: PaymentStatus.SUCCEEDED },
+      }),
+      this.prisma.payment.count({
+        where: { ...where, status: PaymentStatus.FAILED },
+      }),
+      this.prisma.payment.count({
+        where: { ...where, status: PaymentStatus.PENDING },
       }),
     ]);
 
+    const totalRevenue = succeeded.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
+
     return {
-      totalRevenue: succeeded._sum.amount || 0,
-      totalAttempts: total._count,
-      successfulPayments: succeeded._count,
-      failedPayments: failed._count,
-      pendingPayments: pending._count,
+      totalRevenue,
+      totalAttempts: totalAgg._count,
+      successfulPayments: succeeded.length,
+      failedPayments: failed,
+      pendingPayments: pending,
     };
   }
 
   /**
-   * Validate that invoice exists and user has access
+   * Get payment details
+   */
+  async getPaymentStatus(paymentId: string, userId: string) {
+    const payment = await this.prisma.payment.findFirst({
+      where: { id: paymentId, userId },
+      include: { invoice: true },
+    });
+    if (!payment) throw new UnauthorizedException('Payment not found');
+    return payment;
+  }
+
+  /**
+   * Get user payments
+   */
+  async getUserPayments(userId: string, limit = 20, offset = 0) {
+    const [payments, total] = await Promise.all([
+      this.prisma.payment.findMany({
+        where: { userId },
+        include: { invoice: true },
+        orderBy: { createdAt: 'desc' },
+        take: limit,
+        skip: offset,
+      }),
+      this.prisma.payment.count({ where: { userId } }),
+    ]);
+    return { payments, total, limit, offset };
+  }
+
+  /**
+   * Get invoice payments
+   */
+  async getInvoicePayments(invoiceId: string, userId: string) {
+    await this.validateInvoice(invoiceId, userId);
+    return this.prisma.payment.findMany({
+      where: { invoiceId },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  /**
+   * Validate invoice
    */
   private async validateInvoice(invoiceId: string, userId: string) {
     const invoice = await this.prisma.invoice.findFirst({
-      where: {
-        id: invoiceId,
-        userId,
-      },
+      where: { id: invoiceId, userId },
     });
 
-    if (!invoice) {
-      throw new UnauthorizedException('Invoice not found or access denied');
-    }
-
-    if (invoice.status === 'PAID') {
-      throw new BadRequestException('Invoice is already paid');
-    }
+    if (!invoice) throw new UnauthorizedException('Invoice not found');
+    if (invoice.status === 'PAID') throw new BadRequestException('Invoice is already paid');
 
     return invoice;
   }
 
   /**
-   * Get Stripe publishable key for frontend
+   * Get MoMo transaction status from provider
    */
+  async getMomoStatus(referenceId: string) {
+    return this.momoService.getPaymentIntentStatus(referenceId);
+  }
+
   getStripePublishableKey(): string {
     return this.stripeService.getPublishableKey();
+  }
+
+  getFlutterwavePublicKey(): string {
+    return this.configService.get<string>('FLUTTERWAVE_PUBLIC_KEY');
   }
 }

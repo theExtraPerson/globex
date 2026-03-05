@@ -29,6 +29,7 @@ model User {
   invoices      Invoice[]
   payments      Payment[]
   notifications Notification[]
+  savedAddresses SavedAddress[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -275,4 +276,24 @@ enum NotificationType {
   SUCCESS
   WARNING
   DANGER
+}
+
+// ========== SAVED ADDRESSES ==========
+model SavedAddress {
+  id       String @id @default(cuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  label     String  // e.g. "Home", "Office", "Warehouse"
+  address   String
+  city      String
+  country   String
+  phone     String?
+  isDefault Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([isDefault])
 }

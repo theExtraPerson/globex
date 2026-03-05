@@ -1,4 +1,5 @@
-import { getNotificationService } from './notification.service';
+import { Injectable, Logger } from '@nestjs/common';
+import { NotificationService } from './notification.service';
 
 /**
  * ShipmentEventHandler integrates Socket.io events with email notifications
@@ -41,7 +42,9 @@ interface DeliveryReminderEvent {
   timestamp: Date;
 }
 
-class ShipmentEventHandler {
+@Injectable()
+export class ShipmentEventHandler {
+  private logger = new Logger('ShipmentEventHandler');
   private emailOnStatusChange = [
     'DISPATCHED',
     'IN_TRANSIT',
@@ -50,20 +53,16 @@ class ShipmentEventHandler {
     'CUSTOMS_CLEARED',
   ];
 
+  constructor(private notificationService: NotificationService) { }
+
   /**
    * Handle shipment created event
    */
   async handleShipmentCreated(event: ShipmentCreatedEvent): Promise<void> {
-    const notificationService = getNotificationService();
-    if (!notificationService) {
-      console.warn('⚠️ Notification service not available for shipment created event');
-      return;
-    }
-
     try {
-      console.log('📤 Processing shipment created event:', event.trackingNumber);
-      
-      const result = await notificationService.sendNotification({
+      this.logger.log(`📤 Processing shipment created event: ${event.trackingNumber}`);
+
+      const result = await this.notificationService.sendNotification({
         email: event.recipientEmail,
         type: 'shipment_created',
         trackingNumber: event.trackingNumber,
@@ -89,25 +88,16 @@ class ShipmentEventHandler {
    * Handle shipment status update event
    */
   async handleShipmentStatusUpdate(event: ShipmentUpdateEvent): Promise<void> {
-    const notificationService = getNotificationService();
-    if (!notificationService) {
-      console.warn('⚠️ Notification service not available for status update event');
-      return;
-    }
-
     // Only send email for significant status changes
     if (!this.emailOnStatusChange.includes(event.newStatus)) {
-      console.log(`⏭️ Skipping email for status ${event.newStatus} (not in email list)`);
+      this.logger.log(`⏭️ Skipping email for status ${event.newStatus} (not in email list)`);
       return;
     }
 
     try {
-      console.log('📤 Processing status update event:', {
-        trackingNumber: event.trackingNumber,
-        newStatus: event.newStatus,
-      });
+      this.logger.log(`📤 Processing status update event: ${event.trackingNumber} → ${event.newStatus}`);
 
-      const result = await notificationService.sendNotification({
+      const result = await this.notificationService.sendNotification({
         email: event.recipientEmail,
         type: 'status_update',
         trackingNumber: event.trackingNumber,
@@ -133,29 +123,20 @@ class ShipmentEventHandler {
    * Handle delivery reminder event
    */
   async handleDeliveryReminder(event: DeliveryReminderEvent): Promise<void> {
-    const notificationService = getNotificationService();
-    if (!notificationService) {
-      console.warn('⚠️ Notification service not available for delivery reminder event');
-      return;
-    }
-
     // Only send reminder for significant time windows
     const sendReminder = event.hoursUntilDelivery === 24 ||
-                        event.hoursUntilDelivery === 6 ||
-                        event.hoursUntilDelivery === 1;
+      event.hoursUntilDelivery === 6 ||
+      event.hoursUntilDelivery === 1;
 
     if (!sendReminder) {
-      console.log(`⏭️ Skipping reminder for ${event.hoursUntilDelivery} hours until delivery`);
+      this.logger.log(`⏭️ Skipping reminder for ${event.hoursUntilDelivery} hours until delivery`);
       return;
     }
 
     try {
-      console.log('📤 Processing delivery reminder event:', {
-        trackingNumber: event.trackingNumber,
-        hoursUntilDelivery: event.hoursUntilDelivery,
-      });
+      this.logger.log(`📤 Processing delivery reminder event: ${event.trackingNumber} (${event.hoursUntilDelivery}h)`);
 
-      const result = await notificationService.sendNotification({
+      const result = await this.notificationService.sendNotification({
         email: event.recipientEmail,
         type: 'delivery_reminder',
         trackingNumber: event.trackingNumber,
@@ -182,16 +163,10 @@ class ShipmentEventHandler {
    * Handle delivery confirmed event
    */
   async handleDeliveryConfirmed(event: ShipmentUpdateEvent): Promise<void> {
-    const notificationService = getNotificationService();
-    if (!notificationService) {
-      console.warn('⚠️ Notification service not available for delivery confirmed event');
-      return;
-    }
-
     try {
-      console.log('📤 Processing delivery confirmed event:', event.trackingNumber);
+      this.logger.log(`📤 Processing delivery confirmed event: ${event.trackingNumber}`);
 
-      const result = await notificationService.sendNotification({
+      const result = await this.notificationService.sendNotification({
         email: event.recipientEmail,
         type: 'delivery_confirmed',
         trackingNumber: event.trackingNumber,
@@ -226,7 +201,3 @@ class ShipmentEventHandler {
     return this.emailOnStatusChange;
   }
 }
-
-export const shipmentEventHandler = new ShipmentEventHandler();
-
-export default ShipmentEventHandler;

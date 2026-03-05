@@ -18,10 +18,15 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     configService: ConfigService,
     private prisma: PrismaService,
   ) {
+    const secret = configService.get<string>('JWT_SECRET');
+    if (!secret) {
+      console.warn('⚠️ JWT_SECRET not found in environment variables. Using fallback for development.');
+    }
+
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: configService.get<string>('JWT_SECRET'),
+      secretOrKey: secret || 'GLOBEX_DEV_SECRET_DO_NOT_USE_IN_PROD',
     });
   }
 

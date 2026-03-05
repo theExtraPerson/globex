@@ -7,6 +7,7 @@ import { AuthProvider } from './contexts/AuthContext.tsx'
 import { NotificationProvider } from './contexts/NotificationContext.tsx'
 import { seedInitialData } from './utils/dataManager.ts'
 import App from './App.tsx'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import './index.css'
 
 // Initialize data on app start
@@ -30,7 +31,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <AuthProvider>
           <NotificationProvider>
             <Router>
-              <App />
+              <ErrorBoundary>
+                <App />
+              </ErrorBoundary>
             </Router>
           </NotificationProvider>
         </AuthProvider>

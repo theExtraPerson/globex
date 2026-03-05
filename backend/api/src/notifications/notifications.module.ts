@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { NotificationService } from './notification.service';
 import { NotificationDatabaseService } from './notification-database.service';
 import { ShipmentEventHandler } from './shipment-event.handler';
-import { SocketNotificationBridge } from './socket-notification.bridge';
+import { SocketIONotificationBridge } from './socket-notification.bridge';
 import { NotificationsGateway } from './notifications.gateway';
 import { NotificationsController } from './notifications.controller';
 import { PrismaService } from '../prisma/prisma.service';
@@ -12,7 +12,7 @@ import { PrismaService } from '../prisma/prisma.service';
     NotificationService,
     NotificationDatabaseService,
     ShipmentEventHandler,
-    SocketNotificationBridge,
+    SocketIONotificationBridge,
     NotificationsGateway,
     PrismaService,
   ],
@@ -21,7 +21,7 @@ import { PrismaService } from '../prisma/prisma.service';
     NotificationService,
     NotificationDatabaseService,
     ShipmentEventHandler,
-    SocketNotificationBridge,
+    SocketIONotificationBridge,
   ],
 })
-export class NotificationsModule {}
+export class NotificationsModule { }

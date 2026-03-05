@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException, InternalServerErrorException } from '@nestjs/common';
+import { Injectable, BadRequestException, InternalServerErrorException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Stripe from 'stripe';
 import {
@@ -16,23 +16,29 @@ export class StripeService implements IPaymentProvider {
   private webhookSecret: string;
   private readonly publishableKey: string;
 
+  private readonly logger = new Logger(StripeService.name);
+
   constructor(private configService: ConfigService) {
     const secretKey = this.configService.get<string>('STRIPE_SECRET_KEY');
     this.publishableKey = this.configService.get<string>('STRIPE_PUBLISHABLE_KEY');
     this.webhookSecret = this.configService.get<string>('STRIPE_WEBHOOK_SECRET');
 
     if (!secretKey) {
-      throw new InternalServerErrorException('STRIPE_SECRET_KEY is not configured');
+      this.logger.warn('STRIPE_SECRET_KEY is not configured. Stripe operations will fail.');
+      return;
     }
 
     this.stripe = new Stripe(secretKey, {
-      apiVersion: '2023-10-16',
+      apiVersion: '2026-02-25.clover',
     });
   }
 
   async createPaymentIntent(
     request: PaymentIntentCreateRequest,
   ): Promise<PaymentIntentResponse> {
+    if (!this.stripe) {
+      throw new InternalServerErrorException('Stripe is not configured');
+    }
     try {
       // Convert currency code to Stripe's format if needed
       const stripeAmount = this.convertToSmallestUnit(request.amount, request.currency);
@@ -64,6 +70,9 @@ export class StripeService implements IPaymentProvider {
   async createCheckoutSession(
     request: CheckoutSessionCreateRequest,
   ): Promise<CheckoutSessionResponse> {
+    if (!this.stripe) {
+      throw new InternalServerErrorException('Stripe is not configured');
+    }
     try {
       // Convert currency code
       const stripeAmount = this.convertToSmallestUnit(request.amount, request.currency);
@@ -250,11 +259,11 @@ export class StripeService implements IPaymentProvider {
    */
   private convertToSmallestUnit(amount: number, currency: string): number {
     const zeroDecimalCurrencies = ['UGX', 'JPY', 'KRW'];
-    
+
     if (zeroDecimalCurrencies.includes(currency)) {
       return Math.round(amount);
     }
-    
+
     return Math.round(amount * 100);
   }
 

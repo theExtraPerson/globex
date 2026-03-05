@@ -31,29 +31,48 @@ export const authService = {
    * Login with email and password
    */
   async login(email: string, password: string): Promise<AuthResponse> {
-    const response = await apiFetch<ApiResponse<AuthResponse>>('/auth/login', {
+    const response = await apiFetch<AuthResponse>('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
-    
-    if (response.data.access_token) {
-      sessionStorage.setItem('admin_token', response.data.access_token);
-      if (response.data.refresh_token) {
-        sessionStorage.setItem('admin_refresh_token', response.data.refresh_token);
+
+    if (response.access_token) {
+      sessionStorage.setItem('admin_token', response.access_token);
+      if (response.refresh_token) {
+        sessionStorage.setItem('admin_refresh_token', response.refresh_token);
       }
     }
-    
-    return response.data;
+
+    return response;
+  },
+
+  /**
+   * Register a new admin account
+   */
+  async register(data: any): Promise<AuthResponse> {
+    const response = await apiFetch<AuthResponse>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+
+    if (response.access_token) {
+      sessionStorage.setItem('admin_token', response.access_token);
+      if (response.refresh_token) {
+        sessionStorage.setItem('admin_refresh_token', response.refresh_token);
+      }
+    }
+
+    return response;
   },
 
   /**
    * Get current user info
    */
   async getCurrentUser(): Promise<AuthUser> {
-    const response = await apiFetch<ApiResponse<AuthUser>>('/auth/me', {
+    const response = await apiFetch<AuthUser>('/auth/me', {
       method: 'GET',
     });
-    return response.data;
+    return response;
   },
 
   /**
@@ -65,16 +84,16 @@ export const authService = {
       throw new Error('No refresh token available');
     }
 
-    const response = await apiFetch<ApiResponse<{ access_token: string }>>('/auth/refresh', {
+    const response = await apiFetch<{ access_token: string }>('/auth/refresh', {
       method: 'POST',
       body: JSON.stringify({ refreshToken }),
     });
 
-    if (response.data.access_token) {
-      sessionStorage.setItem('admin_token', response.data.access_token);
+    if (response.access_token) {
+      sessionStorage.setItem('admin_token', response.access_token);
     }
 
-    return response.data;
+    return response;
   },
 
   /**
@@ -82,7 +101,7 @@ export const authService = {
    */
   async logout(): Promise<void> {
     try {
-      await apiFetch<ApiResponse<null>>('/auth/logout', {
+      await apiFetch<null>('/auth/logout', {
         method: 'POST',
       });
     } catch (error) {

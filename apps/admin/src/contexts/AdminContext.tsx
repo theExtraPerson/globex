@@ -26,6 +26,7 @@ interface AdminContextType {
 
   // Auth
   login: (email: string, password: string) => Promise<void>;
+  register: (data: any) => Promise<void>;
   logout: () => void;
   checkAuth: () => Promise<boolean>;
 
@@ -125,7 +126,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (storedUser) {
           const user = JSON.parse(storedUser) as AdminUser;
           const permissions = ROLE_PERMISSIONS[user.role];
-          
+
           // Set country scope for dispatchers
           if (user.role === 'DISPATCHER' && user.country) {
             permissions.countries = [user.country];
@@ -197,6 +198,42 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         isLoading: false,
         error: message
       }));
+      throw error;
+    }
+  }, []);
+
+  const register = useCallback(async (data: any) => {
+    setState(prev => ({ ...prev, isLoading: true }));
+    try {
+      const authResponse = await authService.register(data);
+
+      const adminUser: AdminUser = {
+        id: authResponse.user.id,
+        email: authResponse.user.email,
+        name: authResponse.user.name,
+        role: authResponse.user.role as AdminRole,
+        country: authResponse.user.country,
+        avatar: authResponse.user.avatar || `https://api.dicebear.com/9.x/avataaars/svg?seed=${authResponse.user.id}`,
+        active: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+
+      const permissions = { ...ROLE_PERMISSIONS[adminUser.role] };
+
+      setState(prev => ({
+        ...prev,
+        user: adminUser,
+        permissions,
+        selectedCountries: permissions.countries || [],
+        isLoading: false,
+        error: undefined
+      }));
+
+      sessionStorage.setItem('adminUser', JSON.stringify(adminUser));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Registration failed';
+      setState(prev => ({ ...prev, isLoading: false, error: message }));
       throw error;
     }
   }, []);
@@ -289,6 +326,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     role: state.user?.role || null,
     permissions: state.permissions || null,
     login,
+    register,
     logout,
     checkAuth,
     hasPermission,

@@ -11,7 +11,7 @@ export class NotificationsController {
     private notificationService: NotificationService,
     private shipmentEventHandler: ShipmentEventHandler,
     private notificationDatabaseService: NotificationDatabaseService,
-  ) {}
+  ) { }
 
   /**
    * Test endpoint: Send email
@@ -41,7 +41,7 @@ export class NotificationsController {
           message: 'Test email sent successfully',
           messageId: result.messageId,
           recipientEmail: process.env.TEST_EMAIL || 'test@example.com',
-      timestamp: new Date().toISOString(),
+          timestamp: new Date().toISOString(),
         };
       } else {
         this.logger.error(`❌ Test email failed: ${result.error}`);
@@ -85,6 +85,7 @@ export class NotificationsController {
 
       const result = await this.notificationService.sendNotification({
         email: data.recipientEmail,
+        subject: 'Your shipment has been created',
         type: 'shipment_created',
         trackingNumber: data.trackingNumber,
         shipmentId: 'test-' + Date.now(),
@@ -139,6 +140,7 @@ export class NotificationsController {
 
       const result = await this.notificationService.sendNotification({
         email: data.recipientEmail,
+        subject: `Shipment Update: ${data.status}`,
         type: 'status_update',
         trackingNumber: data.trackingNumber,
         shipmentId: 'test-' + Date.now(),
@@ -253,7 +255,7 @@ export class NotificationsController {
           apiKey:
             resendConfigured ?
               process.env.RESEND_API_KEY.substring(0, 10) + '...'
-            : 'not configured',
+              : 'not configured',
         },
         supabase: {
           configured: supabaseConfigured,

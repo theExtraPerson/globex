@@ -1,3 +1,4 @@
+import { Injectable, Logger } from '@nestjs/common';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 /**
@@ -25,8 +26,10 @@ interface NotificationStatus {
   errorMessage?: string;
 }
 
-class NotificationDatabaseService {
+@Injectable()
+export class NotificationDatabaseService {
   private supabase: SupabaseClient | null = null;
+  private logger = new Logger('NotificationDatabaseService');
 
   constructor() {
     const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -35,7 +38,7 @@ class NotificationDatabaseService {
     if (supabaseUrl && supabaseKey) {
       this.supabase = createClient(supabaseUrl, supabaseKey);
     } else {
-      console.warn('⚠️ Supabase credentials not found. Notification logging disabled.');
+      this.logger.warn('⚠️ Supabase credentials not found. Notification logging disabled.');
     }
   }
 
@@ -378,11 +381,4 @@ class NotificationDatabaseService {
   /**
    * Get Supabase client (for advanced queries)
    */
-  getSupabaseClient(): SupabaseClient | null {
-    return this.supabase;
-  }
 }
-
-export const notificationDatabaseService = new NotificationDatabaseService();
-
-export default NotificationDatabaseService;

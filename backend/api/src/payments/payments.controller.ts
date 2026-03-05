@@ -9,7 +9,7 @@ import {
   Query,
   BadRequestException,
   RawBodyRequest,
-  Header,
+  Headers,
 } from '@nestjs/common';
 import { Request } from 'express';
 import { PaymentsService } from './payments.service';
@@ -19,35 +19,21 @@ import {
   CreateCheckoutSessionDto,
   PaymentCurrency,
 } from './dto/payment.dto';
+import { InitiateMoMoDto } from './dto/momo.dto';
 import { StripeService } from './providers/stripe.service';
+import { RolesGuard } from '../common/guards/roles.guard';
+import { Roles } from '../common/decorators/roles.decorator';
 
 @Controller('payments')
 export class PaymentsController {
   constructor(
     private paymentsService: PaymentsService,
     private stripeService: StripeService,
-  ) {}
+  ) { }
 
   /**
    * POST /payments/payment-intent
    * Create a payment intent for direct charge
-   * Used for Stripe Payment Element, Apple Pay, Google Pay
-   *
-   * Request body:
-   * {
-   *   invoiceId: "inv_123",
-   *   amount: 100.50,
-   *   currency: "CAD"
-   * }
-   *
-   * Response:
-   * {
-   *   id: "pi_123",
-   *   clientSecret: "pi_123_secret",
-   *   amount: 100.50,
-   *   currency: "CAD",
-   *   status: "requires_payment_method"
-   * }
    */
   @Post('payment-intent')
   @UseGuards(JwtGuard)
@@ -67,25 +53,41 @@ export class PaymentsController {
   }
 
   /**
+   * POST /payments/momo/initiate
+   * Initiate MTN MoMo push payment
+   */
+  @Post('momo/initiate')
+  @UseGuards(JwtGuard)
+  async initiateMomoPayment(
+    @Req() req: any,
+    @Body() initiateMoMoDto: InitiateMoMoDto,
+  ) {
+    const { invoiceId, amount, phoneNumber, currency } = initiateMoMoDto;
+    const userId = req.user.id;
+
+    return this.paymentsService.createPaymentIntent(
+      invoiceId,
+      userId,
+      amount,
+      (currency as PaymentCurrency) || PaymentCurrency.UGX,
+      'MOMO',
+      { phoneNumber },
+    );
+  }
+
+  /**
+   * GET /payments/momo/status/:referenceId
+   * Poll status of a MoMo transaction
+   */
+  @Get('momo/status/:referenceId')
+  @UseGuards(JwtGuard)
+  async getMomoStatus(@Param('referenceId') referenceId: string) {
+    return this.paymentsService.getMomoStatus(referenceId);
+  }
+
+  /**
    * POST /payments/checkout-session
-   * Create a Stripe-hosted checkout session
-   * User is redirected to this URL for payment
-   *
-   * Request body:
-   * {
-   *   invoiceId: "inv_123",
-   *   amount: 100.50,
-   *   currency: "CAD",
-   *   customerEmail: "user@example.com",
-   *   successUrl: "https://app.example.com/success",
-   *   cancelUrl: "https://app.example.com/cancel"
-   * }
-   *
-   * Response:
-   * {
-   *   id: "cs_123",
-   *   url: "https://checkout.stripe.com/..."
-   * }
+   * Create a hosted checkout session
    */
   @Post('checkout-session')
   @UseGuards(JwtGuard)
@@ -110,47 +112,60 @@ export class PaymentsController {
 
   /**
    * POST /payments/webhook/stripe
-   * Stripe webhook endpoint for payment notifications
-   * Must be registered in Stripe dashboard
-   * Webhook secret stored in STRIPE_WEBHOOK_SECRET env var
-   *
-   * Handles events:
-   * - charge.succeeded
-   * - charge.failed
-   * - payment_intent.succeeded
-   * - payment_intent.payment_failed
-   * - charge.dispute.created
+   * Stripe webhook endpoint
    */
   @Post('webhook/stripe')
   async handleStripeWebhook(
     @Req() req: RawBodyRequest<Request>,
-    @Header('stripe-signature') signature: string,
+    @Headers('stripe-signature') signature: string,
   ) {
     const rawBody = req.rawBody;
-
     if (!rawBody || !signature) {
       throw new BadRequestException('Missing webhook signature');
     }
 
-    // Verify webhook signature
     const isValid = this.stripeService.verifyWebhook(rawBody.toString(), signature);
     if (!isValid) {
       throw new BadRequestException('Invalid webhook signature');
     }
 
-    // Parse event
-    let event: any;
-    try {
-      event = JSON.parse(rawBody.toString());
-    } catch (error) {
-      throw new BadRequestException('Invalid JSON in webhook body');
+    return this.paymentsService.handleWebhook('STRIPE', JSON.parse(rawBody.toString()));
+  }
+
+  /**
+   * POST /payments/webhook/flutterwave
+   * Flutterwave webhook endpoint
+   */
+  @Post('webhook/flutterwave')
+  async handleFlutterwaveWebhook(
+    @Req() req: any,
+    @Headers('verif-hash') signature: string,
+  ) {
+    if (!signature) {
+      throw new BadRequestException('Missing webhook signature');
     }
 
-    // Handle event
-    await this.paymentsService.handleStripeWebhook(event);
+    const isValid = this.paymentsService.verifyFlutterwaveWebhook(JSON.stringify(req.body), signature);
+    if (!isValid) {
+      throw new BadRequestException('Invalid webhook signature');
+    }
 
-    return { received: true };
+    return this.paymentsService.handleWebhook('FLUTTERWAVE', req.body);
   }
+
+  /**
+   * POST /payments/webhook/momo
+   * MTN MoMo callback endpoint
+   */
+  @Post('webhook/momo')
+  async handleMomoWebhook(
+    @Req() req: any,
+    @Headers('X-Callback-Signature') signature?: string,
+  ) {
+    // Note: Signature verification for MoMo depends on environment
+    return this.paymentsService.handleWebhook('MOMO', req.body);
+  }
+
 
   /**
    * GET /payments/:id
@@ -216,9 +231,9 @@ export class PaymentsController {
    * Query params: userId (optional - filter by user)
    */
   @Get('stats/overview')
-  @UseGuards(JwtGuard)
+  @UseGuards(JwtGuard, RolesGuard)
+  @Roles('ADMIN')
   async getPaymentStats(@Query('userId') userId?: string) {
-    // TODO: Add admin role check
     return this.paymentsService.getPaymentStats(userId);
   }
 

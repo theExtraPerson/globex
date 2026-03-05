@@ -40,7 +40,7 @@ export const Navbar: React.FC = () => {
     <HeroNavbar
       onMenuOpenChange={(open) => setIsMenuOpen(open)}
       shouldHideOnScroll
-      className="py-3 md:py-4 border-b border-accent-blue/20 dark:border-accent-orange/20 bg-background/95 backdrop-blur-sm"
+      className="py-4 md:py-6 border-b-[3px] border-black dark:border-white bg-background/95 backdrop-blur-sm"
     >
       {/* Left Section - Logo */}
       <NavbarContent>
@@ -49,13 +49,13 @@ export const Navbar: React.FC = () => {
           className="sm:hidden text-black dark:text-white"
         />
         <NavbarBrand as={RouterLink} to="/" className="cursor-pointer max-w-fit">
-          <motion.div 
-            className="flex items-center gap-2 font-bebas font-black text-xl md:text-2xl uppercase tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-accent-blue to-accent-orange"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+          <motion.div
+            className="flex items-center gap-3 font-black text-2xl md:text-3xl uppercase tracking-tighter text-black dark:text-white"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
           >
-            <div className="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-accent-blue to-accent-orange border-2 border-accent-blue dark:border-accent-orange flex items-center justify-center">
-              <span className="text-white font-black text-xs md:text-sm">GX</span>
+            <div className="w-10 h-10 md:w-12 md:h-12 bg-black dark:bg-white border-[3px] border-black dark:border-white flex items-center justify-center">
+              <span className="text-white dark:text-black font-black text-sm md:text-base">GX</span>
             </div>
             <span className="hidden md:inline">GLOBEX</span>
           </motion.div>
@@ -69,7 +69,7 @@ export const Navbar: React.FC = () => {
             <Link
               as={RouterLink}
               to={item.path}
-              className="text-sm md:text-base font-semibold uppercase tracking-wider text-accent-gray dark:text-gray-400 hover:text-accent-blue dark:hover:text-accent-blue transition-colors duration-200"
+              className="text-sm md:text-base font-black uppercase tracking-[0.15em] text-black/40 dark:text-white/40 hover:text-accent-orange dark:hover:text-accent-orange transition-colors duration-300 px-4 py-2"
               size="sm"
             >
               {item.name}
@@ -91,7 +91,7 @@ export const Navbar: React.FC = () => {
             <Button
               as={RouterLink}
               to="/login"
-              className="px-4 md:px-6 py-2 md:py-2.5 bg-accent-blue hover:bg-accent-blue/90 text-white font-bold uppercase text-xs md:text-sm tracking-widest transition-colors duration-200 border-2 border-accent-blue"
+              className="px-6 md:px-8 py-4 bg-black dark:bg-white text-white dark:text-black font-black uppercase text-xs md:text-sm tracking-widest transition-all duration-300 border-[3px] border-black dark:border-white hover:bg-accent-orange hover:border-accent-orange rounded-none shadow-brutal-nav"
             >
               Login
             </Button>
@@ -109,7 +109,7 @@ export const Navbar: React.FC = () => {
                   <PersonalizedAvatar
                     name={(() => {
                       const registrationData = JSON.parse(localStorage.getItem('registrationData') || '{}');
-                      return registrationData.firstName && registrationData.lastName 
+                      return registrationData.firstName && registrationData.lastName
                         ? `${registrationData.firstName} ${registrationData.lastName}`
                         : user?.name || 'User';
                     })()}
@@ -162,6 +162,15 @@ export const Navbar: React.FC = () => {
           </NavbarItem>
         )}
       </NavbarContent>
+
+      <style>{`
+        .shadow-brutal-nav {
+          box-shadow: 4px 4px 0px 0px rgba(0,0,0,1);
+        }
+        .dark .shadow-brutal-nav {
+          box-shadow: 4px 4px 0px 0px rgba(255,255,255,0.2);
+        }
+      `}</style>
 
       {/* Mobile Menu */}
       <NavbarMenu className="pt-6 pb-8 bg-background/95 backdrop-blur-sm border-t border-accent-blue/20 dark:border-accent-orange/20">

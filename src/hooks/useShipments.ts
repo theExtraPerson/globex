@@ -118,7 +118,7 @@ export const useTrackShipment = (trackingNumber: string) => {
   return useQuery({
     queryKey: ['tracking', trackingNumber],
     queryFn: async () => {
-      const response = await apiClient.get(`/tracking/${trackingNumber}`);
+      const response = await apiClient.get(`/shipments/tracking/${trackingNumber}`);
       return response.data as ShipmentDetails;
     },
     enabled: !!trackingNumber,

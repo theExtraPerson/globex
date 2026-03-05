@@ -65,7 +65,7 @@ export function useRegister() {
 
 export function useLogout() {
   const logout = useAuthStore((state) => state.logout);
-  
+
   return useMutation({
     mutationFn: async () => {
       await apiClient.post('/auth/logout');
@@ -134,7 +134,7 @@ export function useTrackingData(trackingNumber: string) {
   return useQuery({
     queryKey: ['tracking', trackingNumber],
     queryFn: async () => {
-      const { data } = await apiClient.get<Shipment>(`/tracking/${trackingNumber}`);
+      const { data } = await apiClient.get<Shipment>(`/shipments/tracking/${trackingNumber}`);
       return data;
     },
     enabled: !!trackingNumber,

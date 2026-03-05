@@ -24,6 +24,9 @@ async function bootstrap() {
     credentials: true,
   });
 
+  // Global API prefix — all routes become /api/*
+  app.setGlobalPrefix('api');
+
   // Global validation pipe
   app.useGlobalPipes(
     new ValidationPipe({

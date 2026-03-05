@@ -16,7 +16,7 @@ export class AuthService {
     private prisma: PrismaService,
     private jwtService: JwtService,
     private configService: ConfigService,
-  ) {}
+  ) { }
 
   async register(registerDto: RegisterDto): Promise<AuthResponse> {
     const { email, password, name, phone, company } = registerDto;
@@ -33,7 +33,15 @@ export class AuthService {
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create user with CUSTOMER role by default
+    // Determine role based on adminCode
+    let role = 'CUSTOMER';
+    const secretAdminCode = this.configService.get<string>('ADMIN_REGISTRATION_CODE') || 'GLOBEX_ADMIN_2024';
+
+    if (registerDto.adminCode === secretAdminCode) {
+      role = 'ADMIN';
+    }
+
+    // Create user
     const user = await this.prisma.user.create({
       data: {
         email,
@@ -41,7 +49,7 @@ export class AuthService {
         name,
         phone,
         company,
-        role: 'CUSTOMER',
+        role: role as any,
         active: true,
       },
     });

@@ -112,7 +112,6 @@ export const AdminProvider = ({ children }) => {
         try {
             // Call real authentication API
             const authResponse = await authService.login(email, password);
-            // Map backend user to AdminUser type
             const adminUser = {
                 id: authResponse.user.id,
                 email: authResponse.user.email,
@@ -121,7 +120,7 @@ export const AdminProvider = ({ children }) => {
                 country: authResponse.user.country,
                 avatar: authResponse.user.avatar || `https://api.dicebear.com/9.x/avataaars/svg?seed=${authResponse.user.id}`,
                 active: true,
-                createdAt: new Date(authResponse.user.createdAt),
+                createdAt: new Date(),
                 updatedAt: new Date()
             };
             const permissions = { ...ROLE_PERMISSIONS[adminUser.role] };
@@ -145,6 +144,38 @@ export const AdminProvider = ({ children }) => {
                 isLoading: false,
                 error: message
             }));
+            throw error;
+        }
+    }, []);
+    const register = useCallback(async (data) => {
+        setState(prev => ({ ...prev, isLoading: true }));
+        try {
+            const authResponse = await authService.register(data);
+            const adminUser = {
+                id: authResponse.user.id,
+                email: authResponse.user.email,
+                name: authResponse.user.name,
+                role: authResponse.user.role,
+                country: authResponse.user.country,
+                avatar: authResponse.user.avatar || `https://api.dicebear.com/9.x/avataaars/svg?seed=${authResponse.user.id}`,
+                active: true,
+                createdAt: new Date(),
+                updatedAt: new Date()
+            };
+            const permissions = { ...ROLE_PERMISSIONS[adminUser.role] };
+            setState(prev => ({
+                ...prev,
+                user: adminUser,
+                permissions,
+                selectedCountries: permissions.countries || [],
+                isLoading: false,
+                error: undefined
+            }));
+            sessionStorage.setItem('adminUser', JSON.stringify(adminUser));
+        }
+        catch (error) {
+            const message = error instanceof Error ? error.message : 'Registration failed';
+            setState(prev => ({ ...prev, isLoading: false, error: message }));
             throw error;
         }
     }, []);
@@ -224,6 +255,7 @@ export const AdminProvider = ({ children }) => {
         permissions: state.permissions || null,
         login,
         logout,
+        register,
         checkAuth,
         hasPermission,
         canAccessCountry,

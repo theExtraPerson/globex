@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Card, CardBody, CardHeader, Switch, Input, Button, Divider, Alert, Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, useDisclosure, Select, SelectItem } from '@heroui/react';
-import { User, Bell, Shield, Globe, Eye, EyeOff, CheckCircle, AlertCircle } from 'lucide-react';
+import { User, Bell, Shield, Globe, Eye, EyeOff, CheckCircle, AlertCircle, MapPin } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
+import { SavedAddresses } from '../components/dashboard/saved-addresses';
 
 export const SettingsPage: React.FC = () => {
   const { user } = useAuth();
@@ -10,7 +11,7 @@ export const SettingsPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  
+
   // Form states
   const [formData, setFormData] = useState({
     name: user?.name || '',
@@ -18,13 +19,13 @@ export const SettingsPage: React.FC = () => {
     phone: user?.phone || '',
     company: user?.company || '',
   });
-  
+
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
     newPassword: '',
     confirmPassword: '',
   });
-  
+
   const [preferences, setPreferences] = useState({
     emailNotifications: true,
     smsNotifications: false,
@@ -57,7 +58,7 @@ export const SettingsPage: React.FC = () => {
       alert('Passwords do not match!');
       return;
     }
-    
+
     setIsLoading(true);
     try {
       // API call would go here
@@ -178,6 +179,22 @@ export const SettingsPage: React.FC = () => {
               >
                 Save Changes
               </Button>
+            </CardBody>
+          </Card>
+        </motion.div>
+
+        {/* Saved Addresses Section */}
+        <motion.div variants={itemVariants}>
+          <Card className="border border-gray-200 dark:border-slate-700 shadow-md hover:shadow-lg transition-shadow">
+            <CardHeader className="flex items-center gap-3 bg-gradient-to-r from-blue-50 to-orange-50 dark:from-slate-800 dark:to-slate-700 px-6 py-4">
+              <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                <MapPin className="w-5 h-5 text-blue-600" />
+              </div>
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Saved Addresses</h2>
+            </CardHeader>
+            <Divider />
+            <CardBody className="p-6">
+              <SavedAddresses />
             </CardBody>
           </Card>
         </motion.div>

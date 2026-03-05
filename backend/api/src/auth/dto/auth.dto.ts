@@ -27,6 +27,10 @@ export class RegisterDto {
   @IsOptional()
   @IsString()
   company?: string;
+
+  @IsOptional()
+  @IsString()
+  adminCode?: string;
 }
 
 export class AuthResponse {
