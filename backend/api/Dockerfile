@@ -7,6 +7,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 
 # Install dependencies
+RUN apk add --no-cache openssl
 RUN npm ci
 
 # Copy source code
@@ -23,4 +24,4 @@ RUN npx prisma generate
 RUN npm run build
 
 # Start the application
-CMD ["npm", "run", "start:prod"]
+CMD ["sh", "-c", "npx prisma migrate deploy && npm run start:prod"]
