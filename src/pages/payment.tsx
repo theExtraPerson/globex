@@ -37,7 +37,8 @@ import {
     useGetStripePublicKey
 } from '../hooks/usePayments';
 
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY || '');
+const stripeKey = import.meta.env.VITE_STRIPE_PUBLIC_KEY || '';
+const stripePromise = stripeKey ? loadStripe(stripeKey) : null;
 
 const StripeForm = ({ clientSecret, onSuccess }: { clientSecret: string, onSuccess: () => void }) => {
     const stripe = useStripe();
@@ -233,7 +234,7 @@ export const PaymentPage: React.FC = () => {
 
                             <div className="mt-8">
                                 <AnimatePresence mode="wait">
-                                    {paymentMethod === 'card' && clientSecret && (
+                                    {paymentMethod === 'card' && clientSecret && stripePromise && (
                                         <motion.div
                                             key="stripe"
                                             initial={{ opacity: 0, y: 10 }}
