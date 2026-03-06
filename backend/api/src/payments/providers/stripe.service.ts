@@ -19,12 +19,12 @@ export class StripeService implements IPaymentProvider {
   private readonly logger = new Logger(StripeService.name);
 
   constructor(private configService: ConfigService) {
-    const secretKey = this.configService.get<string>('VITE_STRIPE_SECRET_KEY');
-    this.publishableKey = this.configService.get<string>('VITE_STRIPE_PUBLISHABLE_KEY');
-    this.webhookSecret = this.configService.get<string>('VITE_STRIPE_WEBHOOK_SECRET');
+    const secretKey = this.configService.get<string>('STRIPE_SECRET_KEY');
+    this.publishableKey = this.configService.get<string>('STRIPE_PUBLISHABLE_KEY');
+    this.webhookSecret = this.configService.get<string>('STRIPE_WEBHOOK_SECRET');
 
     if (!secretKey) {
-      this.logger.warn('VITE_STRIPE_SECRET_KEY is not configured. Stripe operations will fail.');
+      this.logger.warn('STRIPE_SECRET_KEY is not configured. Stripe operations will fail.');
       return;
     }
 
