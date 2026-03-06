@@ -16,6 +16,7 @@ import { NewShipmentPage } from './pages/new-shipment';
 import { WarehouseOperationsPage } from './pages/warehouse-operations';
 import { PaymentPage } from './pages/payment';
 import { FAQPage } from './pages/faq';
+import { AdminDashboardPage } from './pages/admin-dashboard';
 import {
   PrivacyPolicy,
   TermsOfService,
@@ -50,6 +51,7 @@ function App() {
           <Route path="/settings" element={<PrivateRoute><SettingsPage /></PrivateRoute>} />
           <Route path="/new-shipment" element={<PrivateRoute><NewShipmentPage /></PrivateRoute>} />
           <Route path="/warehouse" element={<PrivateRoute><WarehouseOperationsPage /></PrivateRoute>} />
+          <Route path="/admin" element={<PrivateRoute><AdminDashboardPage /></PrivateRoute>} />
 
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/about" element={<AboutPage />} />

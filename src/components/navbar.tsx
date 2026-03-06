@@ -148,6 +148,19 @@ export const Navbar: React.FC = () => {
                   Go to Dashboard
                 </DropdownItem>
 
+                {user?.role === 'admin' && (
+                  <DropdownItem
+                    key="admin"
+                    startContent={<User className="w-4 h-4" />}
+                    className="text-accent-orange font-medium border-t border-divider"
+                    onClick={() => {
+                      window.location.href = "/admin";
+                    }}
+                  >
+                    Admin Panel
+                  </DropdownItem>
+                )}
+
                 <DropdownItem
                   key="logout"
                   startContent={<LogOut className="w-4 h-4" />}

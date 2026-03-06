@@ -38,7 +38,9 @@ import {
 } from '../hooks/usePayments';
 
 const stripeKey = import.meta.env.VITE_STRIPE_PUBLIC_KEY || '';
-const stripePromise = stripeKey ? loadStripe(stripeKey) : null;
+// Only initialize Stripe if the key is present and doesn't look like a placeholder
+const isValidKey = stripeKey && !stripeKey.includes('_your_') && stripeKey.startsWith('pk_');
+const stripePromise = isValidKey ? loadStripe(stripeKey) : null;
 
 const StripeForm = ({ clientSecret, onSuccess }: { clientSecret: string, onSuccess: () => void }) => {
     const stripe = useStripe();
@@ -234,16 +236,35 @@ export const PaymentPage: React.FC = () => {
 
                             <div className="mt-8">
                                 <AnimatePresence mode="wait">
-                                    {paymentMethod === 'card' && clientSecret && stripePromise && (
+                                    {paymentMethod === 'card' && (
                                         <motion.div
                                             key="stripe"
                                             initial={{ opacity: 0, y: 10 }}
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0, y: -10 }}
                                         >
-                                            <Elements stripe={stripePromise} options={{ clientSecret }}>
-                                                <StripeForm clientSecret={clientSecret} onSuccess={() => setIsSuccess(true)} />
-                                            </Elements>
+                                            {stripePromise ? (
+                                                <Elements stripe={stripePromise} options={{ clientSecret: clientSecret || undefined }}>
+                                                    <StripeForm clientSecret={clientSecret || ''} onSuccess={() => setIsSuccess(true)} />
+                                                </Elements>
+                                            ) : (
+                                                <div className="p-6 border-2 border-dashed border-warning/50 rounded-xl bg-warning/5 text-center space-y-3">
+                                                    <AlertCircle className="w-8 h-8 text-warning mx-auto" />
+                                                    <p className="font-bold text-warning">Stripe Configuration Missing</p>
+                                                    <p className="text-sm text-gray-500">
+                                                        The Stripe public key is not configured correctly in your project's .env.local file.
+                                                        Please set <code>VITE_STRIPE_PUBLIC_KEY</code> to your test public key from the Stripe dashboard.
+                                                    </p>
+                                                    <Button
+                                                        size="sm"
+                                                        variant="flat"
+                                                        color="warning"
+                                                        onClick={() => window.open('https://dashboard.stripe.com/test/apikeys', '_blank')}
+                                                    >
+                                                        Get API Keys
+                                                    </Button>
+                                                </div>
+                                            )}
                                         </motion.div>
                                     )}
 
