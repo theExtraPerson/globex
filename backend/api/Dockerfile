@@ -18,6 +18,7 @@ COPY tsconfig.json tsconfig.build.json ./
 COPY prisma ./prisma
 
 # Generate Prisma client
+ENV DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder"
 RUN npx prisma generate
 
 # Build the application
