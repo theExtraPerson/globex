@@ -17,7 +17,7 @@ import { JwtGuard } from 'src/auth/guards/jwt.guard';
 import { RolesGuard } from 'src/common/guards/roles.guard';
 import { Roles } from 'src/common/decorators/roles.decorator';
 
-@Controller('api/users')
+@Controller('users')
 @UseGuards(JwtGuard, RolesGuard)
 export class UsersController {
   constructor(private usersService: UsersService) {}

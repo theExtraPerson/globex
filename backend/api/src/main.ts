@@ -13,11 +13,15 @@ async function bootstrap() {
   // Security middleware
   app.use(helmet());
 
-  // CORS - Allow requests from deployed frontend and localhost
+  // CORS - Allow requests from deployed frontends and local development
   const corsOrigin = configService.get<string>('CORS_ORIGIN')?.split(',') || [
     'http://localhost:5173', // Local development
+    'http://localhost:5174', // Local admin app
     'http://localhost:3000', // Local fallback
     'https://globex-gamma.vercel.app', // Production Vercel app
+    'https://globexshipping.ca', // Production custom domain
+    'https://www.globexshipping.ca', // Production custom domain (www)
+    'https://admin.globexshipping.ca', // Admin app custom domain
   ];
   app.enableCors({
     origin: corsOrigin,
@@ -50,7 +54,10 @@ async function bootstrap() {
   console.log('✅ Socket.io Notification Gateway Initialized');
   console.log('📡 Notifications namespace: /notifications');
 
-  const port = configService.get<number>('API_PORT') || 3000;
+  const port =
+    Number(configService.get<string>('PORT')) ||
+    Number(configService.get<string>('API_PORT')) ||
+    3000;
   await app.listen(port);
   console.log(`🚀 Globex API listening on port ${port}`);
   console.log(`📨 Email notifications: ${resendApiKey ? 'ENABLED' : 'DISABLED'}`);

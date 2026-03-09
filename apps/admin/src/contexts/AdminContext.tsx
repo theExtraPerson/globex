@@ -121,10 +121,27 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     const initAdmin = async () => {
       try {
-        // Try to restore session
-        const storedUser = sessionStorage.getItem('adminUser');
-        if (storedUser) {
-          const user = JSON.parse(storedUser) as AdminUser;
+        // Validate active session against backend /auth/me when token exists.
+        if (authService.isAuthenticated()) {
+          const me = await authService.getCurrentUser();
+          const storedUser = sessionStorage.getItem('adminUser');
+          const parsedStored = storedUser ? (JSON.parse(storedUser) as Partial<AdminUser>) : {};
+
+          const user: AdminUser = {
+            id: me.id,
+            email: me.email,
+            name: me.name,
+            role: me.role as AdminRole,
+            phone: me.phone,
+            active: me.active ?? true,
+            avatar:
+              parsedStored.avatar ||
+              `https://api.dicebear.com/9.x/avataaars/svg?seed=${me.id}`,
+            country: parsedStored.country,
+            createdAt: me.createdAt ? new Date(me.createdAt) : new Date(),
+            updatedAt: me.updatedAt ? new Date(me.updatedAt) : new Date(),
+          };
+
           const permissions = ROLE_PERMISSIONS[user.role];
 
           // Set country scope for dispatchers
@@ -139,6 +156,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             selectedCountries: permissions.countries || [],
             isLoading: false
           }));
+
+          sessionStorage.setItem('adminUser', JSON.stringify(user));
         } else {
           setState(prev => ({ ...prev, isLoading: false }));
         }
@@ -172,7 +191,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         country: authResponse.user.country,
         avatar: authResponse.user.avatar || `https://api.dicebear.com/9.x/avataaars/svg?seed=${authResponse.user.id}`,
         active: true,
-        createdAt: new Date(authResponse.user.createdAt),
+        createdAt: authResponse.user.createdAt ? new Date(authResponse.user.createdAt) : new Date(),
         updatedAt: new Date()
       };
 
@@ -239,6 +258,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   const logout = useCallback(() => {
+    authService.logout();
     sessionStorage.removeItem('adminUser');
     setState(prev => ({
       ...prev,
@@ -250,8 +270,17 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   const checkAuth = useCallback(async (): Promise<boolean> => {
-    return state.user !== null && state.permissions !== null;
-  }, [state.user, state.permissions]);
+    if (!authService.isAuthenticated()) {
+      return false;
+    }
+
+    try {
+      await authService.getCurrentUser();
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
 
   // ========== PERMISSIONS ==========
 

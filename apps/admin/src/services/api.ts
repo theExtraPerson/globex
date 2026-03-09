@@ -3,7 +3,9 @@
  * Central configuration for all API calls
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api';
+const DEFAULT_API_BASE_URL = 'https://api.globexshipping.ca/api';
+const rawApiBaseUrl = import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL;
+const API_BASE_URL = rawApiBaseUrl.replace(/\/+$/, '');
 const API_TIMEOUT = parseInt(import.meta.env.VITE_API_TIMEOUT || '30000');
 
 export const API_CONFIG = {
@@ -44,7 +46,16 @@ export async function apiFetch<T>(
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({ message: response.statusText }));
-      throw new Error(error.message || `API Error: ${response.status}`);
+      const message =
+        error?.message ||
+        error?.error ||
+        (Array.isArray(error?.message) ? error.message.join(', ') : null) ||
+        `API Error: ${response.status}`;
+      throw new Error(message);
+    }
+
+    if (response.status === 204) {
+      return undefined as T;
     }
 
     return await response.json();
@@ -82,9 +93,9 @@ export interface ApiResponse<T> {
  * Paginated response
  */
 export interface PaginatedResponse<T> {
-  items: T[];
+  data: T[];
   total: number;
   page: number;
   limit: number;
-  pages: number;
+  pages?: number;
 }

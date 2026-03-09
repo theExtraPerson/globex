@@ -18,8 +18,7 @@ import {
 } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { motion } from 'framer-motion';
-import { shipmentManager } from '../../utils/dataManager';
-import { useAuth } from '../../contexts/AuthContext';
+import apiClient from '../../services/apiClient';
 
 interface ShipmentBookingModalProps {
   isOpen: boolean;
@@ -89,7 +88,6 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
   onOpenChange,
   onSuccess
 }) => {
-  const { user } = useAuth();
   const [currentStep, setCurrentStep] = React.useState(1);
   const [form, setForm] = React.useState<BookingForm>(initialForm);
   const [isLoading, setIsLoading] = React.useState(false);
@@ -182,49 +180,35 @@ export const ShipmentBookingModal: React.FC<ShipmentBookingModalProps> = ({
     setIsLoading(true);
     
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Create shipment record
-      const shipmentData = {
-        id: '',
-        userId: user?.id || '',
-        trackingNumber: '',
+      const { data: quote } = await apiClient.post('/quotes', {
+        type:
+          form.shipmentType === 'sea_freight' ? 'SEA'
+          : form.shipmentType === 'air_freight' ? 'AIR'
+          : 'ROAD',
         origin: `${form.originCity}, ${form.originCountry}`,
         destination: `${form.destinationCity}, ${form.destinationCountry}`,
-        type: form.shipmentType,
-        status: 'pending' as const,
         weight: parseFloat(form.weight),
-        dimensions: form.dimensions,
-        description: form.description,
-        cadPrice: estimatedCost?.cad || 0,
-        ugxPrice: estimatedCost?.ugx || 0,
-        estimatedDelivery: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(), // 14 days
-        createdAt: '',
-        updatedAt: '',
-        senderDetails: {
-          name: form.senderName,
-          phone: form.senderPhone,
-          email: form.senderEmail,
-          address: form.originAddress
-        },
-        receiverDetails: {
-          name: form.receiverName,
-          phone: form.receiverPhone,
-          email: form.receiverEmail,
-          address: form.destinationAddress
-        },
-        services: {
-          insurance: form.insurance,
-          customsClearance: form.customsClearance,
-          doorToDoor: form.doorToDoor,
-          expressHandling: form.expressHandling
-        },
-        declaredValue: parseFloat(form.declaredValue) || 0,
-        statusHistory: []
+        dimensions: form.dimensions || undefined,
+        description: form.description || undefined,
+        declaredValue: parseFloat(form.declaredValue) || undefined,
+      });
+
+      const typeMap: Record<BookingForm['shipmentType'], string> = {
+        sea_freight: 'SEA_FREIGHT',
+        air_freight: 'AIR_FREIGHT',
+        road_transport: 'ROAD_TRANSPORT',
       };
-      
-      const savedShipment = shipmentManager.create(shipmentData);
+
+      const { data: savedShipment } = await apiClient.post('/shipments', {
+        quoteId: quote.id,
+        recipientName: form.receiverName,
+        recipientAddress: form.destinationAddress,
+        recipientPhone: form.receiverPhone,
+        pickupLocation: form.originAddress || undefined,
+        specialInstructions: form.expressHandling ? 'Express handling requested' : undefined,
+        type: typeMap[form.shipmentType],
+        declaredValue: parseFloat(form.declaredValue) || undefined,
+      });
       
       // Reset form and close modal
       setForm(initialForm);

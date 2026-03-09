@@ -3,7 +3,7 @@ import { NotificationService } from './notification.service';
 import { ShipmentEventHandler } from './shipment-event.handler';
 import { NotificationDatabaseService } from './notification-database.service';
 
-@Controller('api/notifications')
+@Controller('notifications')
 export class NotificationsController {
   private logger = new Logger('NotificationsController');
 

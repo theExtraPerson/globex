@@ -64,31 +64,8 @@ export const RegisterPage: React.FC = () => {
     setIsLoading(true);
     
     try {
-      // Store registration data in localStorage for personalization
-      const registrationData = {
-        firstName,
-        lastName,
-        email,
-        phone,
-        company,
-        businessType,
-        registrationDate: new Date().toISOString()
-      };
-      
-      localStorage.setItem('registrationData', JSON.stringify(registrationData));
-      sessionStorage.setItem('newUser', 'true');
-      
       // Register user through AuthContext
       await register(email, password, `${firstName} ${lastName}`);
-      
-      // Update user profile with additional info
-      const userProfile = {
-        company,
-        businessType,
-        phone,
-        registrationComplete: true
-      };
-      localStorage.setItem('userProfile', JSON.stringify(userProfile));
       
       navigate('/dashboard');
     } catch (error) {

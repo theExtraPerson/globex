@@ -3,7 +3,7 @@
  * Handles payment tracking and management
  */
 
-import { apiFetch, ApiResponse, PaginatedResponse } from './api';
+import { apiFetch, PaginatedResponse } from './api';
 
 export interface Payment {
   id: string;
@@ -30,11 +30,52 @@ export interface PaymentFilters {
 }
 
 export interface PaymentStats {
-  completed: number;
+  totalRevenue: number;
+  totalAttempts: number;
+  successfulPayments: number;
+  failedPayments: number;
   pending: number;
-  overdue: number;
-  totalReceived: number;
 }
+
+interface PaymentListResponse {
+  payments: BackendPayment[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+interface BackendPayment {
+  id: string;
+  invoiceId: string;
+  amount: number;
+  currency: string;
+  provider: string;
+  status: string;
+  transactionId: string;
+  createdAt: string;
+  invoice?: {
+    dueDate?: string;
+  };
+}
+
+const toPayment = (payment: BackendPayment): Payment => ({
+  id: payment.id,
+  invoiceId: payment.invoiceId,
+  customer: '',
+  email: '',
+  amount: payment.amount,
+  currency: payment.currency,
+  method: payment.provider,
+  status:
+    payment.status === 'SUCCEEDED' ? 'COMPLETED'
+    : payment.status === 'FAILED' ? 'OVERDUE'
+    : payment.status === 'REFUNDED' ? 'REFUNDED'
+    : 'PENDING',
+  date: payment.createdAt,
+  dueDate: payment.invoice?.dueDate || '',
+  description: '',
+  reference: payment.transactionId,
+});
 
 export const paymentService = {
   /**
@@ -43,103 +84,102 @@ export const paymentService = {
   async getPayments(filters?: PaymentFilters): Promise<PaginatedResponse<Payment>> {
     const params = new URLSearchParams();
     if (filters?.status) params.append('status', filters.status);
-    if (filters?.page) params.append('page', filters.page.toString());
-    if (filters?.limit) params.append('limit', filters.limit.toString());
-    if (filters?.search) params.append('search', filters.search);
-    if (filters?.startDate) params.append('startDate', filters.startDate);
-    if (filters?.endDate) params.append('endDate', filters.endDate);
+
+    const limit = filters?.limit ?? 20;
+    const offset = filters?.page ? (filters.page - 1) * limit : 0;
+    params.append('limit', limit.toString());
+    params.append('offset', offset.toString());
 
     const queryString = params.toString() ? `?${params.toString()}` : '';
-    const response = await apiFetch<ApiResponse<PaginatedResponse<Payment>>>(
+    const response = await apiFetch<PaymentListResponse>(
       `/payments${queryString}`,
       { method: 'GET' }
     );
 
-    return response.data;
+    const mapped = response.payments.map(toPayment);
+
+    const data =
+      filters?.search ?
+        mapped.filter((payment) =>
+          [payment.customer, payment.email, payment.reference]
+            .filter(Boolean)
+            .some((field) => field.toLowerCase().includes(filters.search!.toLowerCase()))
+        )
+      : mapped;
+
+    return {
+      data,
+      total: response.total,
+      page: Math.floor(response.offset / response.limit) + 1,
+      limit: response.limit,
+      pages: Math.ceil(response.total / response.limit),
+    };
   },
 
   /**
    * Get single payment by ID
    */
   async getPayment(id: string): Promise<Payment> {
-    const response = await apiFetch<ApiResponse<Payment>>(`/payments/${id}`, {
+    const response = await apiFetch<BackendPayment>(`/payments/${id}`, {
       method: 'GET',
     });
-    return response.data;
+    return toPayment(response);
   },
 
   /**
    * Get payment statistics
    */
   async getStats(): Promise<PaymentStats> {
-    const response = await apiFetch<ApiResponse<PaymentStats>>(`/payments/stats`, {
+    const response = await apiFetch<{
+      totalRevenue: number;
+      totalAttempts: number;
+      successfulPayments: number;
+      failedPayments: number;
+      pendingPayments: number;
+    }>(`/payments/stats/overview`, {
       method: 'GET',
     });
-    return response.data;
+
+    return {
+      totalRevenue: response.totalRevenue,
+      totalAttempts: response.totalAttempts,
+      successfulPayments: response.successfulPayments,
+      failedPayments: response.failedPayments,
+      pending: response.pendingPayments,
+    };
   },
 
   /**
    * Update payment status
    */
   async updatePaymentStatus(
-    id: string,
-    status: 'COMPLETED' | 'PENDING' | 'OVERDUE' | 'REFUNDED'
+    _id: string,
+    _status: 'COMPLETED' | 'PENDING' | 'OVERDUE' | 'REFUNDED'
   ): Promise<Payment> {
-    const response = await apiFetch<ApiResponse<Payment>>(`/payments/${id}/status`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status }),
-    });
-    return response.data;
+    throw new Error('Payment status update endpoint is not implemented in backend/payments controller');
   },
 
   /**
    * Mark payment as received
    */
-  async markAsReceived(id: string, amount: number, method: string): Promise<Payment> {
-    const response = await apiFetch<ApiResponse<Payment>>(`/payments/${id}/mark-received`, {
-      method: 'POST',
-      body: JSON.stringify({ amount, method, date: new Date().toISOString() }),
-    });
-    return response.data;
+  async markAsReceived(_id: string, _amount: number, _method: string): Promise<Payment> {
+    throw new Error('Mark-as-received endpoint is not implemented in backend/payments controller');
   },
 
   /**
    * Send payment reminder
    */
-  async sendReminder(id: string): Promise<{ success: boolean }> {
-    const response = await apiFetch<ApiResponse<{ success: boolean }>>(
-      `/payments/${id}/send-reminder`,
-      { method: 'POST' }
-    );
-    return response.data;
+  async sendReminder(_id: string): Promise<{ success: boolean }> {
+    throw new Error('Payment reminder endpoint is not implemented in backend/payments controller');
   },
 
   /**
    * Export payments as CSV
    */
   async exportPayments(filters?: PaymentFilters): Promise<Blob> {
-    const params = new URLSearchParams();
-    if (filters?.status) params.append('status', filters.status);
-    if (filters?.startDate) params.append('startDate', filters.startDate);
-    if (filters?.endDate) params.append('endDate', filters.endDate);
-
-    const queryString = params.toString() ? `?${params.toString()}` : '';
-    const token = sessionStorage.getItem('admin_token');
-
-    const response = await fetch(
-      `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api'}/payments/export${queryString}`,
-      {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error('Export failed');
-    }
-
-    return response.blob();
+    const payments = await this.getPayments(filters);
+    return new Blob([JSON.stringify(payments.data, null, 2)], {
+      type: 'application/json',
+    });
   },
 };

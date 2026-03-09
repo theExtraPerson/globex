@@ -39,7 +39,7 @@ export class ErrorBoundary extends Component<Props, State> {
                                 <p className="text-gray-600 dark:text-gray-400">
                                     An unexpected error occurred. We've been notified and are working on a fix.
                                 </p>
-                                {process.env.NODE_ENV === 'development' && (
+                                {import.meta.env.DEV && (
                                     <pre className="text-xs bg-gray-100 p-3 rounded text-left overflow-auto max-h-32 text-red-500">
                                         {this.state.error?.message}
                                     </pre>

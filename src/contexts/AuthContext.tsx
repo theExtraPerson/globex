@@ -1,16 +1,23 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { userManager, seedInitialData } from '../utils/dataManager';
+import apiClient from '../services/apiClient';
+import { useAuthStore } from '../stores/authStore';
 
 interface User {
   id: string;
   email: string;
   name: string;
-  role: 'admin' | 'customer';
+  role: 'ADMIN' | 'DISPATCHER' | 'CARRIER' | 'SUPPORT' | 'CUSTOMER' | 'admin' | 'customer';
   avatar?: string;
   phone?: string;
   company?: string;
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+interface AuthResponse {
+  access_token: string;
+  refresh_token?: string;
+  user: User;
 }
 
 interface AuthContextType {
@@ -32,129 +39,104 @@ export const useAuth = () => {
 };
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUserState] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const {
+    token,
+    login: storeLogin,
+    logout: storeLogout,
+    setUser,
+    setLoading: setStoreLoading,
+  } = useAuthStore();
 
-  /** ✅ Load user session */
-  const loadUserFromStorage = useCallback(() => {
-    const storedUserId = localStorage.getItem('globex_current_user_id');
-    if (storedUserId) {
-      const storedUser = userManager.getById(storedUserId);
-      if (storedUser) {
-        setUser(storedUser);
-        sessionStorage.setItem('currentUser', JSON.stringify(storedUser));
-        sessionStorage.setItem('loginSuccess', 'true');
-        return;
-      }
-    }
-    setUser(null);
-  }, []);
+  const fetchCurrentUser = useCallback(async () => {
+    const { data } = await apiClient.get<User>('/auth/me');
+    setUserState(data);
+    setUser(data);
+    return data;
+  }, [setUser]);
 
-  /** ✅ Initialize on mount */
   useEffect(() => {
     const initializeAuth = async () => {
+      setStoreLoading(true);
       try {
-        seedInitialData();
-        loadUserFromStorage();
+        if (token) {
+          await fetchCurrentUser();
+        } else {
+          setUserState(null);
+          setUser(null);
+        }
       } catch (error) {
         console.error('Error initializing auth:', error);
+        setUserState(null);
+        storeLogout();
       } finally {
+        setStoreLoading(false);
         setIsLoading(false);
       }
     };
     initializeAuth();
-  }, [loadUserFromStorage]);
+  }, [fetchCurrentUser, setStoreLoading, setUser, storeLogout, token]);
 
-  /** ✅ Auto refresh user when tab refocuses (nice UX) */
-  useEffect(() => {
-    const handleFocus = () => loadUserFromStorage();
-    window.addEventListener('focus', handleFocus);
-    return () => window.removeEventListener('focus', handleFocus);
-  }, [loadUserFromStorage]);
-
-  /** ✅ Login logic */
   const login = async (email: string, password: string): Promise<void> => {
     setIsLoading(true);
+    setStoreLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
-
-      if (!email || !password) throw new Error('Email and password are required');
-
-      let foundUser = userManager.getAll().find(u => u.email === email);
-      if (!foundUser) {
-        const newUser: User = {
-          id: '',
-          email,
-          name: email === 'admin@globex.com' ? 'Admin User' : email.split('@')[0],
-          role: email === 'admin@globex.com' ? 'admin' : 'customer',
-          avatar: `https://api.dicebear.com/9.x/identicon/svg?seed=${email}`,
-          phone: '',
-          company: '',
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString()
-        };
-        foundUser = userManager.create(newUser);
-      }
-
-      setUser(foundUser);
-      localStorage.setItem('globex_current_user_id', foundUser.id);
-      sessionStorage.setItem('currentUser', JSON.stringify(foundUser));
-      sessionStorage.setItem('loginSuccess', 'true');
+      const { data } = await apiClient.post<AuthResponse>('/auth/login', { email, password });
+      storeLogin(data.user, data.access_token, data.refresh_token || null);
+      setUserState(data.user);
+      sessionStorage.setItem('currentUser', JSON.stringify(data.user));
     } catch (error) {
       console.error('Login error:', error);
       throw error;
     } finally {
+      setStoreLoading(false);
       setIsLoading(false);
     }
   };
 
-  /** ✅ Register new user */
-  const register = async (email: string, _password: string, name: string): Promise<void> => {
+  const register = async (email: string, password: string, name: string): Promise<void> => {
     setIsLoading(true);
+    setStoreLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 1200));
-
-      const existingUser = userManager.getAll().find(u => u.email === email);
-      if (existingUser) throw new Error('User with this email already exists');
-
-      const newUser: User = {
-        id: '',
+      const { data } = await apiClient.post<AuthResponse>('/auth/register', {
         email,
+        password,
         name,
-        role: 'customer',
-        avatar: `https://api.dicebear.com/9.x/identicon/svg?seed=${name}`,
-        phone: '',
-        company: '',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      };
-
-      const createdUser = userManager.create(newUser);
-      setUser(createdUser);
-      localStorage.setItem('globex_current_user_id', createdUser.id);
-      sessionStorage.setItem('currentUser', JSON.stringify(createdUser));
+      });
+      storeLogin(data.user, data.access_token, data.refresh_token || null);
+      setUserState(data.user);
+      sessionStorage.setItem('currentUser', JSON.stringify(data.user));
       sessionStorage.setItem('newUser', 'true');
     } catch (error) {
       console.error('Registration error:', error);
       throw error;
     } finally {
+      setStoreLoading(false);
       setIsLoading(false);
     }
   };
 
-  /** ✅ Logout user */
   const logout = () => {
-    setUser(null);
-    localStorage.removeItem('globex_current_user_id');
+    setUserState(null);
+    storeLogout();
     sessionStorage.removeItem('currentUser');
     sessionStorage.removeItem('loginSuccess');
     sessionStorage.removeItem('newUser');
   };
 
-  /** ✅ Refresh current user data */
   const refreshUser = useCallback(() => {
-    loadUserFromStorage();
-  }, [loadUserFromStorage]);
+    if (!token) {
+      setUserState(null);
+      return;
+    }
+
+    fetchCurrentUser().catch((error) => {
+      console.error('Refresh user failed:', error);
+      setUserState(null);
+      storeLogout();
+    });
+  }, [fetchCurrentUser, storeLogout, token]);
 
   const value: AuthContextType = {
     user,
@@ -162,7 +144,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     logout,
     register,
     isLoading,
-    isAuthenticated: !!user,
+    isAuthenticated: !!user && !!token,
     refreshUser
   };
 

@@ -34,7 +34,7 @@ class SocketService {
   private initializeSocket() {
     if (this.socket) return;
 
-    const socketUrl = import.meta.env.VITE_SOCKET_URL || 'http://localhost:3001';
+    const socketUrl = import.meta.env.VITE_SOCKET_URL || 'https://api.globexshipping.ca';
 
     this.socket = io(socketUrl, {
       reconnection: true,

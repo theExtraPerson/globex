@@ -1,6 +1,8 @@
 import axios from 'axios';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:3000/api';
+const DEFAULT_API_BASE_URL = 'https://api.globexshipping.ca/api';
+const rawApiBaseUrl = import.meta.env.VITE_API_URL || DEFAULT_API_BASE_URL;
+const API_BASE_URL = rawApiBaseUrl.replace(/\/+$/, '');
 
 interface TestEmailPayload {
   recipientEmail?: string;

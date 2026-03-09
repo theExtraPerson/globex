@@ -3,7 +3,7 @@
  * Handles user login, logout, and session management
  */
 
-import { apiFetch, ApiResponse } from './api';
+import { apiFetch } from './api';
 
 export interface LoginRequest {
   email: string;
@@ -17,7 +17,11 @@ export interface AuthUser {
   role: 'ADMIN' | 'DISPATCHER' | 'CARRIER' | 'SUPPORT' | 'CUSTOMER';
   country?: string;
   avatar?: string;
-  createdAt: string;
+  phone?: string;
+  company?: string;
+  active?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface AuthResponse {
@@ -100,17 +104,10 @@ export const authService = {
    * Logout user
    */
   async logout(): Promise<void> {
-    try {
-      await apiFetch<null>('/auth/logout', {
-        method: 'POST',
-      });
-    } catch (error) {
-      console.error('Logout error:', error);
-    } finally {
-      sessionStorage.removeItem('admin_token');
-      sessionStorage.removeItem('admin_refresh_token');
-      sessionStorage.removeItem('currentUser');
-    }
+    // Backend auth controller currently has no /auth/logout endpoint.
+    sessionStorage.removeItem('admin_token');
+    sessionStorage.removeItem('admin_refresh_token');
+    sessionStorage.removeItem('currentUser');
   },
 
   /**

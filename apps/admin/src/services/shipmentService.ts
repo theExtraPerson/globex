@@ -3,7 +3,7 @@
  * Handles all shipment-related API calls
  */
 
-import { apiFetch, ApiResponse, PaginatedResponse, buildQueryString } from './api';
+import { apiFetch, PaginatedResponse } from './api';
 import { AdminShipment, ShipmentStatus } from '../types/admin';
 
 export interface ShipmentFilters {
@@ -14,6 +14,49 @@ export interface ShipmentFilters {
   type?: string;
   country?: string;
 }
+
+interface ShipmentListApiResponse {
+  data: BackendShipment[];
+  total: number;
+  page: number;
+  limit: number;
+  pages: number;
+}
+
+interface BackendShipment {
+  id: string;
+  userId: string;
+  trackingNumber: string;
+  recipientName?: string | null;
+  origin: string;
+  destination: string;
+  weight: number;
+  type: AdminShipment['type'];
+  status: ShipmentStatus;
+  cadPrice?: number;
+  ugxPrice?: number;
+  estimatedDelivery: string;
+  actualDelivery?: string;
+  createdAt: string;
+}
+
+const toAdminShipment = (shipment: BackendShipment): AdminShipment => ({
+  id: shipment.id,
+  trackingNumber: shipment.trackingNumber,
+  customerId: shipment.userId,
+  customerName: shipment.recipientName || 'N/A',
+  customerEmail: '',
+  origin: shipment.origin,
+  destination: shipment.destination,
+  weight: shipment.weight,
+  type: shipment.type,
+  status: shipment.status,
+  createdAt: new Date(shipment.createdAt),
+  estimatedDelivery: new Date(shipment.estimatedDelivery),
+  actualDelivery: shipment.actualDelivery ? new Date(shipment.actualDelivery) : undefined,
+  cadPrice: shipment.cadPrice,
+  ugxPrice: shipment.ugxPrice,
+});
 
 export const shipmentService = {
   /**
@@ -29,73 +72,77 @@ export const shipmentService = {
     if (filters?.country) params.append('country', filters.country);
 
     const queryString = params.toString() ? `?${params.toString()}` : '';
-    const response = await apiFetch<ApiResponse<PaginatedResponse<AdminShipment>>>(
+    const response = await apiFetch<ShipmentListApiResponse>(
       `/shipments${queryString}`,
       { method: 'GET' }
     );
 
-    return response.data;
+    return {
+      ...response,
+      data: response.data.map(toAdminShipment),
+    };
   },
 
   /**
    * Get single shipment by ID
    */
   async getShipment(id: string): Promise<AdminShipment> {
-    const response = await apiFetch<ApiResponse<AdminShipment>>(`/shipments/${id}`, {
+    const response = await apiFetch<BackendShipment>(`/shipments/${id}`, {
       method: 'GET',
     });
-    return response.data;
+    return toAdminShipment(response);
   },
 
   /**
    * Get shipment by tracking number
    */
   async getShipmentByTracking(trackingNumber: string): Promise<AdminShipment> {
-    const response = await apiFetch<ApiResponse<AdminShipment>>(
+    const response = await apiFetch<BackendShipment>(
       `/shipments/tracking/${trackingNumber}`,
       { method: 'GET' }
     );
-    return response.data;
+    return toAdminShipment(response);
   },
 
   /**
    * Update shipment details
    */
   async updateShipment(id: string, data: Partial<AdminShipment>): Promise<AdminShipment> {
-    const response = await apiFetch<ApiResponse<AdminShipment>>(`/shipments/${id}`, {
-      method: 'PUT',
+    const response = await apiFetch<BackendShipment>(`/shipments/${id}`, {
+      method: 'PATCH',
       body: JSON.stringify(data),
     });
-    return response.data;
+    return toAdminShipment(response);
   },
 
   /**
    * Update shipment status
    */
   async updateShipmentStatus(id: string, status: ShipmentStatus, notes?: string): Promise<AdminShipment> {
-    const response = await apiFetch<ApiResponse<AdminShipment>>(`/shipments/${id}/status`, {
+    const response = await apiFetch<BackendShipment>(`/shipments/${id}/status`, {
       method: 'PATCH',
       body: JSON.stringify({ status, notes }),
     });
-    return response.data;
+    return toAdminShipment(response);
   },
 
   /**
    * Bulk update shipment status
    */
   async bulkUpdateStatus(shipmentIds: string[], status: ShipmentStatus): Promise<{ updated: number }> {
-    const response = await apiFetch<ApiResponse<{ updated: number }>>(`/shipments/bulk/status`, {
-      method: 'PATCH',
-      body: JSON.stringify({ shipmentIds, status }),
-    });
-    return response.data;
+    let updated = 0;
+    for (const shipmentId of shipmentIds) {
+      await this.updateShipmentStatus(shipmentId, status);
+      updated += 1;
+    }
+    return { updated };
   },
 
   /**
    * Delete shipment
    */
   async deleteShipment(id: string): Promise<void> {
-    await apiFetch<ApiResponse<null>>(`/shipments/${id}`, {
+    await apiFetch<void>(`/shipments/${id}`, {
       method: 'DELETE',
     });
   },
@@ -104,27 +151,11 @@ export const shipmentService = {
    * Export shipments as CSV
    */
   async exportShipments(filters?: ShipmentFilters): Promise<Blob> {
-    const params = new URLSearchParams();
-    if (filters?.status) params.append('status', filters.status);
-    if (filters?.search) params.append('search', filters.search);
-
-    const queryString = params.toString() ? `?${params.toString()}` : '';
-    const token = sessionStorage.getItem('admin_token');
-    
-    const response = await fetch(
-      `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api'}/shipments/export${queryString}`,
-      {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error('Export failed');
-    }
-
-    return response.blob();
+    // Backend currently has no /shipments/export endpoint. Export current list client-side as JSON.
+    const shipments = await this.getShipments(filters);
+    const blob = new Blob([JSON.stringify(shipments.data, null, 2)], {
+      type: 'application/json',
+    });
+    return blob;
   },
 };
