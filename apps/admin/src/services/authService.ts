@@ -26,8 +26,6 @@ export interface AuthUser {
 
 export interface AuthResponse {
   user: AuthUser;
-  access_token: string;
-  refresh_token?: string;
 }
 
 export const authService = {
@@ -40,13 +38,6 @@ export const authService = {
       body: JSON.stringify({ email, password }),
     });
 
-    if (response.access_token) {
-      sessionStorage.setItem('admin_token', response.access_token);
-      if (response.refresh_token) {
-        sessionStorage.setItem('admin_refresh_token', response.refresh_token);
-      }
-    }
-
     return response;
   },
 
@@ -58,13 +49,6 @@ export const authService = {
       method: 'POST',
       body: JSON.stringify(data),
     });
-
-    if (response.access_token) {
-      sessionStorage.setItem('admin_token', response.access_token);
-      if (response.refresh_token) {
-        sessionStorage.setItem('admin_refresh_token', response.refresh_token);
-      }
-    }
 
     return response;
   },
@@ -82,20 +66,10 @@ export const authService = {
   /**
    * Refresh authentication token
    */
-  async refreshToken(): Promise<{ access_token: string }> {
-    const refreshToken = sessionStorage.getItem('admin_refresh_token');
-    if (!refreshToken) {
-      throw new Error('No refresh token available');
-    }
-
-    const response = await apiFetch<{ access_token: string }>('/auth/refresh', {
+  async refreshToken(): Promise<{ access_token: string; refresh_token?: string }> {
+    const response = await apiFetch<{ access_token: string; refresh_token?: string }>('/auth/refresh', {
       method: 'POST',
-      body: JSON.stringify({ refreshToken }),
     });
-
-    if (response.access_token) {
-      sessionStorage.setItem('admin_token', response.access_token);
-    }
 
     return response;
   },
@@ -105,8 +79,6 @@ export const authService = {
    */
   async logout(): Promise<void> {
     // Backend auth controller currently has no /auth/logout endpoint.
-    sessionStorage.removeItem('admin_token');
-    sessionStorage.removeItem('admin_refresh_token');
     sessionStorage.removeItem('currentUser');
   },
 
@@ -114,13 +86,13 @@ export const authService = {
    * Check if user is authenticated
    */
   isAuthenticated(): boolean {
-    return !!sessionStorage.getItem('admin_token');
+    return !!sessionStorage.getItem('currentUser');
   },
 
   /**
    * Get stored token
    */
   getToken(): string | null {
-    return sessionStorage.getItem('admin_token');
+    return null;
   },
 };

@@ -215,6 +215,26 @@ export class ShipmentsService {
   }
 
   /**
+   * Public tracking response with limited fields
+   */
+  async findPublicByTrackingNumber(trackingNumber: string) {
+    const shipment = await this.prisma.shipment.findUnique({
+      where: { trackingNumber },
+      include: {
+        events: {
+          orderBy: { timestamp: 'desc' },
+        },
+      },
+    });
+
+    if (!shipment) {
+      throw new NotFoundException('Shipment not found');
+    }
+
+    return this.formatPublicResponse(shipment);
+  }
+
+  /**
    * List user's shipments with pagination and filters
    */
   async findAll(
@@ -377,6 +397,23 @@ export class ShipmentsService {
       })),
       createdAt: shipment.createdAt,
       updatedAt: shipment.updatedAt,
+    };
+  }
+
+  private formatPublicResponse(shipment: any) {
+    return {
+      trackingNumber: shipment.trackingNumber,
+      status: shipment.status,
+      type: shipment.type,
+      origin: shipment.origin,
+      destination: shipment.destination,
+      estimatedDelivery: shipment.estimatedDelivery,
+      updatedAt: shipment.updatedAt,
+      events: shipment.events.map((e: any) => ({
+        status: e.status,
+        location: e.location,
+        timestamp: e.timestamp,
+      })),
     };
   }
 }

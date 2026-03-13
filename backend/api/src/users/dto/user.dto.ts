@@ -1,4 +1,4 @@
-import { IsEmail, IsString, IsOptional, IsEnum } from 'class-validator';
+import { IsEmail, IsString, IsOptional, IsEnum, MinLength } from 'class-validator';
 
 export enum UserRoleEnum {
   ADMIN = 'ADMIN',
@@ -14,6 +14,10 @@ export class CreateUserDto {
 
   @IsString()
   name: string;
+
+  @IsString()
+  @MinLength(8)
+  password: string;
 
   @IsOptional()
   @IsString()

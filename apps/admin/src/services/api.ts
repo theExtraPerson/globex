@@ -25,11 +25,9 @@ export async function apiFetch<T>(
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string>),
   };
-
-  // Add auth token if available
-  const token = sessionStorage.getItem('admin_token');
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
+  const csrf = getCsrfTokenFromCookie();
+  if (csrf) {
+    headers['X-CSRF-Token'] = csrf;
   }
 
   const controller = new AbortController();
@@ -39,6 +37,7 @@ export async function apiFetch<T>(
     const response = await fetch(url, {
       ...options,
       headers,
+      credentials: 'include',
       signal: controller.signal,
     });
 
@@ -98,4 +97,10 @@ export interface PaginatedResponse<T> {
   page: number;
   limit: number;
   pages?: number;
+}
+
+function getCsrfTokenFromCookie(): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(/(?:^|; )csrf_token=([^;]+)/);
+  return match ? decodeURIComponent(match[1]) : null;
 }

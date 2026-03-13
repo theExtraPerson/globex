@@ -25,6 +25,20 @@ export const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const { user, isAuthenticated, logout } = useAuth();
 
+  const getRegisteredName = React.useCallback(() => {
+    try {
+      const raw = localStorage.getItem('registrationData');
+      if (!raw) return user?.name || 'User';
+      const registrationData = JSON.parse(raw);
+      if (registrationData.firstName && registrationData.lastName) {
+        return `${registrationData.firstName} ${registrationData.lastName}`;
+      }
+      return user?.name || 'User';
+    } catch {
+      return user?.name || 'User';
+    }
+  }, [user?.name]);
+
   const menuItems = [
     { name: 'Home', path: '/' },
     { name: 'About', path: '/about' },
@@ -107,12 +121,7 @@ export const Navbar: React.FC = () => {
                   whileTap={{ scale: 0.95 }}
                 >
                   <PersonalizedAvatar
-                    name={(() => {
-                      const registrationData = JSON.parse(localStorage.getItem('registrationData') || '{}');
-                      return registrationData.firstName && registrationData.lastName
-                        ? `${registrationData.firstName} ${registrationData.lastName}`
-                        : user?.name || 'User';
-                    })()}
+                    name={getRegisteredName()}
                     className="w-8 h-8 md:w-9 md:h-9 font-bold"
                   />
                   <span className="hidden md:inline text-sm font-semibold text-accent-blue dark:text-accent-orange truncate max-w-[120px]">
@@ -148,7 +157,7 @@ export const Navbar: React.FC = () => {
                   Go to Dashboard
                 </DropdownItem>
 
-                {user?.role === 'admin' && (
+                {/* {user?.role === 'admin' && (
                   <DropdownItem
                     key="admin"
                     startContent={<User className="w-4 h-4" />}
@@ -159,7 +168,7 @@ export const Navbar: React.FC = () => {
                   >
                     Admin Panel
                   </DropdownItem>
-                )}
+                )} */}
 
                 <DropdownItem
                   key="logout"

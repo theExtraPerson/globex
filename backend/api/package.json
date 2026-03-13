@@ -2,7 +2,7 @@
   "name": "globex-api",
   "version": "0.0.1",
   "description": "Globex Freight Management API",
-  "author": "Globex Team",
+  "author": "imagineDreams",
   "private": true,
   "license": "MIT",
   "scripts": {

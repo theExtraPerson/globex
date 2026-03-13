@@ -18,8 +18,6 @@ export interface RegisterPayload {
 }
 
 interface AuthResponse {
-  access_token: string;
-  refresh_token?: string;
   user: {
     id: string;
     email: string;
@@ -37,7 +35,7 @@ export function useLogin() {
       return data;
     },
     onSuccess: (data) => {
-      setAuth(data.user, data.access_token, data.refresh_token || null);
+      setAuth(data.user);
       setLoading(false);
     },
     onError: () => {
@@ -55,7 +53,7 @@ export function useRegister() {
       return data;
     },
     onSuccess: (data) => {
-      setAuth(data.user, data.access_token, data.refresh_token || null);
+      setAuth(data.user);
       setLoading(false);
     },
     onError: () => {

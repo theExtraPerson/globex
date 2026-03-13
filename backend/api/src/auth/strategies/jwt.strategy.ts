@@ -20,13 +20,23 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   ) {
     const secret = configService.get<string>('JWT_SECRET');
     if (!secret) {
-      console.warn('⚠️ JWT_SECRET not found in environment variables. Using fallback for development.');
+      throw new Error('JWT_SECRET is required');
     }
 
+    const cookieExtractor = (req: any): string | null => {
+      if (req && req.cookies && req.cookies.access_token) {
+        return req.cookies.access_token;
+      }
+      return null;
+    };
+
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: ExtractJwt.fromExtractors([
+        cookieExtractor,
+        ExtractJwt.fromAuthHeaderAsBearerToken(),
+      ]),
       ignoreExpiration: false,
-      secretOrKey: secret || 'GLOBEX_DEV_SECRET_DO_NOT_USE_IN_PROD',
+      secretOrKey: secret,
     });
   }
 

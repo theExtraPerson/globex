@@ -1,4 +1,5 @@
 import { io, Socket } from 'socket.io-client';
+import { useAuthStore } from '../stores/authStore';
 
 interface ShipmentUpdateEvent {
   shipmentId: string;
@@ -34,7 +35,8 @@ class SocketService {
   private initializeSocket() {
     if (this.socket) return;
 
-    const socketUrl = import.meta.env.VITE_SOCKET_URL || 'https://api.globexshipping.ca';
+    const baseUrl = import.meta.env.VITE_SOCKET_URL || 'https://api.globexshipping.ca';
+    const socketUrl = baseUrl.replace(/\/+$/, '') + '/notifications';
 
     this.socket = io(socketUrl, {
       reconnection: true,
@@ -97,6 +99,12 @@ class SocketService {
     }
     
     if (!this.socket?.connected) {
+      const token = useAuthStore.getState().token;
+      if (!token) {
+        console.warn('Socket connection blocked: missing auth token');
+        return;
+      }
+      this.socket.auth = { token };
       this.socket?.connect();
       // Emit user identification
       this.socket?.emit('user:identify', { userId });

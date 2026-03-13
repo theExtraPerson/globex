@@ -41,8 +41,8 @@ export class ShipmentsController {
   @Get('tracking/:trackingNumber')
   async trackShipment(
     @Param('trackingNumber') trackingNumber: string,
-  ): Promise<ShipmentResponseDto> {
-    return this.shipmentsService.findByTrackingNumber(trackingNumber);
+  ): Promise<any> {
+    return this.shipmentsService.findPublicByTrackingNumber(trackingNumber);
   }
 
   /**

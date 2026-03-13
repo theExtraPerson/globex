@@ -1,13 +1,14 @@
 import React from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { Button } from '@heroui/react';
-import { motion } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import { ArrowRight, Truck, Globe, Zap, Shield, Users, TrendingUp } from 'lucide-react';
 import { ServiceCarousel } from '../components/ServiceCarousel';
 
 const CountUp: React.FC<{ end: number; duration?: number; suffix?: string }> = ({ end, duration = 2000, suffix = "" }) => {
   const [count, setCount] = React.useState(0);
-  const [ref, inView] = React.useInView({ triggerOnce: true });
+  const ref = React.useRef<HTMLSpanElement | null>(null);
+  const inView = useInView(ref, { once: true });
 
   React.useEffect(() => {
     if (inView) {

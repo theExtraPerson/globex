@@ -1,9 +1,14 @@
-import { Controller, Post, Get, Body, Logger } from '@nestjs/common';
+import { Controller, Post, Get, Body, Logger, UseGuards } from '@nestjs/common';
 import { NotificationService } from './notification.service';
 import { ShipmentEventHandler } from './shipment-event.handler';
 import { NotificationDatabaseService } from './notification-database.service';
+import { JwtGuard } from '../auth/guards/jwt.guard';
+import { RolesGuard } from '../common/guards/roles.guard';
+import { Roles } from '../common/decorators/roles.decorator';
 
 @Controller('notifications')
+@UseGuards(JwtGuard, RolesGuard)
+@Roles('ADMIN')
 export class NotificationsController {
   private logger = new Logger('NotificationsController');
 
@@ -252,16 +257,9 @@ export class NotificationsController {
       services: {
         resend: {
           configured: resendConfigured,
-          apiKey:
-            resendConfigured ?
-              process.env.RESEND_API_KEY.substring(0, 10) + '...'
-              : 'not configured',
         },
         supabase: {
           configured: supabaseConfigured,
-          url: supabaseConfigured
-            ? new URL(process.env.SUPABASE_URL).hostname
-            : 'not configured',
         },
         socketio: {
           configured: true,

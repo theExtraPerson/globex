@@ -22,19 +22,18 @@ const queryClient = new QueryClient({
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <HeroUIProvider>
-      <ToastProvider>
-        <QueryClientProvider client={queryClient}>
-          <AuthProvider>
-            <NotificationProvider>
-              <Router>
-                <ErrorBoundary>
-                  <App />
-                </ErrorBoundary>
-              </Router>
-            </NotificationProvider>
-          </AuthProvider>
-        </QueryClientProvider>
-      </ToastProvider>
+      <ToastProvider />
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <NotificationProvider>
+            <Router>
+              <ErrorBoundary>
+                <App />
+              </ErrorBoundary>
+            </Router>
+          </NotificationProvider>
+        </AuthProvider>
+      </QueryClientProvider>
     </HeroUIProvider>
   </React.StrictMode>,
 )

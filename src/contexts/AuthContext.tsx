@@ -6,7 +6,7 @@ interface User {
   id: string;
   email: string;
   name: string;
-  role: 'ADMIN' | 'DISPATCHER' | 'CARRIER' | 'SUPPORT' | 'CUSTOMER' | 'admin' | 'customer';
+  role: 'ADMIN' | 'DISPATCHER' | 'CARRIER' | 'SUPPORT' | 'CUSTOMER';
   avatar?: string;
   phone?: string;
   company?: string;
@@ -15,8 +15,6 @@ interface User {
 }
 
 interface AuthResponse {
-  access_token: string;
-  refresh_token?: string;
   user: User;
 }
 
@@ -42,7 +40,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUserState] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const {
-    token,
     login: storeLogin,
     logout: storeLogout,
     setUser,
@@ -60,12 +57,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const initializeAuth = async () => {
       setStoreLoading(true);
       try {
-        if (token) {
-          await fetchCurrentUser();
-        } else {
-          setUserState(null);
-          setUser(null);
-        }
+        await fetchCurrentUser();
       } catch (error) {
         console.error('Error initializing auth:', error);
         setUserState(null);
@@ -76,14 +68,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     };
     initializeAuth();
-  }, [fetchCurrentUser, setStoreLoading, setUser, storeLogout, token]);
+  }, [fetchCurrentUser, setStoreLoading, setUser, storeLogout]);
 
   const login = async (email: string, password: string): Promise<void> => {
     setIsLoading(true);
     setStoreLoading(true);
     try {
       const { data } = await apiClient.post<AuthResponse>('/auth/login', { email, password });
-      storeLogin(data.user, data.access_token, data.refresh_token || null);
+      storeLogin(data.user);
       setUserState(data.user);
       sessionStorage.setItem('currentUser', JSON.stringify(data.user));
     } catch (error) {
@@ -104,7 +96,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         password,
         name,
       });
-      storeLogin(data.user, data.access_token, data.refresh_token || null);
+      storeLogin(data.user);
       setUserState(data.user);
       sessionStorage.setItem('currentUser', JSON.stringify(data.user));
       sessionStorage.setItem('newUser', 'true');
@@ -126,17 +118,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const refreshUser = useCallback(() => {
-    if (!token) {
-      setUserState(null);
-      return;
-    }
-
     fetchCurrentUser().catch((error) => {
       console.error('Refresh user failed:', error);
       setUserState(null);
       storeLogout();
     });
-  }, [fetchCurrentUser, storeLogout, token]);
+  }, [fetchCurrentUser, storeLogout]);
 
   const value: AuthContextType = {
     user,
@@ -144,7 +131,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     logout,
     register,
     isLoading,
-    isAuthenticated: !!user && !!token,
+    isAuthenticated: !!user,
     refreshUser
   };
 

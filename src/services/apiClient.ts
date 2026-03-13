@@ -1,7 +1,12 @@
 import axios, { AxiosError, AxiosInstance, AxiosResponse } from 'axios';
 import { useAuthStore } from '../stores/authStore';
 
-const DEFAULT_API_BASE_URL = 'https://api.globexshipping.ca/api';
+// Prefer the Vite env override; fall back to a localhost-friendly proxy during dev.
+const isLocalhost =
+  typeof window !== 'undefined' &&
+  ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+
+const DEFAULT_API_BASE_URL = isLocalhost ? '/api' : 'https://api.globexshipping.ca/api';
 const rawApiBaseUrl = import.meta.env.VITE_API_URL || DEFAULT_API_BASE_URL;
 const API_BASE_URL = rawApiBaseUrl.replace(/\/+$/, '');
 
@@ -13,11 +18,11 @@ const client: AxiosInstance = axios.create({
   withCredentials: true,
 });
 
-// Add JWT token to every request
 client.interceptors.request.use((config) => {
-  const token = useAuthStore.getState().token;
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  const csrfToken = getCsrfTokenFromCookie();
+  if (csrfToken) {
+    config.headers = config.headers || {};
+    (config.headers as any)['X-CSRF-Token'] = csrfToken;
   }
   return config;
 });
@@ -32,24 +37,14 @@ client.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        const refreshToken = useAuthStore.getState().refreshToken;
-        if (refreshToken) {
-          // Attempt to refresh token
-          const { data } = await axios.post(`${API_BASE_URL}/auth/refresh`, {
-            refreshToken
-          });
-
-          if (data.access_token) {
-            useAuthStore.getState().setToken(data.access_token);
-            originalRequest.headers.Authorization = `Bearer ${data.access_token}`;
-            return client(originalRequest);
-          }
-        }
+        // Attempt to refresh token via HttpOnly cookie
+        await axios.post(`${API_BASE_URL}/auth/refresh`, {}, { withCredentials: true });
+        return client(originalRequest);
       } catch (refreshError) {
         console.error('Token refresh failed:', refreshError);
       }
 
-      // If refresh fails or no refresh token, logout
+      // If refresh fails, logout
       useAuthStore.getState().logout();
       if (window.location.pathname !== '/login') {
         window.location.href = '/login';
@@ -60,3 +55,9 @@ client.interceptors.response.use(
 );
 
 export default client;
+
+function getCsrfTokenFromCookie(): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(/(?:^|; )csrf_token=([^;]+)/);
+  return match ? decodeURIComponent(match[1]) : null;
+}

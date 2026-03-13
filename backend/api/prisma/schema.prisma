@@ -21,6 +21,9 @@ model User {
   role     UserRole @default(CUSTOMER)
   avatar   String?
   active   Boolean  @default(true)
+  failedLoginAttempts Int @default(0)
+  lockUntil DateTime?
+  refreshTokenHash String?
 
   // Relations
   shipments     Shipment[]

@@ -162,7 +162,15 @@ export class PaymentsController {
     @Req() req: any,
     @Headers('X-Callback-Signature') signature?: string,
   ) {
-    // Note: Signature verification for MoMo depends on environment
+    if (!signature) {
+      throw new BadRequestException('Missing webhook signature');
+    }
+
+    const isValid = this.paymentsService.verifyMomoWebhook(JSON.stringify(req.body), signature);
+    if (!isValid) {
+      throw new BadRequestException('Invalid webhook signature');
+    }
+
     return this.paymentsService.handleWebhook('MOMO', req.body);
   }
 

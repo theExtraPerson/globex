@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   BadRequestException,
 } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateUserDto, UpdateUserDto, UserResponseDto } from './dto/user.dto';
 import { UserRole } from '@prisma/client';
@@ -101,6 +102,8 @@ export class UsersService {
       throw new BadRequestException('Email already in use');
     }
 
+    const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
+
     const user = await this.prisma.user.create({
       data: {
         email: createUserDto.email,
@@ -108,7 +111,7 @@ export class UsersService {
         phone: createUserDto.phone,
         company: createUserDto.company,
         role: createUserDto.role || 'CUSTOMER',
-        password: '', // Temporary empty password - admin should set it
+        password: hashedPassword,
         active: true,
       },
       select: {

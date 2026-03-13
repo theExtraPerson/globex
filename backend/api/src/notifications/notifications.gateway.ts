@@ -10,12 +10,34 @@ import { Server, Socket } from 'socket.io';
 import { NotificationService } from './notification.service';
 import { ShipmentEventHandler } from './shipment-event.handler';
 import { NotificationDatabaseService } from './notification-database.service';
-import { Logger } from '@nestjs/common';
+import { Logger, UnauthorizedException } from '@nestjs/common';
 import { SocketIONotificationBridge } from './socket-notification.bridge';
+import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
+import { PrismaService } from '../prisma/prisma.service';
+
+interface JwtPayload {
+  sub: string;
+  email: string;
+  role: string;
+  iat: number;
+  exp: number;
+}
+
+type SocketUser = {
+  id: string;
+  email: string;
+  role: string;
+};
 
 @WebSocketGateway({
   cors: {
-    origin: process.env.SOCKET_IO_CORS_ORIGIN?.split(',') || '*',
+    origin:
+      process.env.SOCKET_IO_CORS_ORIGIN?.split(',') ||
+      process.env.CORS_ORIGIN?.split(',') || [
+        'http://localhost:5173',
+        'http://localhost:5174',
+      ],
     credentials: true,
   },
   namespace: '/notifications',
@@ -30,25 +52,38 @@ export class NotificationsGateway
     private shipmentEventHandler: ShipmentEventHandler,
     private notificationDatabaseService: NotificationDatabaseService,
     private socketBridge: SocketIONotificationBridge,
+    private jwtService: JwtService,
+    private configService: ConfigService,
+    private prisma: PrismaService,
   ) { }
 
   afterInit(server: Server) {
     this.socketBridge.initialize(server);
-    this.logger.log('✅ Notifications Gateway initialized');
+    this.logger.log('Notifications Gateway initialized');
   }
 
-  handleConnection(client: Socket) {
-    const userId = client.handshake.auth.userId || client.id;
-    this.logger.log(`📱 Client connected: ${client.id} (User: ${userId})`);
-    client.emit('notification:connected', {
-      message: 'Connected to notifications gateway',
-      socketId: client.id,
-      timestamp: new Date().toISOString(),
-    });
+  async handleConnection(client: Socket) {
+    try {
+      const user = await this.authenticateClient(client);
+      client.data.user = user;
+      client.join(user.id);
+      this.logger.log(`Client connected: ${client.id} (User: ${user.id})`);
+      client.emit('notification:connected', {
+        message: 'Connected to notifications gateway',
+        socketId: client.id,
+        timestamp: new Date().toISOString(),
+      });
+    } catch (error) {
+      this.logger.warn(`Socket auth failed for ${client.id}`);
+      client.emit('notification:error', {
+        message: 'Unauthorized',
+      });
+      client.disconnect(true);
+    }
   }
 
   handleDisconnect(client: Socket) {
-    this.logger.log(`📱 Client disconnected: ${client.id}`);
+    this.logger.log(`Client disconnected: ${client.id}`);
   }
 
   /**
@@ -67,9 +102,11 @@ export class NotificationsGateway
       estimatedDelivery?: string;
     },
   ) {
+    if (!this.ensureStaffAccess(client)) return;
+
     try {
       this.logger.log(
-        `📦 Received shipment:created event: ${data.trackingNumber}`,
+        `Received shipment:created event: ${data.trackingNumber}`,
       );
 
       // Send email notification
@@ -93,9 +130,9 @@ export class NotificationsGateway
         timestamp: new Date().toISOString(),
       });
 
-      this.logger.log(`✅ Shipment created event processed: ${data.trackingNumber}`);
+      this.logger.log(`Shipment created event processed: ${data.trackingNumber}`);
     } catch (error) {
-      this.logger.error('🔴 Error handling shipment:created:', error);
+      this.logger.error('Error handling shipment:created:', error);
       client.emit('notification:error', {
         message: 'Failed to process shipment creation',
         error: error instanceof Error ? error.message : String(error),
@@ -122,9 +159,11 @@ export class NotificationsGateway
       estimatedDelivery?: string;
     },
   ) {
+    if (!this.ensureStaffAccess(client)) return;
+
     try {
       this.logger.log(
-        `📍 Received shipment:status:updated: ${data.trackingNumber} → ${data.newStatus}`,
+        `Received shipment:status:updated: ${data.trackingNumber} -> ${data.newStatus}`,
       );
 
       // Send email notification for significant status changes
@@ -151,10 +190,10 @@ export class NotificationsGateway
       });
 
       this.logger.log(
-        `✅ Status update processed: ${data.trackingNumber} → ${data.newStatus}`,
+        `Status update processed: ${data.trackingNumber} -> ${data.newStatus}`,
       );
     } catch (error) {
-      this.logger.error('🔴 Error handling shipment:status:updated:', error);
+      this.logger.error('Error handling shipment:status:updated:', error);
       client.emit('notification:error', {
         message: 'Failed to process status update',
         error: error instanceof Error ? error.message : String(error),
@@ -178,9 +217,11 @@ export class NotificationsGateway
       hoursUntilDelivery: number;
     },
   ) {
+    if (!this.ensureStaffAccess(client)) return;
+
     try {
       this.logger.log(
-        `⏰ Received delivery:reminder: ${data.trackingNumber} (${data.hoursUntilDelivery}h)`,
+        `Received delivery:reminder: ${data.trackingNumber} (${data.hoursUntilDelivery}h)`,
       );
 
       // Send email reminder for significant time windows
@@ -205,10 +246,10 @@ export class NotificationsGateway
       });
 
       this.logger.log(
-        `✅ Delivery reminder processed: ${data.trackingNumber} (${data.hoursUntilDelivery}h)`,
+        `Delivery reminder processed: ${data.trackingNumber} (${data.hoursUntilDelivery}h)`,
       );
     } catch (error) {
-      this.logger.error('🔴 Error handling delivery:reminder:', error);
+      this.logger.error('Error handling delivery:reminder:', error);
       client.emit('notification:error', {
         message: 'Failed to process delivery reminder',
         error: error instanceof Error ? error.message : String(error),
@@ -231,8 +272,10 @@ export class NotificationsGateway
       destination: string;
     },
   ) {
+    if (!this.ensureStaffAccess(client)) return;
+
     try {
-      this.logger.log(`✅ Received delivery:confirmed: ${data.trackingNumber}`);
+      this.logger.log(`Received delivery:confirmed: ${data.trackingNumber}`);
 
       // Send delivery confirmation email
       await this.shipmentEventHandler.handleDeliveryConfirmed({
@@ -261,9 +304,9 @@ export class NotificationsGateway
         timestamp: new Date().toISOString(),
       });
 
-      this.logger.log(`✅ Delivery confirmed: ${data.trackingNumber}`);
+      this.logger.log(`Delivery confirmed: ${data.trackingNumber}`);
     } catch (error) {
-      this.logger.error('🔴 Error handling delivery:confirmed:', error);
+      this.logger.error('Error handling delivery:confirmed:', error);
       client.emit('notification:error', {
         message: 'Failed to process delivery confirmation',
         error: error instanceof Error ? error.message : String(error),
@@ -283,9 +326,11 @@ export class NotificationsGateway
       location?: string;
     },
   ) {
+    if (!this.ensureStaffAccess(client)) return;
+
     try {
       this.logger.log(
-        `📦 Received shipments:batch:update: ${data.shipmentIds.length} items → ${data.status}`,
+        `Received shipments:batch:update: ${data.shipmentIds.length} items -> ${data.status}`,
       );
 
       // Broadcast batch update to all connected clients
@@ -303,10 +348,10 @@ export class NotificationsGateway
       });
 
       this.logger.log(
-        `✅ Batch update processed: ${data.shipmentIds.length} shipments`,
+        `Batch update processed: ${data.shipmentIds.length} shipments`,
       );
     } catch (error) {
-      this.logger.error('🔴 Error handling shipments:batch:update:', error);
+      this.logger.error('Error handling shipments:batch:update:', error);
       client.emit('notification:error', {
         message: 'Failed to process batch update',
         error: error instanceof Error ? error.message : String(error),
@@ -328,10 +373,55 @@ export class NotificationsGateway
    * Send notification to specific user
    */
   sendToUser(userId: string, event: string, data: any) {
-    // Find socket with matching user ID and emit
     this.server.to(userId).emit(event, {
       ...data,
       serverTimestamp: new Date().toISOString(),
     });
+  }
+
+  private async authenticateClient(client: Socket): Promise<SocketUser> {
+    const token = this.getTokenFromClient(client);
+    if (!token) throw new UnauthorizedException('Missing token');
+
+    const secret = this.configService.get<string>('JWT_SECRET');
+    if (!secret) throw new Error('JWT_SECRET is required');
+
+    const payload = this.jwtService.verify<JwtPayload>(token, { secret });
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: payload.sub },
+      select: { id: true, email: true, role: true, active: true },
+    });
+
+    if (!user || !user.active) throw new UnauthorizedException('Invalid user');
+
+    return { id: user.id, email: user.email, role: user.role };
+  }
+
+  private getTokenFromClient(client: Socket): string | null {
+    const authToken = client.handshake.auth?.token;
+    if (authToken) return authToken;
+
+    const header = client.handshake.headers?.authorization;
+    if (typeof header === 'string' && header.toLowerCase().startsWith('bearer ')) {
+      return header.slice(7);
+    }
+
+    return null;
+  }
+
+  private ensureStaffAccess(client: Socket): boolean {
+    const user = client.data.user as SocketUser | undefined;
+    if (!user) {
+      client.emit('notification:error', { message: 'Unauthorized' });
+      return false;
+    }
+
+    if (!['ADMIN', 'DISPATCHER'].includes(user.role)) {
+      client.emit('notification:error', { message: 'Forbidden' });
+      return false;
+    }
+
+    return true;
   }
 }

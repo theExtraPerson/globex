@@ -9,6 +9,7 @@ import { AdminUser } from '../types/admin';
 export interface CreateUserRequest {
   email: string;
   name: string;
+  password: string;
   role: 'ADMIN' | 'DISPATCHER' | 'CARRIER' | 'SUPPORT' | 'CUSTOMER';
   phone?: string;
   company?: string;

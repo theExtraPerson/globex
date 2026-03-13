@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
@@ -12,6 +13,7 @@ async function bootstrap() {
 
   // Security middleware
   app.use(helmet());
+  app.use(cookieParser());
 
   // CORS - Allow requests from deployed frontends and local development
   const corsOrigin = configService.get<string>('CORS_ORIGIN')?.split(',') || [
