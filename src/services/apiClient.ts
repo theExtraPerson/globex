@@ -1,12 +1,17 @@
 import axios, { AxiosError, AxiosInstance, AxiosResponse } from 'axios';
 import { useAuthStore } from '../stores/authStore';
 
-// Prefer the Vite env override; fall back to a localhost-friendly proxy during dev.
-const isLocalhost =
-  typeof window !== 'undefined' &&
-  ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+// Prefer the Vite env override; otherwise auto-pick a safe base URL to avoid CORS.
+const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
+const isLocalhost = ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
+const isFirstPartySite =
+  hostname.endsWith('globexshipping.ca') && hostname !== 'api.globexshipping.ca';
 
-const DEFAULT_API_BASE_URL = isLocalhost ? '/api' : 'https://api.globexshipping.ca/api';
+// Use same-origin `/api` when on the main site (prod) or localhost dev;
+// fall back to the public API subdomain elsewhere.
+const DEFAULT_API_BASE_URL =
+  isLocalhost || isFirstPartySite ? '/api' : 'https://api.globexshipping.ca/api';
+
 const rawApiBaseUrl = import.meta.env.VITE_API_URL || DEFAULT_API_BASE_URL;
 const API_BASE_URL = rawApiBaseUrl.replace(/\/+$/, '');
 

@@ -21,13 +21,12 @@ import { CsrfGuard } from './common/guards/csrf.guard';
       isGlobal: true,
       envFilePath: ['.env.local', '.env'],
     }),
-    ThrottlerModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: () => ({
+    ThrottlerModule.forRoot([
+      {
         ttl: 900,
         limit: Number(process.env.RATE_LIMIT_MAX_REQUESTS || 100),
-      }),
-    }),
+      },
+    ]),
     PrismaModule,
     AuthModule,
     UsersModule,

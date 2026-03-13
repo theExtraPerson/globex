@@ -25,7 +25,7 @@ export class AuthController {
   async register(@Body() registerDto: RegisterDto, @Res({ passthrough: true }) res: Response): Promise<AuthResponse> {
     const result = await this.authService.register(registerDto);
     this.setAuthCookies(res, result);
-    return { user: result.user } as AuthResponse;
+    return result;
   }
 
   @Post('login')
@@ -33,7 +33,7 @@ export class AuthController {
   async login(@Body() loginDto: LoginDto, @Res({ passthrough: true }) res: Response): Promise<AuthResponse> {
     const result = await this.authService.login(loginDto);
     this.setAuthCookies(res, result);
-    return { user: result.user } as AuthResponse;
+    return result;
   }
 
   @Post('refresh')

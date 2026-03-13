@@ -46,6 +46,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLoading: setStoreLoading,
   } = useAuthStore();
 
+  const safeParseUser = (raw: string): User | null => {
+    try {
+      return JSON.parse(raw) as User;
+    } catch {
+      return null;
+    }
+  };
+
   const fetchCurrentUser = useCallback(async () => {
     const { data } = await apiClient.get<User>('/auth/me');
     setUserState(data);
@@ -54,21 +62,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [setUser]);
 
   useEffect(() => {
-    const initializeAuth = async () => {
-      setStoreLoading(true);
-      try {
-        await fetchCurrentUser();
-      } catch (error) {
-        console.error('Error initializing auth:', error);
-        setUserState(null);
-        storeLogout();
-      } finally {
-        setStoreLoading(false);
-        setIsLoading(false);
+    // Do not block the UI on first paint; restore any cached user and defer network auth.
+    setStoreLoading(true);
+    const cachedUser =
+      sessionStorage.getItem('currentUser') ||
+      localStorage.getItem('current_user');
+    if (cachedUser) {
+      const parsed = safeParseUser(cachedUser);
+      if (parsed) {
+        setUserState(parsed);
+        setUser(parsed);
       }
-    };
-    initializeAuth();
-  }, [fetchCurrentUser, setStoreLoading, setUser, storeLogout]);
+    }
+    setStoreLoading(false);
+    setIsLoading(false);
+  }, [setUser, setStoreLoading]);
 
   const login = async (email: string, password: string): Promise<void> => {
     setIsLoading(true);
