@@ -41,15 +41,20 @@ function App() {
           <Route path="/shipping-terms" element={<ShippingTerms />} />
           <Route path="/refund-policy" element={<RefundPolicy />} />
 
-          {/* Protected Routes */}
-          <Route path="/dashboard" element={<PrivateRoute><DashboardPage /></PrivateRoute>} />
+          {/* Public Routes */}
           <Route path="/tracking" element={<TrackingPage />} />
           <Route path="/tracking/:trackingNumber" element={<TrackingPage />} />
+          
+          {/* Quote Route - Public access for getting quotes */}
+          <Route path="/quote" element={<NewShipmentPage />} />
+          <Route path="/new-shipment" element={<NewShipmentPage />} />
+
+          {/* Protected Routes */}
+          <Route path="/dashboard" element={<PrivateRoute><DashboardPage /></PrivateRoute>} />
           <Route path="/invoices" element={<PrivateRoute><InvoicesPage /></PrivateRoute>} />
           <Route path="/payment/:invoiceId" element={<PrivateRoute><PaymentPage /></PrivateRoute>} />
           <Route path="/documents" element={<PrivateRoute><DocumentsPage /></PrivateRoute>} />
           <Route path="/settings" element={<PrivateRoute><SettingsPage /></PrivateRoute>} />
-          <Route path="/new-shipment" element={<PrivateRoute><NewShipmentPage /></PrivateRoute>} />
           <Route path="/warehouse" element={<PrivateRoute><WarehouseOperationsPage /></PrivateRoute>} />
           <Route path="/admin" element={<PrivateRoute><AdminDashboardPage /></PrivateRoute>} />
 

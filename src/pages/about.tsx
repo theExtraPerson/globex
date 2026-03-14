@@ -1,5 +1,7 @@
-import { Check, Info } from 'lucide-react';
-import { Tooltip } from '@heroui/react';
+import { motion } from 'framer-motion';
+import { Link as RouterLink } from 'react-router-dom';
+import { Info } from 'lucide-react';
+import { Tooltip, Button } from '@heroui/react';
 import { TeamCarousel } from '../components/TeamCarousel';
 
 export const AboutPage: React.FC = () => {

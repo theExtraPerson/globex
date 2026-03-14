@@ -12,9 +12,12 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 import { randomBytes } from 'crypto';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { LoginDto, RegisterDto, AuthResponse } from './dto/auth.dto';
 import { JwtGuard } from './guards/jwt.guard';
+
+@ApiTags('Auth')
 
 @Controller('auth')
 export class AuthController {
@@ -22,6 +25,10 @@ export class AuthController {
 
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Register a new user', description: 'Create a new user account and return authentication tokens' })
+  @ApiResponse({ status: 201, description: 'User successfully registered', type: AuthResponse })
+  @ApiResponse({ status: 400, description: 'Invalid input data' })
+  @ApiResponse({ status: 409, description: 'Email already exists' })
   async register(@Body() registerDto: RegisterDto, @Res({ passthrough: true }) res: Response): Promise<AuthResponse> {
     const result = await this.authService.register(registerDto);
     this.setAuthCookies(res, result);
@@ -30,6 +37,9 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'User login', description: 'Authenticate user and return tokens' })
+  @ApiResponse({ status: 200, description: 'Login successful', type: AuthResponse })
+  @ApiResponse({ status: 401, description: 'Invalid credentials' })
   async login(@Body() loginDto: LoginDto, @Res({ passthrough: true }) res: Response): Promise<AuthResponse> {
     const result = await this.authService.login(loginDto);
     this.setAuthCookies(res, result);
@@ -63,15 +73,27 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(JwtGuard)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Get current user', description: 'Retrieve the currently authenticated user' })
+  @ApiResponse({ status: 200, description: 'User data retrieved successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async getCurrentUser(@Request() req: any) {
     return this.authService.validateUser(req.user.id);
   }
 
   @Post('logout')
-  @UseGuards(JwtGuard)
   @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'User logout', description: 'Logout user and clear auth cookies' })
+  @ApiResponse({ status: 200, description: 'Logout successful' })
   async logout(@Request() req: any, @Res({ passthrough: true }) res: Response): Promise<{ success: boolean }> {
-    await this.authService.logout(req.user.id);
+    // Best-effort: invalidate refresh token if user is identified via cookie JWT
+    try {
+      if (req.user?.id) {
+        await this.authService.logout(req.user.id);
+      }
+    } catch {
+      // Ignore — always clear cookies regardless
+    }
     this.clearAuthCookies(res);
     return { success: true };
   }

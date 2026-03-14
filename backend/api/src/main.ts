@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
@@ -44,6 +45,43 @@ async function bootstrap() {
     }),
   );
 
+  // Swagger API Documentation
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Globex Freight API')
+    .setDescription('API documentation for Globex Freight Management System')
+    .setVersion('1.0.0')
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        name: 'JWT',
+        description: 'Enter JWT token',
+        in: 'header',
+      },
+      'JWT-auth',
+    )
+    .addTag('Auth', 'Authentication endpoints')
+    .addTag('Users', 'User management')
+    .addTag('Shipments', 'Shipment operations')
+    .addTag('Quotes', 'Quote management')
+    .addTag('Invoices', 'Invoice operations')
+    .addTag('Payments', 'Payment processing')
+    .addTag('Notifications', 'Notification system')
+    .addTag('Addresses', 'Address management')
+    .build();
+  
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('api/docs', app, document, {
+    swaggerOptions: {
+      persistAuthorization: true,
+      docExpansion: 'none',
+      filter: true,
+      showRequestDuration: true,
+    },
+    customSiteTitle: 'Globex API Documentation',
+  });
+
   // Initialize Notification Service with Resend API key
   const resendApiKey = configService.get<string>('RESEND_API_KEY');
   if (resendApiKey) {
@@ -64,6 +102,7 @@ async function bootstrap() {
     3000;
   await app.listen(port);
   console.log(`🚀 Globex API listening on port ${port}`);
+  console.log(`📚 API Documentation: http://localhost:${port}/api/docs`);
   console.log(`📨 Email notifications: ${resendApiKey ? 'ENABLED' : 'DISABLED'}`);
   console.log(`🔌 WebSocket notifications: ENABLED at ws://localhost:${port}/notifications`);
 }

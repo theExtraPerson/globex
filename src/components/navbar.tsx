@@ -100,16 +100,27 @@ export const Navbar: React.FC = () => {
         </NavbarItem>
 
         {!isAuthenticated ? (
-          // LOGIN BUTTON (for guests)
-          <NavbarItem>
-            <Button
-              as={RouterLink}
-              to="/login"
-              className="px-6 md:px-8 py-4 bg-black dark:bg-white text-white dark:text-black font-black uppercase text-xs md:text-sm tracking-widest transition-all duration-300 border-[3px] border-black dark:border-white hover:bg-accent-orange hover:border-accent-orange rounded-none shadow-brutal-nav"
-            >
-              Login
-            </Button>
-          </NavbarItem>
+          // GUEST ACTIONS - Get Quote & Login
+          <>
+            <NavbarItem className="hidden sm:flex">
+              <Button
+                as={RouterLink}
+                to="/quote"
+                className="px-4 md:px-6 py-3 bg-accent-orange text-white font-black uppercase text-xs md:text-sm tracking-widest transition-all duration-300 border-[3px] border-accent-orange hover:bg-accent-orange/90 rounded-none"
+              >
+                Get Quote
+              </Button>
+            </NavbarItem>
+            <NavbarItem>
+              <Button
+                as={RouterLink}
+                to="/login"
+                className="px-6 md:px-8 py-4 bg-black dark:bg-white text-white dark:text-black font-black uppercase text-xs md:text-sm tracking-widest transition-all duration-300 border-[3px] border-black dark:border-white hover:bg-accent-orange hover:border-accent-orange rounded-none shadow-brutal-nav"
+              >
+                Login
+              </Button>
+            </NavbarItem>
+          </>
         ) : (
           // ACCOUNT DROPDOWN (for logged-in users)
           <NavbarItem>

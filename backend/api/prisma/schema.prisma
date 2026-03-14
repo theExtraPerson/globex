@@ -2,8 +2,9 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 generator client {
@@ -12,25 +13,25 @@ generator client {
 
 // ========== USERS ==========
 model User {
-  id       String   @id @default(cuid())
-  email    String   @unique
-  password String
-  name     String
-  phone    String?
-  company  String?
-  role     UserRole @default(CUSTOMER)
-  avatar   String?
-  active   Boolean  @default(true)
-  failedLoginAttempts Int @default(0)
-  lockUntil DateTime?
-  refreshTokenHash String?
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  password            String
+  name                String
+  phone               String?
+  company             String?
+  role                UserRole  @default(CUSTOMER)
+  avatar              String?
+  active              Boolean   @default(true)
+  failedLoginAttempts Int       @default(0)
+  lockUntil           DateTime?
+  refreshTokenHash    String?
 
   // Relations
-  shipments     Shipment[]
-  quotes        Quote[]
-  invoices      Invoice[]
-  payments      Payment[]
-  notifications Notification[]
+  shipments      Shipment[]
+  quotes         Quote[]
+  invoices       Invoice[]
+  payments       Payment[]
+  notifications  Notification[]
   savedAddresses SavedAddress[]
 
   createdAt DateTime @default(now())
@@ -98,11 +99,11 @@ model Shipment {
   description    String?
 
   // Recipient information
-  recipientName    String?
-  recipientAddress String?
-  recipientPhone   String?
-  pickupLocation   String?
-  pickupDate       String?
+  recipientName       String?
+  recipientAddress    String?
+  recipientPhone      String?
+  pickupLocation      String?
+  pickupDate          String?
   specialInstructions String?
 
   type   ShipmentType   @default(SEA_FREIGHT)
@@ -173,11 +174,11 @@ model Invoice {
   shipmentId String   @unique
   shipment   Shipment @relation(fields: [shipmentId], references: [id])
 
-  invoiceNumber String? @unique
+  invoiceNumber String?       @unique
   amount        Float
   currency      String        @default("CAD")
   status        InvoiceStatus @default(PENDING)
-  paymentMethod String?       // 'STRIPE', 'FLUTTERWAVE', etc.
+  paymentMethod String? // 'STRIPE', 'FLUTTERWAVE', etc.
 
   dueDate DateTime
   paidAt  DateTime?
@@ -228,8 +229,8 @@ model Payment {
   currency String
   status   PaymentStatus @default(PENDING)
 
-  provider      String   // 'STRIPE', 'FLUTTERWAVE', 'PESAPAL'
-  transactionId String   @unique
+  provider      String // 'STRIPE', 'FLUTTERWAVE', 'PESAPAL'
+  transactionId String @unique
 
   metadata Json?
 
@@ -282,11 +283,11 @@ enum NotificationType {
 
 // ========== SAVED ADDRESSES ==========
 model SavedAddress {
-  id       String @id @default(cuid())
-  userId   String
-  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  label     String  // e.g. "Home", "Office", "Warehouse"
+  label     String // e.g. "Home", "Office", "Warehouse"
   address   String
   city      String
   country   String

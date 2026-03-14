@@ -38,6 +38,11 @@ export const authService = {
       body: JSON.stringify({ email, password }),
     });
 
+    // Store user in sessionStorage so isAuthenticated() works
+    if (response?.user) {
+      sessionStorage.setItem('currentUser', JSON.stringify(response.user));
+    }
+
     return response;
   },
 
@@ -49,6 +54,11 @@ export const authService = {
       method: 'POST',
       body: JSON.stringify(data),
     });
+
+    // Store user in sessionStorage on registration
+    if (response?.user) {
+      sessionStorage.setItem('currentUser', JSON.stringify(response.user));
+    }
 
     return response;
   },
@@ -78,8 +88,14 @@ export const authService = {
    * Logout user
    */
   async logout(): Promise<void> {
-    // Backend auth controller currently has no /auth/logout endpoint.
-    sessionStorage.removeItem('currentUser');
+    try {
+      await apiFetch('/auth/logout', { method: 'POST' });
+    } catch {
+      // Ignore logout errors — clear local state regardless
+    } finally {
+      sessionStorage.removeItem('currentUser');
+      sessionStorage.removeItem('adminUser');
+    }
   },
 
   /**

@@ -1,31 +1,17 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import apiClient from '../services/apiClient';
-import { useAuthStore } from '../stores/authStore';
-
-interface User {
-  id: string;
-  email: string;
-  name: string;
-  role: 'ADMIN' | 'DISPATCHER' | 'CARRIER' | 'SUPPORT' | 'CUSTOMER';
-  avatar?: string;
-  phone?: string;
-  company?: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-interface AuthResponse {
-  user: User;
-}
+import React, { createContext, useContext, useEffect } from 'react';
+import { useAuthStore, User, LoginCredentials, RegisterCredentials, AuthError } from '../stores/authStore';
 
 interface AuthContextType {
   user: User | null;
   login: (email: string, password: string) => Promise<void>;
-  logout: () => void;
-  register: (email: string, password: string, name: string) => Promise<void>;
+  logout: () => Promise<void>;
+  register: (email: string, password: string, name: string, phone?: string, company?: string) => Promise<void>;
   isLoading: boolean;
   isAuthenticated: boolean;
-  refreshUser: () => void;
+  isInitialized: boolean;
+  error: AuthError | null;
+  refreshUser: () => Promise<void>;
+  clearError: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -37,110 +23,45 @@ export const useAuth = () => {
 };
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUserState] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const {
-    login: storeLogin,
-    logout: storeLogout,
-    setUser,
-    setLoading: setStoreLoading,
-  } = useAuthStore();
+  const store = useAuthStore();
 
-  const safeParseUser = (raw: string): User | null => {
-    try {
-      return JSON.parse(raw) as User;
-    } catch {
-      return null;
-    }
-  };
-
-  const fetchCurrentUser = useCallback(async () => {
-    const { data } = await apiClient.get<User>('/auth/me');
-    setUserState(data);
-    setUser(data);
-    return data;
-  }, [setUser]);
-
+  // Initialize auth state on mount
   useEffect(() => {
-    // Do not block the UI on first paint; restore any cached user and defer network auth.
-    setStoreLoading(true);
-    const cachedUser =
-      sessionStorage.getItem('currentUser') ||
-      localStorage.getItem('current_user');
-    if (cachedUser) {
-      const parsed = safeParseUser(cachedUser);
-      if (parsed) {
-        setUserState(parsed);
-        setUser(parsed);
-      }
+    if (!store.isInitialized) {
+      store.initialize();
     }
-    setStoreLoading(false);
-    setIsLoading(false);
-  }, [setUser, setStoreLoading]);
+  }, [store.isInitialized]);
 
+  // Wrapper methods for backward compatibility
   const login = async (email: string, password: string): Promise<void> => {
-    setIsLoading(true);
-    setStoreLoading(true);
-    try {
-      const { data } = await apiClient.post<AuthResponse>('/auth/login', { email, password });
-      storeLogin(data.user);
-      setUserState(data.user);
-      sessionStorage.setItem('currentUser', JSON.stringify(data.user));
-    } catch (error) {
-      console.error('Login error:', error);
-      throw error;
-    } finally {
-      setStoreLoading(false);
-      setIsLoading(false);
-    }
+    await store.login({ email, password });
   };
 
-  const register = async (email: string, password: string, name: string): Promise<void> => {
-    setIsLoading(true);
-    setStoreLoading(true);
-    try {
-      const { data } = await apiClient.post<AuthResponse>('/auth/register', {
-        email,
-        password,
-        name,
-      });
-      storeLogin(data.user);
-      setUserState(data.user);
-      sessionStorage.setItem('currentUser', JSON.stringify(data.user));
-      sessionStorage.setItem('newUser', 'true');
-    } catch (error) {
-      console.error('Registration error:', error);
-      throw error;
-    } finally {
-      setStoreLoading(false);
-      setIsLoading(false);
-    }
+  const register = async (
+    email: string, 
+    password: string, 
+    name: string, 
+    phone?: string, 
+    company?: string
+  ): Promise<void> => {
+    await store.register({ email, password, name, phone, company });
   };
 
-  const logout = () => {
-    setUserState(null);
-    storeLogout();
-    sessionStorage.removeItem('currentUser');
-    sessionStorage.removeItem('loginSuccess');
-    sessionStorage.removeItem('newUser');
+  const logout = async (): Promise<void> => {
+    await store.logout();
   };
-
-  const refreshUser = useCallback(() => {
-    fetchCurrentUser().catch((error) => {
-      console.error('Refresh user failed:', error);
-      setUserState(null);
-      storeLogout();
-    });
-  }, [fetchCurrentUser, storeLogout]);
 
   const value: AuthContextType = {
-    user,
+    user: store.user,
     login,
     logout,
     register,
-    isLoading,
-    isAuthenticated: !!user,
-    refreshUser
+    isLoading: store.isLoading,
+    isAuthenticated: store.isAuthenticated,
+    isInitialized: store.isInitialized,
+    error: store.error,
+    refreshUser: store.refreshUser,
+    clearError: store.clearError,
   };
 
   return (
