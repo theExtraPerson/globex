@@ -13,6 +13,7 @@ import UsersPage from './pages/Users';
 import AnalyticsPage from './pages/Analytics';
 import PaymentsPage from './pages/Payments';
 import SettingsPage from './pages/Settings';
+import ProfilePage from './pages/Profile';
 import LoginPage from './pages/Login';
 import RegisterPage from './pages/Register';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -41,6 +42,7 @@ export const App: React.FC = () => {
           <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="/payments" element={<PaymentsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
 
         {/* Fallback */}

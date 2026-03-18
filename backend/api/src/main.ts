@@ -17,7 +17,7 @@ async function bootstrap() {
   app.use(cookieParser());
 
   // CORS - Allow requests from deployed frontends and local development
-  const corsOrigin = configService.get<string>('CORS_ORIGIN')?.split(',') || [
+  const corsOrigin = configService.get<string>('CORS_ORIGIN')?.split(',').map(s => s.trim()) || [
     'http://localhost:5173', // Local development
     'http://localhost:5174', // Local admin app
     'http://localhost:3000', // Local fallback
@@ -25,12 +25,17 @@ async function bootstrap() {
     'https://globexshipping.ca', // Production custom domain
     'https://www.globexshipping.ca', // Production custom domain (www)
     'https://admin.globexshipping.ca', // Admin app custom domain
+    'https://api.globexshipping.ca', // API domain
   ];
+  
+  console.log('🔒 CORS Origins configured:', corsOrigin.join(', '));
+  
   app.enableCors({
     origin: corsOrigin,
     credentials: true,
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Requested-With'],
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    exposedHeaders: ['Set-Cookie'],
   });
 
   // Global API prefix — all routes become /api/*

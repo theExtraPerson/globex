@@ -18,7 +18,9 @@ export class CsrfGuard implements CanActivate {
       path.includes('/auth/register') ||
       path.includes('/auth/refresh');
     const isWebhook = path.includes('/payments/webhook');
-    if (isAuthPath || isWebhook) {
+    // Allow quote creation without CSRF token for anonymous users
+    const isQuoteCreation = path === '/quotes' && request.method === 'POST';
+    if (isAuthPath || isWebhook || isQuoteCreation) {
       return true;
     }
 

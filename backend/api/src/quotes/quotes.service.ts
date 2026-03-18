@@ -10,6 +10,7 @@ import {
   CreateQuoteDto,
   UpdateQuoteDto,
   QuoteResponseDto,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   FreightType,
 } from './dto/quote.dto';
 
@@ -27,7 +28,7 @@ export class QuotesService {
     createQuoteDto: CreateQuoteDto,
     userId?: string,
   ): Promise<QuoteResponseDto> {
-    const { origin, destination, weight, dimensions, description, type, declaredValue } = createQuoteDto;
+    const { origin, destination, weight, dimensions, description, declaredValue } = createQuoteDto;
 
     // Calculate pricing
     const { cadPrice, ugxPrice, breakdown } = this.pricingService.calculateQuote(
@@ -209,79 +210,6 @@ export class QuotesService {
       where: { id },
       data: { status: 'EXPIRED' },
     });
-  }
-
-  /**
-   * Convert quote to shipment
-   * This marks the quote as ACCEPTED and creates a new shipment
-   */
-  async convertToShipment(
-    quoteId: string,
-    userId: string,
-  ): Promise<{ shipmentId: string; trackingNumber: string }> {
-    const quote = await this.prisma.quote.findUnique({
-      where: { id: quoteId },
-    });
-
-    if (!quote) {
-      throw new NotFoundException(`Quote ${quoteId} not found`);
-    }
-
-    // Verify ownership
-    if (quote.userId !== userId) {
-      throw new ForbiddenException('You cannot convert this quote');
-    }
-
-    // Check if quote is still valid
-    if (quote.validUntil < new Date()) {
-      throw new BadRequestException('Quote has expired');
-    }
-
-    if (quote.status !== 'PENDING') {
-      throw new BadRequestException('Only pending quotes can be converted');
-    }
-
-    // Generate tracking number
-    const trackingNumber = await this.generateTrackingNumber();
-
-    // Create shipment from quote
-    const shipment = await this.prisma.shipment.create({
-      data: {
-        userId,
-        origin: quote.origin,
-        destination: quote.destination,
-        weight: quote.weight,
-        dimensions: quote.dimensions,
-        description: quote.description,
-        trackingNumber,
-        status: 'PENDING',
-        type: 'SEA_FREIGHT', // Default since Quote doesn't have type
-        cadPrice: quote.cadPrice,
-        ugxPrice: quote.ugxPrice,
-        estimatedDelivery: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), // Default 14 days
-      },
-    });
-
-    // Mark quote as accepted
-    await this.prisma.quote.update({
-      where: { id: quoteId },
-      data: { status: 'ACCEPTED' },
-    });
-
-    // Create initial shipment event
-    await this.prisma.shipmentEvent.create({
-      data: {
-        shipmentId: shipment.id,
-        status: 'PENDING',
-        location: quote.origin,
-        notes: 'Shipment created from quote',
-      },
-    });
-
-    return {
-      shipmentId: shipment.id,
-      trackingNumber,
-    };
   }
 
   /**

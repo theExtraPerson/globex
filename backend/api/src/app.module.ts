@@ -13,6 +13,7 @@ import { PaymentsModule } from './payments/payments.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { InvoicesModule } from './invoices/invoices.module';
 import { AddressesModule } from './addresses/addresses.module';
+import { AdminModule } from './admin/admin.module';
 import { CsrfGuard } from './common/guards/csrf.guard';
 
 @Module({
@@ -36,6 +37,7 @@ import { CsrfGuard } from './common/guards/csrf.guard';
     PaymentsModule,
     InvoicesModule,
     AddressesModule,
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [

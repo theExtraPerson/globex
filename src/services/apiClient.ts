@@ -38,6 +38,11 @@ client.interceptors.request.use(
     // Add request ID for tracing
     config.headers['X-Request-ID'] = generateRequestId();
     
+    // Ensure credentials are included for cross-origin requests
+    if (!config.url?.includes('/api')) {
+      config.withCredentials = true;
+    }
+    
     return config;
   },
   (error) => {

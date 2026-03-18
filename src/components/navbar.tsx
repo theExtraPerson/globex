@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import {
   Navbar as HeroNavbar,
   NavbarBrand,
@@ -17,13 +17,15 @@ import {
 } from '@heroui/react';
 import { ThemeSwitcher } from './theme-switcher';
 import { useAuth } from '../contexts/AuthContext';
-import { LogOut, LayoutDashboard, User, Menu, X } from 'lucide-react';
+import { LogOut, LayoutDashboard } from 'lucide-react';
 import { PersonalizedAvatar } from './PersonalizedAvatar';
 import { motion } from 'framer-motion';
 
 export const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
   const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
 
   const getRegisteredName = React.useCallback(() => {
     try {
@@ -48,6 +50,8 @@ export const Navbar: React.FC = () => {
 
   const handleLogout = () => {
     logout();
+    setIsDropdownOpen(false);
+    navigate('/');
   };
 
   return (
@@ -124,7 +128,11 @@ export const Navbar: React.FC = () => {
         ) : (
           // ACCOUNT DROPDOWN (for logged-in users)
           <NavbarItem>
-            <Dropdown placement="bottom-end">
+            <Dropdown 
+              placement="bottom-end" 
+              isOpen={isDropdownOpen}
+              onOpenChange={(open) => setIsDropdownOpen(open)}
+            >
               <DropdownTrigger>
                 <motion.button
                   className="flex items-center gap-2 p-1 md:p-2 hover:bg-accent-blue/10 dark:hover:bg-accent-orange/10 rounded-lg transition-colors duration-200 border border-accent-blue/20 dark:border-accent-orange/20 hover:border-accent-blue/40 dark:hover:border-accent-orange/40"
@@ -141,11 +149,25 @@ export const Navbar: React.FC = () => {
                 </motion.button>
               </DropdownTrigger>
 
-              <DropdownMenu
-                aria-label="User menu"
-                variant="flat"
-                className="w-56"
+              <motion.div
+                initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                transition={{ duration: 0.2 }}
               >
+                <DropdownMenu
+                  aria-label="User menu"
+                  variant="flat"
+                  className="w-56 shadow-xl border border-gray-200 dark:border-gray-700"
+                  onAction={(key) => {
+                    if (key === 'logout') {
+                      handleLogout();
+                    } else if (key === 'dashboard') {
+                      setIsDropdownOpen(false);
+                      navigate('/dashboard');
+                    }
+                  }}
+                >
                 <DropdownItem
                   key="profile"
                   className="h-14"
@@ -161,36 +183,20 @@ export const Navbar: React.FC = () => {
                   key="dashboard"
                   startContent={<LayoutDashboard className="w-4 h-4" />}
                   className="text-accent-blue dark:text-accent-orange font-medium"
-                  onClick={() => {
-                    window.location.href = "/dashboard";
-                  }}
                 >
                   Go to Dashboard
                 </DropdownItem>
-
-                {/* {user?.role === 'admin' && (
-                  <DropdownItem
-                    key="admin"
-                    startContent={<User className="w-4 h-4" />}
-                    className="text-accent-orange font-medium border-t border-divider"
-                    onClick={() => {
-                      window.location.href = "/admin";
-                    }}
-                  >
-                    Admin Panel
-                  </DropdownItem>
-                )} */}
 
                 <DropdownItem
                   key="logout"
                   startContent={<LogOut className="w-4 h-4" />}
                   className="text-accent-orange font-medium"
                   color="danger"
-                  onClick={handleLogout}
                 >
                   Logout
                 </DropdownItem>
               </DropdownMenu>
+              </motion.div>
             </Dropdown>
           </NavbarItem>
         )}

@@ -14,6 +14,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { QuotesService } from './quotes.service';
+import { ShipmentsService } from '../shipments/shipments.service';
 import {
   CreateQuoteDto,
   UpdateQuoteDto,
@@ -21,10 +22,14 @@ import {
   QuoteListResponseDto,
 } from './dto/quote.dto';
 import { JwtGuard } from 'src/auth/guards/jwt.guard';
+import { CreateShipmentDto } from '../shipments/dto/shipment.dto';
 
 @Controller('quotes')
 export class QuotesController {
-  constructor(private quotesService: QuotesService) { }
+  constructor(
+    private quotesService: QuotesService,
+    private shipmentsService: ShipmentsService,
+  ) { }
 
   /**
    * POST /api/quotes
@@ -126,7 +131,7 @@ export class QuotesController {
    * Convert quote to shipment and create shipment record
    * - Only quote owner can convert
    * - Only pending, non-expired quotes can be converted
-   * - Returns shipment ID and tracking number
+   * - Returns shipment details
    */
   @Post(':id/convert')
   @UseGuards(JwtGuard)
@@ -134,10 +139,19 @@ export class QuotesController {
   async convertToShipment(
     @Param('id') id: string,
     @Request() req: any,
-  ): Promise<{ shipmentId: string; trackingNumber: string }> {
+  ): Promise<any> {
     if (!req.user?.id) {
       throw new BadRequestException('User ID not found in request');
     }
-    return this.quotesService.convertToShipment(id, req.user.id);
+    
+    // Create a minimal CreateShipmentDto for conversion
+    const createShipmentDto: CreateShipmentDto = {
+      quoteId: id,
+      recipientName: '', // Will be updated by user after conversion
+      recipientAddress: '',
+      recipientPhone: '',
+    };
+
+    return this.shipmentsService.createFromQuote(createShipmentDto, req.user.id);
   }
 }

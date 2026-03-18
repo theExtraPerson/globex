@@ -99,6 +99,16 @@ export const authService = {
   },
 
   /**
+   * Change user password
+   */
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await apiFetch('/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+  },
+
+  /**
    * Check if user is authenticated
    */
   isAuthenticated(): boolean {

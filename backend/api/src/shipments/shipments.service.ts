@@ -6,6 +6,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { InvoicesService } from '../invoices/invoices.service';
 import { ShipmentStatus, ShipmentType, Prisma } from '@prisma/client';
 import {
   CreateShipmentDto,
@@ -17,7 +18,10 @@ import {
 
 @Injectable()
 export class ShipmentsService {
-  constructor(private prisma: PrismaService) { }
+  constructor(
+    private prisma: PrismaService,
+    private invoicesService: InvoicesService,
+  ) { }
 
   /**
    * Generate unique tracking number
@@ -120,7 +124,7 @@ export class ShipmentsService {
         dimensions: quote.dimensions,
         description: quote.description,
         type: (dto.type as ShipmentType) || ShipmentType.SEA_FREIGHT,
-        status: ShipmentStatus.PENDING,
+        status: ShipmentStatus.CONFIRMED, // Change to CONFIRMED to trigger invoice
         cadPrice: quote.cadPrice,
         ugxPrice: quote.ugxPrice,
         estimatedDelivery,
@@ -136,15 +140,23 @@ export class ShipmentsService {
       },
     });
 
-    // Create initial PENDING event
+    // Create initial CONFIRMED event
     await this.prisma.shipmentEvent.create({
       data: {
         shipmentId: shipment.id,
-        status: ShipmentStatus.PENDING,
+        status: ShipmentStatus.CONFIRMED,
         location: dto.pickupLocation || quote.origin,
-        notes: 'Shipment created from quote',
+        notes: 'Shipment confirmed and invoice generated',
       },
     });
+
+    // Automatically generate invoice for confirmed shipment
+    try {
+      await this.invoicesService.generateForShipment(shipment.id);
+    } catch (error) {
+      // Log error but don't fail the shipment creation
+      console.error('Failed to generate invoice:', error);
+    }
 
     // Update quote to mark as ACCEPTED and link shipment
     await this.prisma.quote.update({
@@ -158,7 +170,7 @@ export class ShipmentsService {
     return {
       id: shipment.id,
       trackingNumber: shipment.trackingNumber,
-      status: shipment.status,
+      status: ShipmentStatus.CONFIRMED, // Return CONFIRMED status
       estimatedDelivery: shipment.estimatedDelivery,
       cadPrice: shipment.cadPrice,
       ugxPrice: shipment.ugxPrice,

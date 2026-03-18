@@ -34,6 +34,7 @@ interface AdminContextType {
   hasPermission: (action: keyof RolePermissions) => boolean;
   canAccessCountry: (country: string) => boolean;
   canAccessShipment: (shipmentCountry?: string) => boolean;
+  canAccessPage: (page: 'shipments' | 'quotes' | 'users' | 'analytics' | 'payments') => boolean;
 
   // Filters
   setFilters: (filters: Partial<FilterState>) => void;
@@ -42,6 +43,9 @@ interface AdminContextType {
   // Country scope
   selectedCountries: string[];
   setSelectedCountries: (countries: string[]) => void;
+  
+  // User profile updates
+  updateCurrentUser: (userData: Partial<AdminUser>) => void;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
@@ -134,6 +138,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             role: me.role as AdminRole,
             phone: me.phone,
             active: me.active ?? true,
+            status: (me.active ?? true) ? 'ACTIVE' : 'INACTIVE',
             avatar:
               parsedStored.avatar ||
               `https://api.dicebear.com/9.x/avataaars/svg?seed=${me.id}`,
@@ -191,6 +196,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         country: authResponse.user.country,
         avatar: authResponse.user.avatar || `https://api.dicebear.com/9.x/avataaars/svg?seed=${authResponse.user.id}`,
         active: true,
+        status: 'ACTIVE',
         createdAt: authResponse.user.createdAt ? new Date(authResponse.user.createdAt) : new Date(),
         updatedAt: new Date()
       };
@@ -234,6 +240,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         country: authResponse.user.country,
         avatar: authResponse.user.avatar || `https://api.dicebear.com/9.x/avataaars/svg?seed=${authResponse.user.id}`,
         active: true,
+        status: 'ACTIVE',
         createdAt: new Date(),
         updatedAt: new Date()
       };
@@ -307,16 +314,37 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const canAccessShipment = useCallback((shipmentCountry?: string): boolean => {
     if (!state.permissions) return false;
 
+    // ADMIN and SUPPORT have global access
     if (state.permissions.scope === 'GLOBAL') {
       return true;
     }
 
-    if (shipmentCountry) {
-      return canAccessCountry(shipmentCountry);
+    // DISPATCHER: Country-specific access based on origin OR destination
+    if (state.permissions.scope === 'COUNTRY_SPECIFIC' && shipmentCountry) {
+      return state.selectedCountries.includes(shipmentCountry);
     }
 
+    // CARRIER: Only assigned shipments (handled by backend query)
     return false;
-  }, [state.permissions, canAccessCountry]);
+  }, [state.permissions, state.selectedCountries]);
+
+  // Enhanced permission check with role guard
+  const canAccessPage = useCallback((page: 'shipments' | 'quotes' | 'users' | 'analytics' | 'payments'): boolean => {
+    if (!state.user || !state.permissions) return false;
+
+    const role = state.user.role;
+    
+    // Page-level access control matrix
+    const PAGE_ACCESS: Record<typeof page, AdminRole[]> = {
+      shipments: ['ADMIN', 'DISPATCHER', 'SUPPORT'],
+      quotes: ['ADMIN', 'DISPATCHER'],
+      users: ['ADMIN'],
+      analytics: ['ADMIN', 'DISPATCHER'],
+      payments: ['ADMIN'],
+    };
+
+    return PAGE_ACCESS[page].includes(role);
+  }, [state.user, state.permissions]);
 
   // ========== FILTERS ==========
 
@@ -348,6 +376,41 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [state.permissions?.scope, state.user?.country]);
 
+  // ========== USER PROFILE UPDATES ==========
+
+  const updateCurrentUser = useCallback((userData: Partial<AdminUser>) => {
+    setState(prev => {
+      const updatedUser = prev.user ? { ...prev.user, ...userData } : null;
+      
+      // Update permissions if role changed and it's an admin role
+      let updatedPermissions = prev.permissions;
+      if (updatedUser?.role && updatedUser.role !== prev.user?.role) {
+        // Only update permissions for admin roles (ADMIN, DISPATCHER, SUPPORT, CARRIER)
+        if (['ADMIN', 'DISPATCHER', 'SUPPORT', 'CARRIER'].includes(updatedUser.role)) {
+          updatedPermissions = ROLE_PERMISSIONS[updatedUser.role as AdminRole];
+          if (updatedUser.role === 'DISPATCHER' && updatedUser.country) {
+            updatedPermissions.countries = [updatedUser.country];
+          }
+        }
+      }
+
+      return {
+        ...prev,
+        user: updatedUser,
+        permissions: updatedPermissions,
+        selectedCountries: updatedPermissions?.countries || prev.selectedCountries
+      };
+    });
+
+    // Also update sessionStorage
+    const storedUser = sessionStorage.getItem('adminUser');
+    if (storedUser) {
+      const parsedStored = JSON.parse(storedUser) as Partial<AdminUser>;
+      const updatedStored = { ...parsedStored, ...userData };
+      sessionStorage.setItem('adminUser', JSON.stringify(updatedStored));
+    }
+  }, []);
+
   const value: AdminContextType = {
     state,
     filters,
@@ -361,10 +424,12 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     hasPermission,
     canAccessCountry,
     canAccessShipment,
+    canAccessPage,
     setFilters,
     clearFilters,
     selectedCountries: state.selectedCountries,
-    setSelectedCountries
+    setSelectedCountries,
+    updateCurrentUser
   };
 
   return (

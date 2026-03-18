@@ -12,10 +12,16 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 import { randomBytes } from 'crypto';
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { LoginDto, RegisterDto, AuthResponse } from './dto/auth.dto';
 import { JwtGuard } from './guards/jwt.guard';
+
+interface ChangePasswordDto {
+  currentPassword: string;
+  newPassword: string;
+}
 
 @ApiTags('Auth')
 
@@ -95,6 +101,37 @@ export class AuthController {
       // Ignore — always clear cookies regardless
     }
     this.clearAuthCookies(res);
+    return { success: true };
+  }
+
+  @Post('change-password')
+  @UseGuards(JwtGuard)
+  @ApiBearerAuth('JWT-auth')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Change password', description: 'Change the current user password' })
+  @ApiResponse({ status: 200, description: 'Password changed successfully' })
+  @ApiResponse({ status: 400, description: 'Invalid password data' })
+  @ApiResponse({ status: 401, description: 'Current password is incorrect' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        currentPassword: { type: 'string', example: 'oldPassword123' },
+        newPassword: { type: 'string', example: 'newSecurePassword456' },
+      },
+    },
+  })
+  async changePassword(
+    @Request() req: any,
+    @Body() changePasswordDto: ChangePasswordDto,
+  ): Promise<{ success: boolean }> {
+    const { currentPassword, newPassword } = changePasswordDto;
+    
+    if (!currentPassword || !newPassword) {
+      throw new BadRequestException('Both current and new password are required');
+    }
+
+    await this.authService.changePassword(req.user.id, currentPassword, newPassword);
     return { success: true };
   }
 

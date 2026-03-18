@@ -14,7 +14,8 @@ import {
   Clock,
   TrendingUp,
   MapPin,
-  AlertCircle
+  AlertCircle,
+  CheckCircle
 } from 'lucide-react';
 import {
   LineChart, Line, BarChart, Bar, PieChart, Pie, Cell,
@@ -22,6 +23,7 @@ import {
 } from 'recharts';
 import { useAdmin } from '../contexts/AdminContext';
 import { AdminShipment, AdminQuote, Revenue } from '../types/admin';
+import { dashboardService, DashboardMetrics } from '../services/dashboardService';
 
 // Mock data generators
 const generateRevenueTrend = (): Array<{ date: string; cad: number; ugx: number }> => {
@@ -160,25 +162,66 @@ const MetricCard: React.FC<MetricCardProps> = ({
 export const AdminDashboard: React.FC = () => {
   const { currentUser, canAccessCountry } = useAdmin();
   const [isLoading, setIsLoading] = useState(true);
+  const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   const [revenueTrend, setRevenueTrend] = useState<any[]>([]);
   const [shipmentsByStatus, setShipmentsByStatus] = useState<any[]>([]);
   const [shipmentsByType, setShipmentsByType] = useState<any[]>([]);
   const [recentActivities, setRecentActivities] = useState<any[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Simulate data loading
-    const timer = setTimeout(() => {
-      setRevenueTrend(generateRevenueTrend());
-      setShipmentsByStatus(generateShipmentsByStatus());
-      setShipmentsByType(generateShipmentsByType());
-      setRecentActivities(generateRecentActivities());
-      setIsLoading(false);
-    }, 1000);
+    const loadDashboardData = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        
+        // Fetch all dashboard data in parallel
+        const [dashboardMetrics, revenueData, statusBreakdown] = await Promise.all([
+          dashboardService.getDashboardMetrics(currentUser?.country),
+          dashboardService.getRevenueTrend(),
+          dashboardService.getStatusBreakdown(),
+        ]);
 
-    return () => clearTimeout(timer);
-  }, []);
+        setMetrics(dashboardMetrics);
+        setRevenueTrend(revenueData);
+        setShipmentsByStatus(statusBreakdown);
+        setShipmentsByType(dashboardMetrics.shipmentsByType);
+        setRecentActivities(dashboardMetrics.recentActivities.slice(0, 5));
+      } catch (err) {
+        console.error('Failed to load dashboard data:', err);
+        setError(err instanceof Error ? err.message : 'Failed to load dashboard data');
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-  if (isLoading) {
+    loadDashboardData();
+    
+    // Auto-refresh every 30 seconds for real-time feel
+    const interval = setInterval(loadDashboardData, 30000);
+    return () => clearInterval(interval);
+  }, [currentUser?.country]);
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+          <p className="text-red-600 dark:text-red-400">{error}</p>
+          <Button 
+            size="sm" 
+            color="primary" 
+            variant="bordered"
+            onClick={() => window.location.reload()}
+            className="mt-2"
+          >
+            Retry
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (isLoading || !metrics) {
     return (
       <div className="space-y-6">
         <Skeleton className="rounded-lg h-20 w-full" />
@@ -215,8 +258,8 @@ export const AdminDashboard: React.FC = () => {
         <MetricCard
           index={0}
           label="Total Shipments"
-          value="1,240"
-          subtext="This month"
+          value={metrics.totalShipments.toLocaleString()}
+          subtext={`${metrics.activeShipments.toLocaleString()} active`}
           icon={<Package size={24} />}
           trend={12}
           trendUp
@@ -225,7 +268,7 @@ export const AdminDashboard: React.FC = () => {
         <MetricCard
           index={1}
           label="Revenue (CAD)"
-          value="$125,430"
+          value={`$${metrics.revenue.cad.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
           subtext="Month to date"
           icon={<DollarSign size={24} />}
           trend={8}
@@ -234,23 +277,21 @@ export const AdminDashboard: React.FC = () => {
         />
         <MetricCard
           index={2}
-          label="Pending Quotes"
-          value="47"
-          subtext="Awaiting approval"
-          icon={<AlertCircle size={24} />}
-          trend={-5}
-          trendUp={false}
-          color="orange"
+          label="Delivered"
+          value={metrics.deliveredShipments.toLocaleString()}
+          subtext={`${metrics.onTimeDeliveryRate.toFixed(1)}% on-time rate`}
+          icon={<CheckCircle size={24} />}
+          trend={5}
+          trendUp
+          color="green"
         />
         <MetricCard
           index={3}
-          label="Avg Delivery (Days)"
-          value="4.2"
-          subtext="On-time rate: 96.8%"
-          icon={<Clock size={24} />}
-          trend={2}
-          trendUp={false}
-          color="red"
+          label="Pending Quotes"
+          value="Loading..."
+          subtext="Awaiting approval"
+          icon={<AlertCircle size={24} />}
+          color="orange"
         />
       </div>
 

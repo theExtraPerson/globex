@@ -5,13 +5,10 @@ import {
   CardHeader,
   Button,
   Input,
-  Select,
-  SelectItem,
   Textarea,
-  Spinner,
-  Alert,
   Divider,
   Progress,
+  Alert,
 } from '@heroui/react';
 import QuoteForm from './QuoteForm';
 import { useCreateShipment } from '../hooks/useShipments';
@@ -40,6 +37,7 @@ export const ShipmentBookingFlow: React.FC<ShipmentBookingFlowProps> = ({ onSucc
   const [quoteData, setQuoteData] = useState<any>(null);
   const [shippingDetails, setShippingDetails] = useState({
     recipientName: '',
+    recipientEmail: '',
     recipientAddress: '',
     recipientPhone: '',
     pickupLocation: '',
@@ -66,6 +64,11 @@ export const ShipmentBookingFlow: React.FC<ShipmentBookingFlowProps> = ({ onSucc
 
     if (!shippingDetails.recipientName.trim()) {
       newErrors.recipientName = 'Recipient name is required';
+    }
+    if (!shippingDetails.recipientEmail.trim()) {
+      newErrors.recipientEmail = 'Recipient email is required';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(shippingDetails.recipientEmail)) {
+      newErrors.recipientEmail = 'Valid email address is required';
     }
     if (!shippingDetails.recipientAddress.trim()) {
       newErrors.recipientAddress = 'Recipient address is required';
@@ -102,7 +105,7 @@ export const ShipmentBookingFlow: React.FC<ShipmentBookingFlowProps> = ({ onSucc
         shipmentId: result.id,
         trackingNumber: result.trackingNumber,
         recipientName: shippingDetails.recipientName,
-        recipientEmail: result.recipientEmail || shippingDetails.recipientEmail,
+        recipientEmail: shippingDetails.recipientEmail,
         origin: result.origin || shippingDetails.pickupLocation,
         destination: result.destination || shippingDetails.recipientAddress,
         estimatedDelivery: result.estimatedDelivery,
@@ -139,6 +142,7 @@ export const ShipmentBookingFlow: React.FC<ShipmentBookingFlowProps> = ({ onSucc
     setQuoteData(null);
     setShippingDetails({
       recipientName: '',
+      recipientEmail: '',
       recipientAddress: '',
       recipientPhone: '',
       pickupLocation: '',
@@ -258,6 +262,10 @@ export const ShipmentBookingFlow: React.FC<ShipmentBookingFlowProps> = ({ onSucc
           {STEPS.map((step) => (
             <div
               key={step.number}
+              role="button"
+              tabIndex={0}
+              aria-label={`Go to step ${step.number}: ${step.label}`}
+              aria-current={currentStep === step.number ? 'step' : undefined}
               className={`p-3 rounded-lg text-center cursor-pointer transition-all ${
                 currentStep === step.number
                   ? 'bg-primary text-white'
@@ -435,6 +443,21 @@ export const ShipmentBookingFlow: React.FC<ShipmentBookingFlowProps> = ({ onSucc
               />
 
               <Input
+                label="Recipient Email"
+                placeholder="john@example.com"
+                type="email"
+                value={shippingDetails.recipientEmail}
+                onChange={(e) =>
+                  setShippingDetails({ ...shippingDetails, recipientEmail: e.target.value })
+                }
+                isInvalid={!!errors.recipientEmail}
+                errorMessage={errors.recipientEmail}
+                required
+              />
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-4">
+              <Input
                 label="Recipient Phone"
                 placeholder="+256 700 123456"
                 value={shippingDetails.recipientPhone}
@@ -445,19 +468,19 @@ export const ShipmentBookingFlow: React.FC<ShipmentBookingFlowProps> = ({ onSucc
                 errorMessage={errors.recipientPhone}
                 required
               />
-            </div>
 
-            <Input
-              label="Recipient Address"
-              placeholder="123 Main St, Kampala, Uganda"
-              value={shippingDetails.recipientAddress}
-              onChange={(e) =>
-                setShippingDetails({ ...shippingDetails, recipientAddress: e.target.value })
-              }
-              isInvalid={!!errors.recipientAddress}
-              errorMessage={errors.recipientAddress}
-              required
-            />
+              <Input
+                label="Recipient Address"
+                placeholder="123 Main St, Kampala, Uganda"
+                value={shippingDetails.recipientAddress}
+                onChange={(e) =>
+                  setShippingDetails({ ...shippingDetails, recipientAddress: e.target.value })
+                }
+                isInvalid={!!errors.recipientAddress}
+                errorMessage={errors.recipientAddress}
+                required
+              />
+            </div>
 
             <div className="grid md:grid-cols-2 gap-4">
               <Input

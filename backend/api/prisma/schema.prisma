@@ -33,6 +33,7 @@ model User {
   payments       Payment[]
   notifications  Notification[]
   savedAddresses SavedAddress[]
+  auditLogs      AuditLog[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -299,4 +300,28 @@ model SavedAddress {
 
   @@index([userId])
   @@index([isDefault])
+}
+
+// ========== AUDIT LOGS ==========
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  
+  action    String   // e.g., "SHIPMENT_STATUS_UPDATE", "QUOTE_APPROVE", "USER_ROLE_CHANGE"
+  resource  String   // e.g., "Shipment", "Quote", "User"
+  resourceId String? // ID of the affected resource
+  
+  oldValues Json?    // Previous values (for updates/deletes)
+  newValues Json?    // New values (for creates/updates)
+  
+  ipAddress String?
+  userAgent String?
+  
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([resource])
+  @@index([createdAt])
 }

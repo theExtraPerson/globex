@@ -20,6 +20,7 @@ export interface UpdateUserRequest {
   role?: string;
   phone?: string;
   company?: string;
+  active?: boolean;
 }
 
 export interface UserFilters {
@@ -50,6 +51,7 @@ const toAdminUser = (user: BackendUser): AdminUser => ({
   active: user.active,
   createdAt: new Date(user.createdAt),
   updatedAt: new Date(user.updatedAt),
+  status: 'ACTIVE'
 });
 
 export const userService = {
@@ -72,7 +74,7 @@ export const userService = {
     const filteredData =
       filters?.search ?
         mapped.filter((user) =>
-          [user.name, user.email, user.phone, user.company]
+          [user.name, user.email, user.phone]
             .filter(Boolean)
             .some((field) => field!.toLowerCase().includes(filters.search!.toLowerCase()))
         )

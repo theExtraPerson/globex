@@ -3,7 +3,7 @@
  * Shipment table with filters, status updates, and bulk actions
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   Table,
@@ -51,6 +51,8 @@ import {
   ShipmentFilter,
   COUNTRY_CONFIG
 } from '../types/admin';
+import { shipmentService } from '../services/shipmentService';
+import { PaginatedResponse } from '../services/api';
 
 // Mock shipment data
 const MOCK_SHIPMENTS: AdminShipment[] = [
@@ -317,46 +319,156 @@ const ShipmentDetailModal: React.FC<ShipmentModalProps> = ({
 // ========== MAIN SHIPMENTS PAGE ==========
 
 export const ShipmentsPage: React.FC = () => {
-  const { hasPermission, setFilters, filters } = useAdmin();
+  const { hasPermission, setFilters, filters, currentUser } = useAdmin();
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
 
+  const [isLoading, setIsLoading] = useState(true);
+  const [shipmentsData, setShipmentsData] = useState<PaginatedResponse<AdminShipment> | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedShipment, setSelectedShipment] = useState<AdminShipment | null>(null);
-  const [statusFilter, setStatusFilter] = useState<Set<string>>(new Set(['IN_TRANSIT', 'DISPATCHED']));
+  const [statusFilter, setStatusFilter] = useState<Set<string>>(new Set());
   const [typeFilter, setTypeFilter] = useState<Set<string>>(new Set());
   const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
   const [page, setPage] = useState(1);
-  const rowsPerPage = 10;
+  const [error, setError] = useState<string | null>(null);
+  const rowsPerPage = 20;
 
-  const filteredShipments = useMemo(() => {
-    return MOCK_SHIPMENTS.filter(shipment => {
-      const matchesSearch = shipment.trackingNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        shipment.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        shipment.origin.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        shipment.destination.toLowerCase().includes(searchQuery.toLowerCase());
+  // Load shipments from API
+  useEffect(() => {
+    const loadShipments = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        
+        const statusValues = Array.from(statusFilter) as ShipmentStatus[];
+        const typeValues = Array.from(typeFilter);
+        
+        const response = await shipmentService.getShipments({
+          status: statusValues[0],
+          page,
+          limit: rowsPerPage,
+          search: searchQuery || undefined,
+          country: currentUser?.country || undefined,
+        });
 
-      const matchesStatus = statusFilter.size === 0 || statusFilter.has(shipment.status);
-      const matchesType = typeFilter.size === 0 || typeFilter.has(shipment.type);
+        setShipmentsData(response);
+      } catch (err) {
+        console.error('Failed to load shipments:', err);
+        setError(err instanceof Error ? err.message : 'Failed to load shipments');
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-      return matchesSearch && matchesStatus && matchesType;
-    });
-  }, [searchQuery, statusFilter, typeFilter]);
+    const debounceTimer = setTimeout(loadShipments, 300);
+    return () => clearTimeout(debounceTimer);
+  }, [page, statusFilter, typeFilter, searchQuery, currentUser?.country]);
 
-  const paginatedShipments = useMemo(() => {
-    const start = (page - 1) * rowsPerPage;
-    return filteredShipments.slice(start, start + rowsPerPage);
-  }, [filteredShipments, page]);
-
-  const handleViewDetails = (shipment: AdminShipment) => {
-    setSelectedShipment(shipment);
-    onOpen();
+  const handleViewDetails = async (shipment: AdminShipment) => {
+    try {
+      const fullShipment = await shipmentService.getShipment(shipment.id);
+      setSelectedShipment(fullShipment);
+      onOpen();
+    } catch (err) {
+      console.error('Failed to load shipment details:', err);
+      alert('Failed to load shipment details');
+    }
   };
 
-  const handleBulkStatusUpdate = (newStatus: ShipmentStatus) => {
-    console.log('Bulk update to', newStatus, 'for', Array.from(selectedRows));
-    // In production, would call API
-    alert(`Updating ${selectedRows.size} shipments to ${newStatus}`);
+  const handleUpdateShipment = async (
+    shipment: AdminShipment,
+    newStatus: ShipmentStatus,
+    notes: string
+  ) => {
+    try {
+      await shipmentService.updateShipmentStatus(shipment.id, newStatus, notes);
+      // Refresh the list
+      const response = await shipmentService.getShipments({
+        page,
+        limit: rowsPerPage,
+        country: currentUser?.country || undefined,
+      });
+      setShipmentsData(response);
+      alert('Shipment updated successfully!');
+    } catch (err) {
+      console.error('Failed to update shipment:', err);
+      alert('Failed to update shipment');
+    }
   };
+
+  const handleBulkStatusUpdate = async (newStatus: ShipmentStatus) => {
+    try {
+      const shipmentIds = Array.from(selectedRows);
+      let updated = 0;
+      
+      for (const id of shipmentIds) {
+        try {
+          await shipmentService.updateShipmentStatus(id, newStatus);
+          updated++;
+        } catch (err) {
+          console.error(`Failed to update shipment ${id}:`, err);
+        }
+      }
+      
+      // Refresh the list
+      const response = await shipmentService.getShipments({
+        page,
+        limit: rowsPerPage,
+        country: currentUser?.country || undefined,
+      });
+      setShipmentsData(response);
+      setSelectedRows(new Set());
+      alert(`Successfully updated ${updated} shipment(s)`);
+    } catch (err) {
+      console.error('Bulk update failed:', err);
+      alert('Bulk update failed');
+    }
+  };
+
+  const handleExport = async () => {
+    try {
+      const statusValue = Array.from(statusFilter)[0] as ShipmentStatus | undefined;
+      const blob = await shipmentService.exportShipments({
+        status: statusValue,
+        search: searchQuery || undefined,
+        country: currentUser?.country || undefined,
+      });
+      
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `shipments-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Export failed:', err);
+      alert('Export failed');
+    }
+  };
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+          <p className="text-red-600 dark:text-red-400">{error}</p>
+          <Button 
+            size="sm" 
+            color="primary" 
+            variant="bordered"
+            onClick={() => window.location.reload()}
+            className="mt-2"
+          >
+            Retry
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const filteredShipments = shipmentsData?.data || [];
+  const totalItems = shipmentsData?.total || 0;
 
   return (
     <div className="space-y-6">
@@ -372,7 +484,8 @@ export const ShipmentsPage: React.FC = () => {
               Shipments
             </h1>
             <p className="text-gray-600 dark:text-gray-400">
-              {filteredShipments.length} shipments{selectedRows.size > 0 && ` • ${selectedRows.size} selected`}
+              {isLoading ? 'Loading...' : `${totalItems} shipments`}
+              {selectedRows.size > 0 && ` • ${selectedRows.size} selected`}
             </p>
           </div>
           <div className="flex gap-2">
@@ -380,11 +493,14 @@ export const ShipmentsPage: React.FC = () => {
               isIconOnly
               variant="bordered"
               startContent={<RefreshCw size={20} />}
+              isLoading={isLoading}
+              onClick={() => window.location.reload()}
             />
             <Button
               startContent={<Download size={20} />}
               color="primary"
               variant="bordered"
+              onClick={handleExport}
             >
               Export
             </Button>
@@ -530,8 +646,11 @@ export const ShipmentsPage: React.FC = () => {
               <TableColumn>ETA</TableColumn>
               <TableColumn className="w-12">ACTIONS</TableColumn>
             </TableHeader>
-            <TableBody emptyContent="No shipments found">
-              {paginatedShipments.map((shipment) => (
+            <TableBody 
+              emptyContent={isLoading ? "Loading shipments..." : "No shipments found"}
+              isLoading={isLoading}
+            >
+              {filteredShipments.map((shipment) => (
                 <TableRow key={shipment.id}>
                   <TableCell>{shipment.trackingNumber.slice(0, 3)}</TableCell>
                   <TableCell>

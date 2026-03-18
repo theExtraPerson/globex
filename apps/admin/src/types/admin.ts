@@ -20,20 +20,6 @@ export interface RolePermissions {
   countries?: string[]; // For country-scoped roles
 }
 
-export interface AdminUser {
-  id: string;
-  email: string;
-  name: string;
-  role: AdminRole;
-  avatar?: string;
-  phone?: string;
-  country?: string;
-  active: boolean;
-  lastLogin?: Date;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
 // ========== SHIPMENT MANAGEMENT TYPES ==========
 
 export interface AdminShipment {
@@ -156,17 +142,25 @@ export interface DeliveryMetrics {
 
 // ========== USER MANAGEMENT TYPES ==========
 
-export interface CustomerProfile {
+export type UserRole = AdminRole; // Admin users only - align with AdminRole
+export type UserStatus = 'ACTIVE' | 'INACTIVE';
+
+export interface AdminUser {
   id: string;
   email: string;
   name: string;
-  company?: string;
+  role: AdminRole;
+  avatar?: string;
   phone?: string;
-  shipmentCount: number;
-  totalSpent: number;
-  lastShipment?: Date;
-  status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
-  joinDate: Date;
+  country?: string;
+  status: UserStatus;
+  active: boolean;
+  lastLogin?: Date;
+  joinDate?: Date;
+  shipmentCount?: number;
+  totalValue?: number;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface PaymentInfo {
