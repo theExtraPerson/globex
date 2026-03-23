@@ -29,6 +29,7 @@ async function bootstrap() {
   ];
   
   console.log('🔒 CORS Origins configured:', corsOrigin.join(', '));
+  console.log('🔒 CORS enabled for production domains: www.globexshipping.ca, globexshipping.ca');
   
   app.enableCors({
     origin: corsOrigin,

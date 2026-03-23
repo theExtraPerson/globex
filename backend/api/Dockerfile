@@ -20,6 +20,7 @@ COPY prisma ./prisma
 # Generate Prisma client
 ENV DATABASE_URL=postgresql://postgres.vpvsnsrjrammhvhvebzx:Glob3xshipping23@aws-1-eu-west-1.pooler.supabase.com:6543/postgres?pgbouncer=true
 ENV DIRECT_URL=postgresql://postgres.vpvsnsrjrammhvhvebzx:Glob3xshipping23@aws-1-eu-west-1.pooler.supabase.com:5432/postgres
+ENV CORS_ORIGIN=http://localhost:5173,http://localhost:5174,http://localhost:3000,https://globexshipping.ca,https://www.globexshipping.ca,https://admin.globexshipping.ca,https://api.globexshipping.ca,https://globex-gamma.vercel.app
 
 RUN npx prisma generate
 
