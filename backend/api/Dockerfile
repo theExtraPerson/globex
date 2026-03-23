@@ -27,11 +27,11 @@ ENV CORS_ORIGIN=http://localhost:5173,http://localhost:5174,http://localhost:300
 # Generate Prisma client
 RUN npx prisma generate
 
-# Build the application
-RUN echo "Building application..." && npm run build || (echo "Build failed!" && exit 1)
+# Build the application using TypeScript compiler directly
+RUN echo "Building application..." && npx tsc -p tsconfig.build.json || (echo "Build failed! Check TypeScript errors above" && exit 1)
 
-# Verify dist folder exists
-RUN ls -la dist/ || (echo "Build verification failed!" && exit 1)
+# Verify dist folder exists and has main.js
+RUN ls -la dist/ && ls -la dist/main.js || (echo "Build verification failed - dist/main.js not found!" && exit 1)
 
 # ========================================
 # Runtime Stage
