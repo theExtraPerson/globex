@@ -19,6 +19,7 @@ COPY prisma ./prisma
 
 # Generate Prisma client
 ENV DATABASE_URL=postgresql://postgres.vpvsnsrjrammhvhvebzx:Glob3xshipping23@aws-1-eu-west-1.pooler.supabase.com:6543/postgres?pgbouncer=true
+ENV DIRECT_URL=postgresql://postgres.vpvsnsrjrammhvhvebzx:Glob3xshipping23@aws-1-eu-west-1.pooler.supabase.com:5432/postgres
 
 RUN npx prisma generate
 
