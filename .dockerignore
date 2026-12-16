@@ -1,0 +1,23 @@
+# Docker build contexts (Dockerfiles reference the repo root)
+node_modules
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/*.log
+**/tsconfig.tsbuildinfo
+.env
+.env.*
+!.env.example
+.git
+.qoder
+Docs
+**/Docs
+**/BUILD_*.md
+**/MULTI_STAGE_DOCKER_EXPLAINED.md
+**/test-auth.sh
+**/jest-out.txt
+**/package-lock.json
+apps/legacy-vite
+apps/admin-vite
+public

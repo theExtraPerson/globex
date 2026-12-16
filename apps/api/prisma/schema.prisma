@@ -1,0 +1,872 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ========== USERS ==========
+model User {
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  password            String
+  name                String
+  phone               String?
+  company             String?
+  role                UserRole  @default(CUSTOMER)
+  avatar              String?
+  active              Boolean   @default(true)
+  failedLoginAttempts Int       @default(0)
+  lockUntil           DateTime?
+  refreshTokenHash    String?
+
+  // Relations
+  shipments      Shipment[]
+  quotes         Quote[]
+  invoices       Invoice[]
+  payments       Payment[]
+  notifications  Notification[]
+  savedAddresses SavedAddress[]
+  auditLogs      AuditLog[]
+  documentsUploaded ShipmentDocument[]
+  shoppingRequests  ShoppingRequest[]
+  passwordResetTokens    PasswordResetToken[]
+  notificationPreference NotificationPreference?
+  expensesRecorded  Expense[]
+  supportTickets    SupportTicket[]
+  claims            Claim[]
+  refundRequests    RefundRequest[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([role])
+}
+
+enum UserRole {
+  CUSTOMER
+  DISPATCHER
+  ADMIN
+  CARRIER
+  SUPPORT
+}
+
+// ========== QUOTES ==========
+model Quote {
+  id     String  @id @default(cuid())
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id])
+
+  origin      String
+  destination String
+  weight      Decimal  @db.Decimal(12, 3)
+  dimensions  String
+  description String?
+  type        ShipmentType @default(SEA_FREIGHT)
+
+  declaredValue Decimal? @db.Decimal(18, 2)
+  cadPrice      Decimal  @db.Decimal(18, 2)
+  ugxPrice      Decimal  @db.Decimal(18, 2)
+
+  // CAD->UGX rate captured at quote creation (reproducible pricing)
+  exchangeRate Decimal @db.Decimal(12, 4)
+
+  laneId    String?
+  lane      Lane?   @relation(fields: [laneId], references: [id])
+
+  status     QuoteStatus @default(PENDING)
+  validUntil DateTime
+
+  shipmentId String?   @unique
+  shipment   Shipment? @relation(fields: [shipmentId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([laneId])
+}
+
+enum QuoteStatus {
+  PENDING
+  ACCEPTED
+  CONVERTED
+  EXPIRED
+  REJECTED
+}
+
+// ========== SHIPMENTS ==========
+model Shipment {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  trackingNumber String  @unique
+  origin         String
+  destination    String
+  weight         Decimal @db.Decimal(12, 3)
+  // Chargeable weight = max(actual, volumetric) - drives billing
+  chargeableWeight Decimal? @db.Decimal(12, 3)
+  dimensions     String
+  description    String?
+
+  // Recipient information
+  recipientName       String?
+  recipientAddress    String?
+  recipientPhone      String?
+  recipientEmail      String?
+  pickupLocation      String?
+  pickupDate          String?
+  specialInstructions String?
+
+  // Delivery vs collection
+  deliveryOption    DeliveryOption @default(DELIVERY)
+  deliveryAddressId String?
+  deliveryAddress   SavedAddress?  @relation(fields: [deliveryAddressId], references: [id])
+
+  // Customs / trade compliance
+  hsCode           String?
+  goodsDescription String?
+  originCountry    String?
+  incoterm         Incoterm?
+  dutiesAmount     Decimal?   @db.Decimal(18, 2)
+
+  type   ShipmentType   @default(SEA_FREIGHT)
+  status ShipmentStatus @default(PENDING)
+
+  cadPrice Decimal @db.Decimal(18, 2)
+  ugxPrice Decimal @db.Decimal(18, 2)
+  declaredValue Decimal? @db.Decimal(18, 2)
+
+  estimatedDelivery DateTime
+  actualDelivery    DateTime?
+
+  carrierId String?
+  carrier   Carrier? @relation(fields: [carrierId], references: [id])
+  laneId    String?
+  lane      Lane?    @relation(fields: [laneId], references: [id])
+
+  // Relations
+  events    ShipmentEvent[]
+  packages  ShipmentPackage[]
+  legs      ShipmentLeg[]
+  documents ShipmentDocument[]
+  pod       PodRecord?
+  invoice   Invoice?
+  quote     Quote?
+  expenses  Expense[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([trackingNumber])
+  @@index([carrierId])
+  @@index([laneId])
+}
+
+enum Incoterm {
+  EXW
+  FCA
+  CPT
+  CFR
+  CIF
+  DAP
+  DDP
+}
+
+enum ShipmentType {
+  SEA_FREIGHT
+  AIR_FREIGHT
+  ROAD_TRANSPORT
+  RAIL_FREIGHT
+}
+
+enum DeliveryOption {
+  DELIVERY
+  PICKUP
+}
+
+enum ShipmentStatus {
+  PENDING
+  CONFIRMED
+  PACKED
+  DISPATCHED
+  IN_TRANSIT
+  CUSTOMS_CLEARANCE
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+// ========== SHIPMENT EVENTS ==========
+model ShipmentEvent {
+  id         String   @id @default(cuid())
+  shipmentId String
+  shipment   Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  status    ShipmentStatus
+  location  String?
+  latitude  Float?
+  longitude Float?
+  notes     String?
+
+  timestamp DateTime @default(now())
+
+  @@index([shipmentId])
+  @@index([timestamp])
+}
+
+// ========== INVOICES ==========
+model Invoice {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  shipmentId String   @unique
+  shipment   Shipment @relation(fields: [shipmentId], references: [id])
+
+  invoiceNumber String?       @unique
+  amount        Decimal       @db.Decimal(18, 2)
+  currency      String        @default("CAD")
+  status        InvoiceStatus @default(PENDING)
+  paymentMethod String? // 'STRIPE', 'FLUTTERWAVE', etc.
+
+  // CAD->UGX rate captured at invoice generation
+  exchangeRate Decimal? @db.Decimal(12, 4)
+
+  dueDate DateTime
+  paidAt  DateTime?
+
+  payments Payment[]
+  items    InvoiceItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([invoiceNumber])
+}
+
+enum InvoiceStatus {
+  PENDING
+  PARTIALLY_PAID
+  PAID
+  PAYMENT_FAILED
+  OVERDUE
+  CANCELLED
+  REFUNDED
+}
+
+model InvoiceItem {
+  id        String  @id @default(cuid())
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  description String
+  quantity    Int
+  unitPrice   Decimal @db.Decimal(18, 2)
+  total       Decimal @db.Decimal(18, 2)
+
+  @@index([invoiceId])
+}
+
+// ========== PAYMENTS ==========
+model Payment {
+  id        String  @id @default(cuid())
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id])
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  amount   Decimal @db.Decimal(18, 2)
+  currency String
+  status   PaymentStatus @default(PENDING)
+
+  provider      String // 'STRIPE', 'FLUTTERWAVE', 'PESAPAL'
+  transactionId String @unique
+  receiptNumber String? @unique
+
+  metadata Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([transactionId])
+  @@index([invoiceId])
+  @@index([userId])
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+  DISPUTED
+}
+
+// ========== NOTIFICATIONS ==========
+model Notification {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  title   String
+  message String
+  type    NotificationType
+  read    Boolean          @default(false)
+
+  relatedType String?
+  relatedId   String?
+
+  channels String[] @default(["IN_APP"])
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([read])
+}
+
+enum NotificationType {
+  INFO
+  SUCCESS
+  WARNING
+  DANGER
+}
+
+// ========== SHIPMENT PACKAGES ==========
+model ShipmentPackage {
+  id         String   @id @default(cuid())
+  shipmentId String
+  shipment   Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  pieceCount Int     @default(1)
+  length     Decimal @db.Decimal(12, 2) // cm
+  width      Decimal @db.Decimal(12, 2)
+  height     Decimal @db.Decimal(12, 2)
+  weight     Decimal @db.Decimal(12, 3) // kg (actual)
+  // Volumetric weight = L*W*H / DIM divisor (5000)
+  volumetricWeight Decimal? @db.Decimal(12, 3)
+  description      String?
+
+  createdAt DateTime @default(now())
+
+  @@index([shipmentId])
+}
+
+// ========== LANES & RATE CARDS ==========
+model Lane {
+  id String @id @default(cuid())
+
+  originCity      String?
+  originCountry   String
+  destinationCity String?
+  destinationCountry String
+  mode            ShipmentType
+  transitDays     Int              @default(14)
+  active          Boolean          @default(true)
+
+  rateCards RateCard[]
+  quotes    Quote[]
+  shipments Shipment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([originCountry, destinationCountry, mode])
+  @@index([active])
+}
+
+model RateCard {
+  id    String @id @default(cuid())
+  laneId String
+  lane   Lane   @relation(fields: [laneId], references: [id], onDelete: Cascade)
+
+  currency         String  @default("CAD")
+  baseRatePerKg    Decimal @db.Decimal(12, 2)
+  minimumCharge    Decimal @db.Decimal(18, 2)
+  fuelSurchargePct Decimal @db.Decimal(6, 4) // e.g. 0.0500 = 5%
+  dimDivisor       Int     @default(5000) // volumetric weight divisor
+  validFrom        DateTime
+  validUntil       DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([laneId, validFrom])
+}
+
+// ========== CARRIERS & LEGS ==========
+model Carrier {
+  id     String  @id @default(cuid())
+  name   String  @unique
+  code   String? @unique
+  modes  ShipmentType[]
+  email  String?
+  phone  String?
+  active Boolean   @default(true)
+
+  shipments Shipment[]
+  legs      ShipmentLeg[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ========== P4: SUPPORT TICKETS ==========
+enum TicketCategory {
+  SHIPMENT
+  INVOICE
+  SHOPPING
+  ACCOUNT
+  OTHER
+}
+
+enum TicketStatus {
+  OPEN
+  PENDING_CUSTOMER
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+model SupportTicket {
+  id       String @id @default(cuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reference String @unique // TKT-YYYY-XXXXX
+
+  subject  String
+  category TicketCategory @default(OTHER)
+  priority TicketPriority @default(NORMAL)
+  status   TicketStatus   @default(OPEN)
+
+  // Scalar links keep the support domain decoupled from shipment/invoice schema.
+  shipmentId  String?
+  invoiceId   String?
+  contactEmail String?
+  contactPhone String?
+
+  assignedToId String?
+  closedAt     DateTime?
+
+  messages TicketMessage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([category])
+}
+
+model TicketMessage {
+  id       String @id @default(cuid())
+  ticketId String
+  ticket   SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  authorId   String?
+  authorName String
+  authorRole String @default("CUSTOMER") // CUSTOMER | SUPPORT | SYSTEM
+
+  body     String
+  internal Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([ticketId])
+}
+
+// ========== P4: CLAIMS ==========
+enum ClaimType {
+  LOST
+  DAMAGED
+  DELAYED
+  PARTIAL_LOSS
+}
+
+enum ClaimStatus {
+  OPEN
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  SETTLED
+}
+
+model Claim {
+  id        String @id @default(cuid())
+  userId    String
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reference String @unique // CLM-YYYY-XXXXX
+
+  shipmentId String
+  type       ClaimType
+  status     ClaimStatus @default(OPEN)
+
+  description   String
+  claimedAmount Decimal @db.Decimal(18, 2)
+  currency      String  @default("CAD")
+
+  evidenceUrls String[] @default([])
+  resolution   String?
+
+  reviewedById String?
+  reviewedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([shipmentId])
+}
+
+// ========== P4: REFUND REQUESTS ==========
+enum RefundRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  PROCESSED
+}
+
+model RefundRequest {
+  id        String @id @default(cuid())
+  userId    String
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reference String @unique // RFD-YYYY-XXXXX
+
+  paymentId String?
+  invoiceId String?
+
+  amount   Decimal @db.Decimal(18, 2)
+  currency String  @default("CAD")
+  reason   String
+
+  status RefundRequestStatus @default(PENDING)
+
+  decidedById  String?
+  decidedAt    DateTime?
+  decisionNote String?
+
+  // Provider refund identifier once approved and executed.
+  refundId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model ShipmentLeg {
+  id         String   @id @default(cuid())
+  shipmentId String
+  shipment   Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  carrierId String?
+  carrier   Carrier? @relation(fields: [carrierId], references: [id])
+
+  mode        ShipmentType
+  origin      String
+  destination String
+  departAt    DateTime?
+  arriveAt    DateTime?
+  reference   String? // carrier booking/AWB number
+  sequence    Int     @default(1)
+
+  createdAt DateTime @default(now())
+
+  @@index([shipmentId])
+  @@index([carrierId])
+}
+
+// ========== SHIPMENT DOCUMENTS ==========
+model ShipmentDocument {
+  id         String   @id @default(cuid())
+  shipmentId String
+  shipment   Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  kind      DocumentKind
+  fileName  String
+  fileUrl   String // storage object URL/key
+  storagePath String? // bucket-relative path for signed URLs
+  mimeType  String?
+  sizeBytes Int?
+  status    DocumentStatus @default(ACTIVE)
+
+  uploadedById String?
+  uploadedBy   User?   @relation(fields: [uploadedById], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([shipmentId])
+  @@index([kind])
+}
+
+enum DocumentKind {
+  BILL_OF_LADING
+  COMMERCIAL_INVOICE
+  CUSTOMS_DECLARATION
+  PACKING_LIST
+  POD
+  OTHER
+}
+
+enum DocumentStatus {
+  ACTIVE
+  SUPERSEDED
+  VOID
+}
+
+// ========== PROOF OF DELIVERY ==========
+model PodRecord {
+  id         String   @id @default(cuid())
+  shipmentId String   @unique
+  shipment   Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  deliveredBy String?
+  photoUrl    String?
+  signatureUrl String?
+  notes       String?
+
+  createdAt DateTime @default(now())
+}
+
+// ========== NOTIFICATION TEMPLATES ==========
+model NotificationTemplate {
+  id      String @id @default(cuid())
+  key     String @unique // e.g. 'status_update', 'shipment_created'
+  subject String
+  html    String
+  text    String
+  active  Boolean  @default(true)
+
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
+
+// ========== EXCHANGE RATE HISTORY ==========
+model RateHistory {
+  id     String @id @default(cuid())
+  pair   String // e.g. 'CAD_UGX'
+  rate   Decimal @db.Decimal(12, 4)
+  source String  @default("manual")
+
+  createdAt DateTime @default(now())
+
+  @@index([pair, createdAt])
+}
+
+// ========== SEQUENCE COUNTERS ==========
+model Counter {
+  id    String @id // e.g. 'invoice-2026'
+  value Int    @default(0)
+
+  updatedAt DateTime @updatedAt
+}
+
+// ========== SAVED ADDRESSES ==========
+model SavedAddress {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  label     String // e.g. "Home", "Office", "Warehouse"
+  address   String
+  city      String
+  country   String
+  phone     String?
+  isDefault Boolean @default(false)
+
+  shipments Shipment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([isDefault])
+}
+
+// ========== AUDIT LOGS ==========
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  
+  action    String   // e.g., "SHIPMENT_STATUS_UPDATE", "QUOTE_APPROVE", "USER_ROLE_CHANGE"
+  resource  String   // e.g., "Shipment", "Quote", "User"
+  resourceId String? // ID of the affected resource
+  
+  oldValues Json?    // Previous values (for updates/deletes)
+  newValues Json?    // New values (for creates/updates)
+  
+  ipAddress String?
+  userAgent String?
+  
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([resource])
+  @@index([createdAt])
+}
+
+// ========== SHOP-FOR-ME (international purchase requests) ==========
+// Stub: header record for "buy for me" international shopping requests.
+// The detailed flow (procurement, consolidation, quoting rules) is built later.
+model ShoppingRequest {
+  id        String @id @default(cuid())
+  reference String @unique // e.g. SHOP-26-A1B2C
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  source          ShoppingSource @default(ONLINE_STORE)
+  storeName       String?
+  storeUrl        String?
+  productLink     String?
+  itemDescription String
+  quantity        Int            @default(1)
+  specsNotes      String? // size, colour, variant, model etc.
+  photoUrl        String?
+
+  estimatedCost Decimal? @db.Decimal(18, 2)
+  currency      String   @default("CAD")
+
+  status ShoppingRequestStatus @default(SUBMITTED)
+
+  // Reserved quotation fields (populated once the flow is defined).
+  quotedAmountCad Decimal?  @db.Decimal(18, 2)
+  quotedAmountUgx Decimal?  @db.Decimal(18, 2)
+  quotedAt        DateTime?
+  quotationNotes  String?
+
+  adminNotes String?
+
+  items ShoppingRequestItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model ShoppingRequestItem {
+  id        String          @id @default(cuid())
+  requestId String
+  request   ShoppingRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  name       String
+  url        String?
+  quantity   Int      @default(1)
+  unitPrice  Decimal? @db.Decimal(18, 2)
+  specsNotes String?
+
+  createdAt DateTime @default(now())
+
+  @@index([requestId])
+}
+
+enum ShoppingSource {
+  ONLINE_STORE
+  PHYSICAL_STORE
+  ANY
+}
+
+enum ShoppingRequestStatus {
+  SUBMITTED
+  REVIEWING
+  QUOTED
+  APPROVED
+  PURCHASING
+  IN_TRANSIT
+  COMPLETED
+  CANCELLED
+}
+
+// ========== EXPENSES ==========
+model Expense {
+  id          String          @id @default(cuid())
+  category    ExpenseCategory @default(OTHER)
+  description String
+  amount      Decimal         @db.Decimal(18, 2)
+  currency    String          @default("CAD")
+  ugxAmount   Decimal?        @db.Decimal(18, 2)
+  vendor      String?
+  incurredAt  DateTime        @default(now())
+
+  shipmentId String?
+  shipment   Shipment? @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
+
+  createdById String?
+  createdBy   User?   @relation(fields: [createdById], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+  @@index([incurredAt])
+  @@index([shipmentId])
+}
+
+enum ExpenseCategory {
+  FREIGHT
+  FUEL
+  CUSTOMS
+  HANDLING
+  DELIVERY
+  WAREHOUSE
+  SALARIES
+  MARKETING
+  OTHER
+}
+
+// ========== PASSWORD RESET ==========
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ========== NOTIFICATION PREFERENCES ==========
+model NotificationPreference {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  email    Boolean @default(true)
+  sms      Boolean @default(false)
+  push     Boolean @default(true)
+  whatsapp Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

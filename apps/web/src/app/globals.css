@@ -1,0 +1,4 @@
+@import "@globex/ui/globals.css";
+
+/* Scan the shared design-system package for Tailwind classes. */
+@source "../../../../packages/ui/src";

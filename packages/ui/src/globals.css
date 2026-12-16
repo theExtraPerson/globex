@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@theme {
+  /* Globex brand — sampled from public/frontend/colour_pallete.jpeg */
+  --color-navy-950: #02264a;
+  --color-navy-900: #033b6c;
+  --color-navy-800: #07497f;
+  --color-navy-700: #0a4f8f;
+  --color-navy-600: #12599c;
+  --color-sea-500: #386ea9;
+  --color-sea-100: #e4eef8;
+  --color-brand-500: #ff6b01;
+  --color-brand-600: #e55a00;
+  --color-brand-700: #c24e00;
+  --color-brand-100: #fff1e6;
+  --color-brand-50: #fff8f2;
+  --color-mist: #ebebeb;
+  --color-paper: #f4f6f9;
+  --color-steel-500: #5f7690;
+  --color-steel-400: #778ea4;
+  --color-steel-200: #c9d4e0;
+  --color-steel-100: #e2e8f0;
+  --color-ink: #0e2233;
+  --color-success-600: #16a34a;
+  --color-success-100: #dcfce7;
+  --color-warning-600: #d97706;
+  --color-warning-100: #fef3c7;
+  --color-danger-600: #dc2626;
+  --color-danger-100: #fee2e2;
+
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-card: 16px;
+  --radius-input: 10px;
+
+  --shadow-1: 0 1px 2px rgb(3 59 108 / 0.08), 0 1px 6px rgb(3 59 108 / 0.06);
+  --shadow-2: 0 4px 12px rgb(3 59 108 / 0.1), 0 2px 4px rgb(3 59 108 / 0.06);
+  --shadow-3: 0 12px 32px rgb(3 59 108 / 0.16), 0 4px 8px rgb(3 59 108 / 0.08);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+
+  @keyframes pulse-soft {
+    0%, 100% { box-shadow: 0 0 0 0 rgb(255 107 1 / 0.45); }
+    50% { box-shadow: 0 0 0 8px rgb(255 107 1 / 0); }
+  }
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-brand-500);
+  color: #fff;
+}
+
+/* Brand scrollbars — navy track, orange thumb */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-brand-500) var(--color-navy-900);
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: var(--color-navy-900);
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--color-brand-500);
+  border-radius: 8px;
+  border: 2px solid var(--color-navy-900);
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--color-brand-600);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand-500);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Numeric alignment for money, weights, references */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--color-steel-100) 25%, #f8fafc 50%, var(--color-steel-100) 75%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+.hero-scrim {
+  background: linear-gradient(100deg, rgb(2 38 74 / 0.92) 0%, rgb(3 59 108 / 0.72) 42%, rgb(3 59 108 / 0.18) 75%, rgb(3 59 108 / 0.05) 100%);
+}
+
+.navy-panel {
+  background: linear-gradient(135deg, var(--color-navy-900) 0%, var(--color-navy-700) 100%);
+}
+
+.brand-gradient {
+  background: linear-gradient(120deg, var(--color-brand-500), #ff9a3d);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

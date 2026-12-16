@@ -1,0 +1,23 @@
+{
+  // Typecheck-only extension of tsconfig.json.
+  //
+  // next@15.5.x declares @types/react@18 as its own dependency, so Next's
+  // bundled .d.ts files pull a second React type instantiation into the
+  // program (global `React.ReactNode` ends up being the 18.x copy while app
+  // imports resolve @types/react@19). Pinning `react`/`react-dom` to the
+  // local @types copies here unifies the program under React 19 types.
+  //
+  // These paths must NOT live in tsconfig.json: vinext applies tsconfig
+  // `paths` as Vite runtime aliases during `vite build`, which would break
+  // resolution of the real react/react-dom packages.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"],
+      "react-dom": ["./node_modules/@types/react-dom"],
+      "react-dom/*": ["./node_modules/@types/react-dom/*"]
+    }
+  }
+}

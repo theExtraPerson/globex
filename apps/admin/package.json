@@ -1,33 +1,48 @@
 {
-  "name": "admin",
+  "name": "@globex/admin",
+  "version": "0.1.0",
   "private": true,
-  "version": "1.0.0",
-  "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview",
-    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "type-check": "tsc --noEmit"
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "vite preview",
+    "lint": "vite lint",
+    "typecheck": "tsc --noEmit",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "vite preview",
+    "deploy:vinext": "vinext-cloudflare deploy"
   },
   "dependencies": {
-    "@heroui/react": "^2.8.2",
-    "@tailwindcss/postcss": "^4.2.1",
-    "framer-motion": "^11.18.2",
-    "lucide-react": "^0.408.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-router-dom": "^6.21.0",
-    "recharts": "^2.12.0",
-    "tailwindcss": "^4.2.1"
+    "@fontsource/manrope": "^5.2.5",
+    "@globex/auth": "workspace:*",
+    "@globex/contracts": "workspace:*",
+    "@globex/shared": "workspace:*",
+    "@globex/types": "workspace:*",
+    "@globex/ui": "workspace:*",
+    "@tanstack/react-table": "^8.21.2",
+    "lucide-react": "^0.475.0",
+    "next": "^15.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-server-dom-webpack": "^19.3.1",
+    "sonner": "^2.0.1",
+    "vinext": "^1.4.9",
+    "zod": "^3.24.2"
   },
   "devDependencies": {
-    "@types/mapbox__point-geometry": "^0.1.4",
-    "@types/react": "^18.2.45",
-    "@types/react-dom": "^18.2.18",
-    "@vitejs/plugin-react": "^4.2.1",
-    "autoprefixer": "^10.4.27",
-    "typescript": "^5.3.3",
-    "vite": "^5.0.11"
-  }
+    "@cloudflare/vite-plugin": "^2",
+    "@tailwindcss/postcss": "^4.1.11",
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vinext/cloudflare": "^1.5.1",
+    "@vitejs/plugin-react": "^6",
+    "@vitejs/plugin-rsc": "^0.5.37",
+    "cf": "^1.1.0",
+    "tailwindcss": "^4.1.11",
+    "typescript": "^5.7.3",
+    "vite": "^8"
+  },
+  "type": "module"
 }
