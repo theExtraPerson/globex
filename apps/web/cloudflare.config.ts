@@ -14,7 +14,7 @@ export const responseStoreServiceBinding = responseStore.serviceBindingWorker;
 export default defineConfig({
   worker: defineWorker({
     ...responseStore.applicationWorker,
-    name: "web",
+    name: "globex",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-16",
     assets: {
@@ -26,6 +26,11 @@ export default defineConfig({
       ...responseStore.applicationWorker.env,
       ASSETS: bindings.assets(),
       IMAGES: bindings.images(),
+      API_BASE_URL: bindings.text(
+        "https://globex-production-f47547b3.up.railway.app/"
+      ),
+
+      APP_ENV: bindings.text("production"),
     },
   }),
 });

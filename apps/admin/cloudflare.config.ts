@@ -2,7 +2,7 @@ import { bindings, defineConfig, defineWorker } from "cf/config";
 
 export default defineConfig({
   worker: defineWorker({
-    name: "admin",
+    name: "globex-admin",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-16",
     assets: {
@@ -12,6 +12,11 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
+      API_BASE_URL: bindings.text(
+        "https://globex-production-f47547b3.up.railway.app/"
+      ),
+
+      APP_ENV: bindings.text("production"),
     },
   }),
 });
