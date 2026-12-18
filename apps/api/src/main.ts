@@ -5,6 +5,7 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
+import { getAllowedOrigins } from './common/origins';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -17,23 +18,22 @@ async function bootstrap() {
   app.use(helmet());
   app.use(cookieParser());
 
-  // CORS - Allow requests from deployed frontends and local development
-  const corsOrigin = configService.get<string>('CORS_ORIGIN')?.split(',').map(s => s.trim()) || [
-    'http://localhost:3100', // Local web app (Next.js)
-    'http://localhost:3200', // Local admin app (Next.js)
-    'http://localhost:3000', // Local fallback
-    'https://globex-gamma.vercel.app', // Production web app (Vercel)
-    'https://globex-admin.vercel.app', // Production admin app (Vercel)
-    'https://globexshipping.ca', // Production custom domain
-    'https://www.globexshipping.ca', // Production custom domain (www)
-    'https://admin.globexshipping.ca', // Admin app custom domain
-    'https://api.globexshipping.ca', // API domain
-  ];
-  
-  logger.log(`CORS origins configured: ${corsOrigin.join(', ')}`);
-  
+  // CORS - Allow requests from deployed frontends and local development.
+  // BFF: browsers call their own Cloudflare Worker origin; the Worker calls
+  // this API server-to-server without an Origin header, which is allowed.
+  const allowedOrigins = getAllowedOrigins(configService);
+
+  logger.log(`CORS origins configured: ${allowedOrigins.join(', ')}`);
+
   app.enableCors({
-    origin: corsOrigin,
+    origin: (origin, callback) => {
+      // No Origin header = server-to-server (BFF) or same-origin request.
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      logger.warn(`Blocked CORS request from origin: ${origin}`);
+      return callback(null, false);
+    },
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Requested-With'],
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],

@@ -4,7 +4,15 @@ import { useEffect, useState } from "react";
 import { WifiOff, ServerOff } from "lucide-react";
 import { demoModeAllowed } from "@/lib/demo-mode";
 
-const API_ORIGIN = process.env.NEXT_PUBLIC_API_ORIGIN ?? process.env.API_ORIGIN ?? "http://localhost:3000";
+// Same-origin health probe: the Worker's /api route handler proxies to the
+// NestJS API, so the API origin never appears in browser code.
+const HEALTH_URL = "/api";
+
+// The API answered at all (even 404 for the root route) means it is reachable;
+// the BFF returns 502 only when the upstream is unreachable.
+function isApiLive(res: Response): boolean {
+  return res.ok || res.status === 404;
+}
 
 export function useDemoMode(): boolean {
   const [apiDown, setApiDown] = useState(false);
@@ -12,8 +20,8 @@ export function useDemoMode(): boolean {
     let alive = true;
     const probe = async () => {
       try {
-        const res = await fetch(`${API_ORIGIN}/api`, { signal: AbortSignal.timeout(2_500) });
-        if (alive) setApiDown(!res.ok);
+        const res = await fetch(HEALTH_URL, { signal: AbortSignal.timeout(2_500) });
+        if (alive) setApiDown(!isApiLive(res));
       } catch {
         if (alive) setApiDown(true);
       }
@@ -34,8 +42,8 @@ export function DemoBanner() {
     let alive = true;
     const probe = async () => {
       try {
-        const res = await fetch(`${API_ORIGIN}/api`, { signal: AbortSignal.timeout(2_500) });
-        if (alive) setApiDown(!res.ok);
+        const res = await fetch(HEALTH_URL, { signal: AbortSignal.timeout(2_500) });
+        if (alive) setApiDown(!isApiLive(res));
       } catch {
         if (alive) setApiDown(true);
       }

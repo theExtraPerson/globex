@@ -1,8 +1,16 @@
-import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { getAllowedOrigins } from '../origins';
 
 @Injectable()
 export class CsrfGuard implements CanActivate {
+  private readonly logger = new Logger(CsrfGuard.name);
   private readonly safeMethods = ['GET', 'HEAD', 'OPTIONS'];
+  private readonly allowedOrigins: string[];
+
+  constructor(configService: ConfigService) {
+    this.allowedOrigins = getAllowedOrigins(configService);
+  }
 
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest();
@@ -10,6 +18,15 @@ export class CsrfGuard implements CanActivate {
 
     if (this.safeMethods.includes(method)) {
       return true;
+    }
+
+    // Origin validation (defense in depth on top of the double-submit token).
+    // Browsers always send Origin on cross-site state-changing requests; the
+    // Cloudflare Worker BFF calls server-to-server without one, which is fine.
+    const origin: string | undefined = request.headers?.origin;
+    if (origin && !this.allowedOrigins.includes(origin)) {
+      this.logger.warn(`Blocked ${method} ${request.path} from origin: ${origin}`);
+      throw new ForbiddenException('Origin not allowed');
     }
 
     const path: string = request.path || '';

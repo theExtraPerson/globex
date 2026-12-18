@@ -12,8 +12,11 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
+      // Server-only API origin used by apiFetch (src/lib/server/api.ts).
+      // Override for local dev: API_BASE_URL=http://localhost:3000/ pnpm dev
       API_BASE_URL: bindings.text(
-        "https://globex-production-f47547b3.up.railway.app/"
+        process.env.API_BASE_URL ??
+          "https://globex-production-f47547b3.up.railway.app/"
       ),
 
       APP_ENV: bindings.text("production"),

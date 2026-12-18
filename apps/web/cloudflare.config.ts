@@ -14,7 +14,7 @@ export const responseStoreServiceBinding = responseStore.serviceBindingWorker;
 export default defineConfig({
   worker: defineWorker({
     ...responseStore.applicationWorker,
-    name: "globex",
+    name: "web",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-16",
     assets: {
@@ -26,8 +26,11 @@ export default defineConfig({
       ...responseStore.applicationWorker.env,
       ASSETS: bindings.assets(),
       IMAGES: bindings.images(),
+      // Server-only API origin used by apiFetch (src/lib/server/api.ts).
+      // Override for local dev: API_BASE_URL=http://localhost:3000/ pnpm dev
       API_BASE_URL: bindings.text(
-        "https://globex-production-f47547b3.up.railway.app/"
+        process.env.API_BASE_URL ??
+          "https://globex-production-f47547b3.up.railway.app/"
       ),
 
       APP_ENV: bindings.text("production"),

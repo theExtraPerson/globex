@@ -2,16 +2,18 @@
 
 /**
  * Hybrid BFF — admin auth via a Server Action.
- * Browser → Next.js Server Action → NestJS REST API (sole authority).
+ * Browser → Cloudflare Worker (Server Action) → NestJS REST API (sole authority).
+ * The API origin comes from the API_BASE_URL binding via apiFetch, so no
+ * server-side URL or credential is exposed to browser code.
  * When the API is unreachable (offline dev / demo mode), the action returns
  * { ok: false, demo: true } and the client falls back to the local demo
  * store, clearly labelled in the UI. Never fabricates a real session.
  */
 import { cookies } from "next/headers";
 import { bearer } from "@globex/auth";
+import { apiFetch } from "@/lib/server/api";
 import { demoModeAllowed } from "@/lib/demo-mode";
 
-const API_ORIGIN = process.env.API_ORIGIN ?? "http://localhost:3000";
 const ACCESS_COOKIE = "globex_access";
 
 export type StaffLoginResult =
@@ -27,7 +29,7 @@ export async function staffLogin(formData: FormData): Promise<StaffLoginResult> 
   }
 
   try {
-    const res = await fetch(`${API_ORIGIN}/api/auth/login`, {
+    const res = await apiFetch("api/auth/login", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ email, password }),
@@ -74,7 +76,7 @@ export async function serverGet<T>(path: string): Promise<T | null> {
   const jar = await cookies();
   const token = jar.get(ACCESS_COOKIE)?.value;
   try {
-    const res = await fetch(`${API_ORIGIN}${path}`, {
+    const res = await apiFetch(path, {
       headers: token ? { authorization: bearer(token) } : {},
       signal: AbortSignal.timeout(5_000),
     });

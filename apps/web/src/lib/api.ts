@@ -1,6 +1,8 @@
 /**
- * Typed API boundary to the existing NestJS backend (backend/api, global prefix /api).
- * Next.js rewrites proxy /api/* same-origin, so cookies stay first-party and there is no CORS.
+ * Typed API boundary to the existing NestJS backend (apps/api, global prefix /api).
+ * The Cloudflare Worker's BFF route handler (src/app/api/[...path]/route.ts) proxies
+ * /api/* same-origin via the server-only apiFetch client, so cookies stay first-party,
+ * there is no CORS, and the API origin is never exposed to browser code.
  *
  * When the API is unreachable the app runs in demo mode against the local seeded store
  * (src/lib/store.ts) and says so visibly — never a silent fake. Live adapters plug in here
