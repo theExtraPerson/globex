@@ -106,9 +106,9 @@ export default function PaymentsPage() {
 
         <Panel title={tab === "invoices" ? "Invoices" : "Payment history"} icon={tab === "invoices" ? <Receipt className="size-4" aria-hidden /> : <Wallet className="size-4" aria-hidden />}>
           {tab === "invoices" ? (
-            <DataTable data={invoices} columns={invoiceColumns} caption="All invoices" emptyTitle="No invoices yet" pageSize={10} />
+            <DataTable data={invoices} columns={invoiceColumns} caption="All invoices" emptyTitle="No invoices yet" emptyBody="Invoices appear when shipments or orders are billed." pageSize={10} />
           ) : (
-            <DataTable data={payments} columns={paymentColumns} caption="All payments" emptyTitle="No payments yet" pageSize={10} />
+            <DataTable data={payments} columns={paymentColumns} caption="All payments" emptyTitle="No payments yet" emptyBody="Completed payment transactions will appear here." pageSize={10} />
           )}
         </Panel>
       </div>

@@ -23,5 +23,5 @@
     ".next/types/**/*.ts", 
     ".cloudflare/types/**/*.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", ".next/types/validator.ts"]
 }

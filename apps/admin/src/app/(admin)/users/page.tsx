@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { ShieldCheck, Users } from "lucide-react";
 import { useAdmin } from "@/lib/hooks";
 import { adminStore, type StaffUser } from "@/lib/admin-store";
-import { isStaffRole, STAFF_ROLES, type UserRole } from "@globex/types";
+import { STAFF_ROLES, type UserRole } from "@globex/types";
 import { formatMoney, formatDateEAT } from "@globex/shared";
 import { DataTable, Panel, StatusChip, type ChipTone } from "@globex/ui";
 import { TaskHeader } from "../task-header";
@@ -25,6 +25,8 @@ const ROLE_LABEL: Record<UserRole, string> = {
   CARRIER: "Carrier",
   CUSTOMER: "Customer",
 };
+
+const ROLE_OPTIONS: UserRole[] = [...STAFF_ROLES, "CUSTOMER"];
 
 export default function UsersPage() {
   const { session, users } = useAdmin();
@@ -58,7 +60,7 @@ export default function UsersPage() {
             }}
             className="h-9 rounded-input border-2 border-steel-200 bg-white px-2 text-xs font-bold text-navy-900 focus:border-brand-500 focus:outline-none"
           >
-            {[...STAFF_ROLES, "CUSTOMER"].map((r) => (
+            {ROLE_OPTIONS.map((r) => (
               <option key={r} value={r}>{ROLE_LABEL[r]}</option>
             ))}
           </select>
