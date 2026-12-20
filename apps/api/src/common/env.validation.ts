@@ -15,7 +15,7 @@ export const envValidationSchema = Joi.object({
   JWT_EXPIRES_IN: Joi.string().default('15m'),
   JWT_REFRESH_EXPIRES_IN: Joi.string().default('7d'),
 
-  FRONTEND_URL: Joi.string().default('https://web.globexshipping.workers.dev/'),
+  WEB_URL: Joi.string().default('https://web.globexshipping.workers.dev/'),
   ADMIN_URL: Joi.string().allow('').optional(),
   CORS_ORIGIN: Joi.string().allow('').optional(),
 
