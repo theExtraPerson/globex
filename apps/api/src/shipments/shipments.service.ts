@@ -64,12 +64,6 @@ export class ShipmentsService {
       case ShipmentType.SEA_FREIGHT:
         days = 21;
         break;
-      case ShipmentType.ROAD_TRANSPORT:
-        days = 7;
-        break;
-      case ShipmentType.RAIL_FREIGHT:
-        days = 10;
-        break;
     }
 
     now.setDate(now.getDate() + days);

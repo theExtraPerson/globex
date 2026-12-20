@@ -30,7 +30,7 @@ export default defineConfig({
       // Override for local dev: API_BASE_URL=http://localhost:3000/ pnpm dev
       API_BASE_URL: bindings.text(
         process.env.API_BASE_URL ??
-          "https://globex-production-f47547b3.up.railway.app/"
+          "https://globex-production-f47547b3.up.railway.app/api"
       ),
 
       APP_ENV: bindings.text("production"),

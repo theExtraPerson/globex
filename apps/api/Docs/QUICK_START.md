@@ -47,7 +47,7 @@
 cd backend/api
 
 # Method A: Interactive (recommended)
-DATABASE_URL="..." DIRECT_URL="..." npx prisma migrate dev --name add_stripe_payments
+DATABASE_URL="..." npx prisma migrate dev --name add_stripe_payments
 
 # Method B: Quick sync
 npx prisma db push

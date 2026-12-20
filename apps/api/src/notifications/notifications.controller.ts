@@ -1,7 +1,6 @@
 import { Controller, Post, Get, Body, Logger, UseGuards } from '@nestjs/common';
 import { NotificationService } from './notification.service';
 import { ShipmentEventHandler } from './shipment-event.handler';
-import { NotificationDatabaseService } from './notification-database.service';
 import { JwtGuard } from '../auth/guards/jwt.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -15,7 +14,6 @@ export class NotificationsController {
   constructor(
     private notificationService: NotificationService,
     private shipmentEventHandler: ShipmentEventHandler,
-    private notificationDatabaseService: NotificationDatabaseService,
   ) { }
 
   /**
@@ -176,80 +174,12 @@ export class NotificationsController {
   }
 
   /**
-   * Get notification stats
-   * GET /api/notifications/stats
-   */
-  @Get('stats')
-  async getStats() {
-    try {
-      this.logger.log('📊 Fetching notification statistics...');
-
-      const fromDate = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-      const toDate = new Date();
-
-      const stats = await this.notificationDatabaseService.getNotificationStats(
-        fromDate,
-        toDate,
-      );
-
-      return {
-        success: true,
-        data: stats,
-        fromDate: fromDate.toISOString(),
-        toDate: toDate.toISOString(),
-        timestamp: new Date().toISOString(),
-      };
-    } catch (error) {
-      this.logger.error('🔴 Error fetching stats:', error);
-      return {
-        success: false,
-        message: 'Failed to fetch notification statistics',
-        error: error instanceof Error ? error.message : String(error),
-        timestamp: new Date().toISOString(),
-      };
-    }
-  }
-
-  /**
-   * Get failed notifications for retry
-   * GET /api/notifications/failed
-   */
-  @Get('failed')
-  async getFailedNotifications() {
-    try {
-      this.logger.log('📋 Fetching failed notifications...');
-
-      const failed =
-        await this.notificationDatabaseService.getFailedNotificationsForRetry(
-          24,
-        );
-
-      return {
-        success: true,
-        count: failed.length,
-        data: failed,
-        timestamp: new Date().toISOString(),
-      };
-    } catch (error) {
-      this.logger.error('🔴 Error fetching failed notifications:', error);
-      return {
-        success: false,
-        message: 'Failed to fetch failed notifications',
-        error: error instanceof Error ? error.message : String(error),
-        timestamp: new Date().toISOString(),
-      };
-    }
-  }
-
-  /**
    * Health check endpoint
    * GET /api/notifications/health
    */
   @Get('health')
   async health() {
     const resendConfigured = !!process.env.RESEND_API_KEY;
-    const supabaseConfigured =
-      !!process.env.SUPABASE_URL && !!process.env.SUPABASE_SERVICE_ROLE_KEY;
 
     return {
       status: 'ok',
@@ -257,9 +187,6 @@ export class NotificationsController {
       services: {
         resend: {
           configured: resendConfigured,
-        },
-        supabase: {
-          configured: supabaseConfigured,
         },
         socketio: {
           configured: true,

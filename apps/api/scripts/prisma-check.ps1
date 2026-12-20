@@ -12,7 +12,6 @@ if (-not $env:DATABASE_URL) {
   # fallback dummy so schema validate (offline) works without a live DB
   $env:DATABASE_URL = 'postgresql://user:pass@localhost:5432/db'
 }
-if (-not $env:DIRECT_URL) { $env:DIRECT_URL = $env:DATABASE_URL }
 Set-Location (Join-Path $PSScriptRoot '..')
 Write-Host '--- prisma validate ---'
 & .\node_modules\.bin\prisma.cmd validate 2>&1 | Select-Object -Last 8

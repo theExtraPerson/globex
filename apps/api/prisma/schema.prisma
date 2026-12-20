@@ -2,9 +2,8 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 generator client {
@@ -187,8 +186,6 @@ enum Incoterm {
 enum ShipmentType {
   SEA_FREIGHT
   AIR_FREIGHT
-  ROAD_TRANSPORT
-  RAIL_FREIGHT
 }
 
 enum DeliveryOption {

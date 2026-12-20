@@ -106,8 +106,8 @@ async function bootstrap() {
     Number(configService.get<string>('PORT')) ||
     Number(configService.get<string>('API_PORT')) ||
     3000;
-  await app.listen(port);
-  logger.log(`Globex API listening on port ${port}`);
+  await app.listen(port, '0.0.0.0');
+  logger.log(`Globex API listening on 0.0.0.0:${port}`);
   logger.log(`API documentation: http://localhost:${port}/api/docs`);
 }
 

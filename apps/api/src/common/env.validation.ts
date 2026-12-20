@@ -9,14 +9,13 @@ export const envValidationSchema = Joi.object({
   API_PORT: Joi.number().optional(),
 
   DATABASE_URL: Joi.string().required(),
-  DIRECT_URL: Joi.string().required(),
 
   JWT_SECRET: Joi.string().min(16).required(),
   JWT_REFRESH_SECRET: Joi.string().min(16).required(),
   JWT_EXPIRES_IN: Joi.string().default('15m'),
   JWT_REFRESH_EXPIRES_IN: Joi.string().default('7d'),
 
-  FRONTEND_URL: Joi.string().default('http://localhost:3100'),
+  FRONTEND_URL: Joi.string().default('https://web.globexshipping.workers.dev/'),
   ADMIN_URL: Joi.string().allow('').optional(),
   CORS_ORIGIN: Joi.string().allow('').optional(),
 

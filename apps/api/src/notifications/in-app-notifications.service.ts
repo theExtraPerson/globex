@@ -2,9 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 /**
- * In-app notification inbox (Prisma Notification model).
- * Emails are audited separately via NotificationDatabaseService (Supabase);
- * this service covers the user-facing inbox written on shipment events.
+ * In-app notification inbox backed by the Prisma Notification model.
  */
 @Injectable()
 export class InAppNotificationsService {

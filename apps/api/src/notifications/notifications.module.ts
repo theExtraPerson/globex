@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { NotificationService } from './notification.service';
-import { NotificationDatabaseService } from './notification-database.service';
 import { ShipmentEventHandler } from './shipment-event.handler';
 import { SocketIONotificationBridge } from './socket-notification.bridge';
 import { NotificationsGateway } from './notifications.gateway';
@@ -29,7 +28,6 @@ import { PrismaService } from '../prisma/prisma.service';
   ],
   providers: [
     NotificationService,
-    NotificationDatabaseService,
     ShipmentEventHandler,
     SocketIONotificationBridge,
     NotificationsGateway,
@@ -39,7 +37,6 @@ import { PrismaService } from '../prisma/prisma.service';
   controllers: [NotificationsController, UserNotificationsController],
   exports: [
     NotificationService,
-    NotificationDatabaseService,
     ShipmentEventHandler,
     SocketIONotificationBridge,
     InAppNotificationsService,

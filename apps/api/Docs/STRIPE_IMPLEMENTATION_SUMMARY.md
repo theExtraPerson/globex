@@ -94,9 +94,8 @@ Interactive migration prompt requires manual confirmation.  The migration has sc
 ```bash
 cd /workspaces/globex/backend/api
 
-# Set environment variables
-export DATABASE_URL="postgresql://postgres.vpvsnsrjrammhvhvebzx:Glob3xshipping23@aws-1-eu-west-1.pooler.supabase.com:6543/postgres?pgbouncer=true"
-export DIRECT_URL="postgresql://postgres.vpvsnsrjrammhvhvebzx:Glob3xshipping23@aws-1-eu-west-1.pooler.supabase.com:5432/postgres"
+# Set the single Prisma connection URL
+export DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DBNAME?sslmode=require"
 
 # Create migration file
 npx prisma migrate dev --name add_stripe_payments --create-only

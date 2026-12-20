@@ -5,7 +5,7 @@
 # On Railway: root directory = repo root, Dockerfile = apps/api/Dockerfile.
 #
 # All secrets are injected by the platform at RUNTIME. Nothing is hardcoded.
-# Required at runtime: DATABASE_URL, DIRECT_URL, JWT_SECRET, JWT_REFRESH_SECRET
+# Required at runtime: DATABASE_URL, JWT_SECRET, JWT_REFRESH_SECRET
 # Optional:        CORS_ORIGIN, REDIS_URL, RESEND_API_KEY, STRIPE_*, SUPABASE_*,
 #                  FLUTTERWAVE_*, MOMO_*, EMAIL_FROM, RATE_LIMIT_MAX_REQUESTS
 

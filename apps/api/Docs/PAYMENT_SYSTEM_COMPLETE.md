@@ -248,7 +248,7 @@ npx prisma migrate dev --name add_stripe_payments
 npx prisma db push
 
 # Option 3: Programmatic
-DATABASE_URL="..." DIRECT_URL="..." npx prisma migrate deploy
+DATABASE_URL="..." npx prisma migrate deploy
 ```
 
 ### 2. Stripe Account Setup (Required)

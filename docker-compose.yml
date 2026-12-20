@@ -30,7 +30,7 @@ services:
     networks:
       - globex-network
 
-  # Redis Cache (Socket.IO multi-instance + job queues)
+  # Redis Cache (Socket.IO multi-instance notifications)
   redis:
     image: redis:7-alpine
     container_name: globex-redis
@@ -58,7 +58,6 @@ services:
       NODE_ENV: development
       API_PORT: 3000
       DATABASE_URL: postgresql://postgres:dev@postgres:5432/globex_dev
-      DIRECT_URL: postgresql://postgres:dev@postgres:5432/globex_dev
       REDIS_URL: redis://redis:6379
       # Secrets must come from the environment or an untracked .env file (no inline defaults)
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required (see .env.example)}

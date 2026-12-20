@@ -9,7 +9,6 @@ import {
 import { Server, Socket } from 'socket.io';
 import { NotificationService } from './notification.service';
 import { ShipmentEventHandler } from './shipment-event.handler';
-import { NotificationDatabaseService } from './notification-database.service';
 import { Logger, UnauthorizedException } from '@nestjs/common';
 import { SocketIONotificationBridge } from './socket-notification.bridge';
 import { JwtService } from '@nestjs/jwt';
@@ -50,7 +49,6 @@ export class NotificationsGateway
   constructor(
     private notificationService: NotificationService,
     private shipmentEventHandler: ShipmentEventHandler,
-    private notificationDatabaseService: NotificationDatabaseService,
     private socketBridge: SocketIONotificationBridge,
     private jwtService: JwtService,
     private configService: ConfigService,
