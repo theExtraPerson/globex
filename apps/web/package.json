@@ -12,7 +12,7 @@
     "build:vinext": "vite build",
     "start:vinext": "vite preview",
     "deploy:vinext": "vinext-cloudflare deploy",
-    "deploy:response-store": "cf deploy --mode production --worker globex"
+    "deploy:response-store": "cf deploy --mode production --worker web"
   },
   "dependencies": {
     "@cloudflare/workers-response-store": "^1.2.1",

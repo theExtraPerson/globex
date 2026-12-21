@@ -3,10 +3,9 @@ import { createWorkersResponseStoreServiceBindingConfig } from "@vinext/cloudfla
 
 const responseStore = await createWorkersResponseStoreServiceBindingConfig({
   worker: {
-    name: "globex",
-    compatibilityDate: "2026-12-16",
-  },
-  bucket: "globex-storage",
+    name: "web",
+    compatibilityDate: "2026-12-16"
+  }
 });
 
 export const responseStoreServiceBinding = responseStore.serviceBindingWorker;
@@ -14,7 +13,7 @@ export const responseStoreServiceBinding = responseStore.serviceBindingWorker;
 export default defineConfig({
   worker: defineWorker({
     ...responseStore.applicationWorker,
-    name: "web",
+    name: "globex",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-16",
     assets: {
@@ -30,7 +29,7 @@ export default defineConfig({
       // Override for local dev: API_BASE_URL=http://localhost:3000/ pnpm dev
       API_BASE_URL: bindings.text(
         process.env.API_BASE_URL ??
-          "https://globex-production-f47547b3.up.railway.app/api"
+          "https://globex-production-f47547b3.up.railway.app/"
       ),
 
       APP_ENV: bindings.text("production"),
