@@ -3,7 +3,7 @@ import { createWorkersResponseStoreServiceBindingConfig } from "@vinext/cloudfla
 
 const responseStore = await createWorkersResponseStoreServiceBindingConfig({
   worker: {
-    name: "web",
+    name: "globex",
     compatibilityDate: "2026-12-16"
   }
 });
@@ -13,7 +13,7 @@ export const responseStoreServiceBinding = responseStore.serviceBindingWorker;
 export default defineConfig({
   worker: defineWorker({
     ...responseStore.applicationWorker,
-    name: "globex",
+    name: "web",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-16",
     assets: {
