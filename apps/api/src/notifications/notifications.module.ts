@@ -9,7 +9,7 @@ import { NotificationsController } from './notifications.controller';
 import { UserNotificationsController } from './user-notifications.controller';
 import { InAppNotificationsService } from './in-app-notifications.service';
 import { SmsModule } from './sms/sms.module';
-// import { SmsService } from './sms/sms.service';
+import { SmsService } from './sms/sms.service';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Module({
@@ -40,7 +40,7 @@ import { PrismaService } from '../prisma/prisma.service';
     ShipmentEventHandler,
     SocketIONotificationBridge,
     InAppNotificationsService,
-    // SmsService,
+    SmsService,
   ],
 })
 export class NotificationsModule { }

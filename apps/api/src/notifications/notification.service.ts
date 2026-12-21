@@ -102,7 +102,7 @@ export class NotificationService {
               ` : ''}
 
               <div style="text-align: center;">
-                <a href="https://globex-freight.com/tracking?trackingNumber=${trackingNumber}" class="button">Track Shipment</a>
+                <a href="https://globexshipping.ca/tracking?trackingNumber=${trackingNumber}" class="button">Track Shipment</a>
               </div>
 
               <div class="footer">
@@ -120,7 +120,7 @@ Origin: ${origin}
 Destination: ${destination}
 ${estimatedDelivery ? `Estimated Delivery: ${new Date(estimatedDelivery).toLocaleDateString()}` : ''}
 
-Track your shipment: https://globex-freight.com/tracking?trackingNumber=${trackingNumber}
+Track your shipment: https://globexshipping.ca/tracking?trackingNumber=${trackingNumber}
       `.trim(),
     };
   }
@@ -180,7 +180,7 @@ Track your shipment: https://globex-freight.com/tracking?trackingNumber=${tracki
               </div>
 
               <div style="text-align: center;">
-                <a href="https://globex-freight.com/tracking?trackingNumber=${trackingNumber}" class="button">View Full Timeline</a>
+                <a href="https://globexshipping.ca/tracking?trackingNumber=${trackingNumber}" class="button">View Full Timeline</a>
               </div>
 
               <div class="footer">
@@ -198,7 +198,7 @@ Status: ${status?.replace(/_/g, ' ')}
 ${location ? `Location: ${location}` : ''}
 Route: ${origin} → ${destination}
 
-View full timeline: https://globex-freight.com/tracking?trackingNumber=${trackingNumber}
+View full timeline: https://globexshipping.ca/tracking?trackingNumber=${trackingNumber}
       `.trim(),
     };
   }
@@ -256,7 +256,7 @@ View full timeline: https://globex-freight.com/tracking?trackingNumber=${trackin
               </div>
 
               <div style="text-align: center;">
-                <a href="https://globex-freight.com/tracking?trackingNumber=${trackingNumber}" class="button">Track Now</a>
+                <a href="https://globexshipping.ca/tracking?trackingNumber=${trackingNumber}" class="button">Track Now</a>
               </div>
 
               <div class="footer">
@@ -273,7 +273,7 @@ Tracking Number: ${trackingNumber}
 ${estimatedDelivery ? `Estimated Delivery: ${new Date(estimatedDelivery).toLocaleDateString()}` : ''}
 Route: ${origin} → ${destination}
 
-Track your shipment: https://globex-freight.com/tracking?trackingNumber=${trackingNumber}
+Track your shipment: https://globexshipping.ca/tracking?trackingNumber=${trackingNumber}
       `.trim(),
     };
   }
@@ -333,7 +333,7 @@ Track your shipment: https://globex-freight.com/tracking?trackingNumber=${tracki
               </div>
 
               <div style="text-align: center;">
-                <a href="https://globex-freight.com/dashboard" class="button">View Invoice</a>
+                <a href="https://globexshipping.ca/dashboard" class="button">View Invoice</a>
               </div>
 
               <div class="footer">
@@ -350,7 +350,7 @@ Tracking Number: ${trackingNumber}
 ${recipientName ? `Delivered To: ${recipientName}` : ''}
 Route: ${origin} → ${destination}
 
-View your dashboard: https://globex-freight.com/dashboard
+View your dashboard: https://globexshipping.ca/dashboard
 
 Thank you for choosing Globex Freight!
       `.trim(),

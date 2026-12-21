@@ -37,3 +37,4 @@ EXPOSE 3000
 
 # Apply pending migrations, then start. PORT is provided by the platform.
 CMD ["sh", "-c", "pnpm exec prisma migrate deploy && node dist/main"]
+
